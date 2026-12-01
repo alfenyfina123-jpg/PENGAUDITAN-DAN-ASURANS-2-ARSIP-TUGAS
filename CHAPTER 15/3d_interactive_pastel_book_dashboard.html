@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Living Book: Audit Sampling & Simulator OBE (Pink & Mint Pastel Edition)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans, Playfair Display & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        pastel: {
+                            pinkBg: '#fff1f5',
+                            pinkSoft: '#ffe4ec',
+                            pinkCard: '#fdf2f6',
+                            pinkBorder: '#fbcfe8',
+                            pinkAccent: '#f472b6',
+                            pinkDeep: '#db2777',
+                            pinkDark: '#831843',
+                            mintBg: '#f0fdf4',
+                            mintSoft: '#d1fae5',
+                            mintCard: '#e6f9f0',
+                            mintBorder: '#a7f3d0',
+                            mintAccent: '#34d399',
+                            mintDeep: '#059669',
+                            mintDark: '#064e3b',
+                            cream: '#fffdf9',
+                            paper: '#fdfbf7',
+                            charcoal: '#332930',
+                            muted: '#6b5e68'
+                        }
+                    },
+                    boxShadow: {
+                        'book-outer': '0 25px 60px -15px rgba(219, 39, 119, 0.25), 0 10px 25px -5px rgba(16, 185, 129, 0.2)',
+                        'page-left': 'inset -18px 0 24px -12px rgba(90, 40, 60, 0.12), inset 0 0 12px rgba(0,0,0,0.02)',
+                        'page-right': 'inset 18px 0 24px -12px rgba(20, 80, 50, 0.12), inset 0 0 12px rgba(0,0,0,0.02)',
+                        'soft-float': '0 8px 20px -4px rgba(244, 114, 182, 0.25)',
+                        'mint-float': '0 8px 20px -4px rgba(52, 211, 153, 0.25)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar Pastel */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff1f5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fbcfe8;
+            border-radius: 9999px;
+            border: 2px solid #fff1f5;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a7f3d0;
+        }
+
+        /* 3D Book World & Perspective */
+        .book-viewport {
+            perspective: 2200px;
+            perspective-origin: 50% 50%;
+        }
+
+        .book-container {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* Spine Center Fold Effect */
+        .book-spine-crease {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 32px;
+            transform: translateX(-50%);
+            background: linear-gradient(to right, 
+                rgba(219, 39, 119, 0.12) 0%, 
+                rgba(0, 0, 0, 0.18) 45%,
+                rgba(5, 150, 105, 0.18) 55%, 
+                rgba(52, 211, 153, 0.12) 100%
+            );
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        /* Range Slider Styling Pastel Pink & Mint */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: linear-gradient(90deg, #fbcfe8 0%, #a7f3d0 100%);
+            border-radius: 9999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -7px;
+            border: 3px solid #ec4899;
+            box-shadow: 0 2px 8px rgba(236, 72, 153, 0.4);
+            transition: all 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            border-color: #059669;
+            background: #d1fae5;
+        }
+
+        /* Washi tape decorative aesthetic */
+        .washi-tape-pink {
+            background: rgba(251, 207, 232, 0.65);
+            backdrop-filter: blur(2px);
+            border-left: 2px dashed rgba(219, 39, 119, 0.3);
+            border-right: 2px dashed rgba(219, 39, 119, 0.3);
+        }
+        .washi-tape-mint {
+            background: rgba(167, 243, 208, 0.65);
+            backdrop-filter: blur(2px);
+            border-left: 2px dashed rgba(5, 150, 105, 0.3);
+            border-right: 2px dashed rgba(5, 150, 105, 0.3);
+        }
+
+        /* 3D Realistic Page Turn Animation */
+        .page-flip-anim {
+            animation: bookPageTurn 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        @keyframes bookPageTurn {
+            0% { transform: scale(1) rotateY(0deg); }
+            30% { transform: scale(0.985) rotateY(-4deg) translateY(-5px); box-shadow: 0 35px 70px -15px rgba(219, 39, 119, 0.35); }
+            100% { transform: scale(1) rotateY(0deg) translateY(0); }
+        }
+
+        /* Teacher Mode Fullscreen */
+        .book-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            max-height: none !important;
+            z-index: 9999 !important;
+            border-radius: 0 !important;
+            padding: 1.5rem !important;
+            background: rgba(255, 241, 245, 0.98) !important;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pastel-pinkBg via-[#fffafc] to-pastel-mintBg min-h-screen text-pastel-charcoal font-sans antialiased selection:bg-pastel-pinkSoft selection:text-pastel-pinkDark flex flex-col justify-between p-3 md:p-6 overflow-x-hidden">
+
+    <!-- FLOATING TOP NOTIFICATION (TOAST) -->
+    <div id="toastNotification" class="fixed top-5 right-5 z-50 transform -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-white/95 backdrop-blur-md border-2 border-pastel-pinkBorder shadow-soft-float px-4 py-3 rounded-2xl flex items-center space-x-3">
+            <span id="toastIcon" class="text-xl">🌸</span>
+            <div>
+                <p id="toastTitle" class="font-extrabold text-xs text-pastel-pinkDeep tracking-wide uppercase">Audit Rig Updated</p>
+                <p id="toastMsg" class="text-xs text-pastel-muted">Parameter simulasi berhasil disesuaikan.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP NAVIGATION BAR -->
+    <nav class="max-w-7xl mx-auto w-full bg-white/85 backdrop-blur-md border border-pastel-pinkBorder/80 rounded-3xl p-3 md:px-6 md:py-3.5 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3 mb-4">
+        <!-- Logo & Meta Client -->
+        <div class="flex items-center space-x-3 w-full md:w-auto justify-between md:justify-start">
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pastel-pinkAccent to-pastel-mintAccent flex items-center justify-center text-white shadow-soft-float text-xl ring-2 ring-white">
+                    📖
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <h1 class="text-sm md:text-base font-extrabold tracking-tight bg-gradient-to-r from-pastel-pinkDeep via-pink-600 to-pastel-mintDeep bg-clip-text text-transparent">
+                            3D LIVING AUDIT BOOK
+                        </h1>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pastel-pinkSoft text-pastel-pinkDeep border border-pastel-pinkBorder">
+                            Arens Ch. 15
+                        </span>
+                        <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-pastel-mintSoft text-pastel-mintDark border border-pastel-mintBorder">
+                            OBE 3-Layer
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-pastel-muted font-medium">
+                        PT Nusantara Medika Healthcare • Pengujian Otorisasi Kredit Faktur (N=5.000)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Mobile Quick Status Pill -->
+            <div class="md:hidden">
+                <span id="mobilePillGate" class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold bg-rose-100 text-rose-700 border border-rose-300">REJECT</span>
+            </div>
+        </div>
+
+        <!-- Book Global Actions -->
+        <div class="flex items-center space-x-2 w-full md:w-auto justify-end">
+            <!-- Audio Toggle Button -->
+            <button onclick="toggleSoundEngine()" id="audioBtn" class="px-3 py-1.5 rounded-xl bg-pastel-pinkSoft hover:bg-pastel-pinkBorder text-pastel-pinkDark text-xs font-semibold border border-pastel-pinkBorder/60 transition-all flex items-center space-x-1.5 shadow-sm">
+                <span id="audioIcon">🔊</span>
+                <span id="audioLabel" class="hidden sm:inline">Efek Suara Kertas</span>
+            </button>
+
+            <!-- Reset Case Study Preset -->
+            <button onclick="loadNusantaraCase()" class="px-3.5 py-1.5 rounded-xl bg-pastel-mintSoft hover:bg-pastel-mintBorder text-pastel-mintDark text-xs font-bold border border-pastel-mintBorder transition-all flex items-center space-x-1 shadow-sm">
+                <span>📋</span>
+                <span class="hidden sm:inline">Reset Kasus</span>
+            </button>
+
+            <!-- Teacher / Fullscreen Mode -->
+            <button onclick="toggleTeacherMode()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-pastel-pinkAccent to-pastel-mintAccent text-white text-xs font-bold shadow-soft-float hover:opacity-95 transition-all flex items-center space-x-1.5">
+                <span>🎓</span>
+                <span class="hidden sm:inline">Mode Guru 3D</span>
+            </button>
+
+            <!-- Page Turn Arrow Controls -->
+            <div class="flex items-center space-x-1 pl-2 border-l border-pastel-pinkBorder/60">
+                <button onclick="prevChapter()" class="w-8 h-8 rounded-xl bg-white hover:bg-pastel-pinkSoft border border-pastel-pinkBorder flex items-center justify-center text-pastel-pinkDeep font-bold text-sm shadow-sm transition-all" title="Halaman Sebelumnya">
+                    ❮
+                </button>
+                <button onclick="nextChapter()" class="w-8 h-8 rounded-xl bg-white hover:bg-pastel-mintSoft border border-pastel-mintBorder flex items-center justify-center text-pastel-mintDeep font-bold text-sm shadow-sm transition-all" title="Halaman Berikutnya">
+                    ❯
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 3D BOOK STAGE VIEWPORT -->
+    <main class="max-w-7xl mx-auto w-full flex-1 flex flex-col items-center justify-center my-2 relative">
+
+        <!-- Top Book Bookmark Ribbon Tabs (5 Chapters) -->
+        <div class="flex items-center space-x-1.5 md:space-x-3 mb-[-10px] z-30 select-none overflow-x-auto max-w-full px-2 py-1">
+            <button onclick="goToChapter(1)" id="tab-btn-1" class="tab-bookmark px-3.5 py-2 rounded-t-2xl bg-pastel-pinkAccent text-white font-extrabold text-xs shadow-sm flex items-center space-x-1.5 border-t border-x border-white/60 transition-all transform -translate-y-1">
+                <span>🌸</span>
+                <span>Bab 1: Riddle &amp; 14 Langkah</span>
+            </button>
+            <button onclick="goToChapter(2)" id="tab-btn-2" class="tab-bookmark px-3.5 py-2 rounded-t-2xl bg-white hover:bg-pastel-mintSoft text-pastel-muted font-bold text-xs border-t border-x border-pastel-mintBorder/80 flex items-center space-x-1.5 transition-all">
+                <span>🌿</span>
+                <span>Bab 2: Workbench &amp; Rig Dinamis</span>
+            </button>
+            <button onclick="goToChapter(3)" id="tab-btn-3" class="tab-bookmark px-3.5 py-2 rounded-t-2xl bg-white hover:bg-pastel-pinkSoft text-pastel-muted font-bold text-xs border-t border-x border-pastel-pinkBorder/80 flex items-center space-x-1.5 transition-all">
+                <span>📐</span>
+                <span>Bab 3: 42 Anatomi Rig</span>
+            </button>
+            <button onclick="goToChapter(4)" id="tab-btn-4" class="tab-bookmark px-3.5 py-2 rounded-t-2xl bg-white hover:bg-pastel-mintSoft text-pastel-muted font-bold text-xs border-t border-x border-pastel-mintBorder/80 flex items-center space-x-1.5 transition-all">
+                <span>🔄</span>
+                <span>Bab 4: Loop Layer (4 Opsi)</span>
+            </button>
+            <button onclick="goToChapter(5)" id="tab-btn-5" class="tab-bookmark px-3.5 py-2 rounded-t-2xl bg-white hover:bg-pastel-pinkSoft text-pastel-muted font-bold text-xs border-t border-x border-pastel-pinkBorder/80 flex items-center space-x-1.5 transition-all">
+                <span>⚡</span>
+                <span>Bab 5: Shock Crisis &amp; Kuis</span>
+            </button>
+        </div>
+
+        <!-- 3D BOOK CONTAINER -->
+        <div class="book-viewport w-full max-w-6xl min-h-[640px] md:h-[680px] flex items-center justify-center relative">
+            
+            <div id="bookObject" class="book-container w-full h-full bg-pastel-paper rounded-[28px] border-[10px] md:border-[14px] border-pastel-pinkCard shadow-book-outer flex flex-col md:flex-row relative overflow-hidden transition-all duration-700">
+                
+                <!-- Center Book Spine Crease & Depth Shadow -->
+                <div class="book-spine-crease hidden md:block"></div>
+
+                <!-- LEFT PAGE CONTAINER (Theory, Formulae, Controls) -->
+                <div class="w-full md:w-1/2 h-full p-5 md:p-8 bg-gradient-to-r from-[#fff9fb] via-pastel-paper to-[#fef8f9] shadow-page-left flex flex-col justify-between overflow-y-auto relative z-10 border-b md:border-b-0 md:border-r border-pastel-pinkBorder/50" id="leftPageContent">
+                    <!-- Left page dynamic injection -->
+                </div>
+
+                <!-- RIGHT PAGE CONTAINER (Interactive Rig, 3D Pop-Up, Laboratory) -->
+                <div class="w-full md:w-1/2 h-full p-5 md:p-8 bg-gradient-to-l from-[#f7fdf9] via-pastel-paper to-[#f4fcf7] shadow-page-right flex flex-col justify-between overflow-y-auto relative z-10" id="rightPageContent">
+                    <!-- Right page dynamic injection -->
+                </div>
+
+                <!-- Bottom Bookmark Decorative Hanging Ribbons (Pastel Pink & Mint) -->
+                <div class="absolute bottom-0 left-[48%] transform -translate-x-1/2 flex space-x-2 pointer-events-none z-30">
+                    <div class="w-4 h-12 bg-gradient-to-b from-pastel-pinkAccent to-pastel-pinkDeep rounded-b-md shadow-md opacity-85"></div>
+                    <div class="w-3.5 h-14 bg-gradient-to-b from-pastel-mintAccent to-pastel-mintDeep rounded-b-md shadow-md opacity-85"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Bottom Book Footer Pagination Bar -->
+        <div class="w-full max-w-4xl flex items-center justify-between text-xs text-pastel-muted font-medium px-4 mt-3">
+            <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-pastel-pinkAccent"></span>
+                <span id="footerChapterIndicator">Bab 1 dari 5 • Kerangka Sampling Audit Arens</span>
+            </div>
+
+            <!-- Page flip slider indicator -->
+            <div class="flex items-center space-x-2">
+                <span>Loncat Halaman:</span>
+                <input type="range" min="1" max="5" value="1" id="pageSlider" oninput="goToChapter(parseInt(this.value))" class="w-24 md:w-36">
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-pastel-mintAccent"></span>
+                <span>Standar Audit SA 530 // OBE Simulator</span>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- COMPONENT DETAIL MODAL (ANATOMY INSPECTOR) -->
+    <div id="anatomyModal" class="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white border-2 border-pastel-pinkBorder rounded-3xl max-w-md w-full p-6 shadow-soft-float space-y-4 transform transition-all scale-95 opacity-0" id="anatomyModalCard">
+            <div class="flex items-center justify-between border-b border-pastel-pinkSoft pb-3">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-xl bg-pastel-mintSoft text-pastel-mintDark flex items-center justify-center font-bold text-xs">
+                        📐
+                    </div>
+                    <div>
+                        <span id="modalPartId" class="text-[10px] font-mono font-bold text-pastel-pinkDeep uppercase">PART 01</span>
+                        <h4 id="modalPartName" class="font-extrabold text-sm text-pastel-charcoal">Heavy Cast-Iron Baseplate</h4>
+                    </div>
+                </div>
+                <button onclick="closeAnatomyModal()" class="w-7 h-7 rounded-full bg-pastel-pinkSoft hover:bg-pastel-pinkBorder text-pastel-pinkDark flex items-center justify-center font-bold text-xs">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div class="bg-pastel-pinkBg p-3 rounded-2xl border border-pastel-pinkBorder/60 space-y-1">
+                    <span class="text-[10px] font-bold text-pastel-pinkDeep uppercase">Material &amp; Dimensi:</span>
+                    <p id="modalPartSpec" class="font-medium text-pastel-charcoal">Heavy Cast-Iron (700 x 350 x 20 mm), Dark Charcoal finish.</p>
+                </div>
+                <div class="bg-pastel-mintBg p-3 rounded-2xl border border-pastel-mintBorder/60 space-y-1">
+                    <span class="text-[10px] font-bold text-pastel-mintDark uppercase">Peran Prosedural Sampling:</span>
+                    <p id="modalPartFunc" class="text-pastel-charcoal leading-relaxed">Fondasi struktural utama peredam getaran mikrometer selama pengujian faktur.</p>
+                </div>
+                <div class="flex items-center justify-between text-[11px] px-1 text-pastel-muted">
+                    <span>Klasifikasi Rig:</span>
+                    <span id="modalPartTier" class="font-bold text-pastel-pinkDeep">Tier 1: Base &amp; Grounding</span>
+                </div>
+            </div>
+
+            <div class="pt-2 text-right">
+                <button onclick="closeAnatomyModal()" class="px-4 py-2 bg-gradient-to-r from-pastel-pinkAccent to-pastel-mintAccent text-white font-bold rounded-xl text-xs shadow-sm hover:opacity-95">
+                    Tutup Rincian
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC ENGINE -->
+    <script>
+        // =====================================================================
+        // CORE AUDIT MATHEMATICS & STATE
+        // PT Nusantara Medika Healthcare (FK-2026-0001 s.d. FK-2026-5000)
+        // =====================================================================
+        let currentChapter = 1;
+        let soundActive = true;
+        let audioCtx = null;
+
+        // Reactive Parameters
+        let paramN = 60;      // Sample size
+        let paramD = 4;       // Exceptions found
+        let paramTER = 7.0;   // Tolerable Exception Rate (%)
+        let paramARO = 5;     // Acceptable Risk of Overreliance (%)
+        let paramEPER = 1.5;  // Estimated Population Exception Rate (%)
+        let isShockMode = false;
+        let selectedStrategySlot = 2; // Default Slot 2: Revise CR High & Expand Substantive
+
+        // Poisson Statistical Table Factors for CUER (Table 15-9 Arens)
+        const poissonTableARO5 = [3.00, 4.75, 6.30, 7.76, 9.15, 10.51, 11.84, 13.15, 14.43, 15.71, 16.96, 18.21, 19.44, 20.67, 21.89, 23.10];
+        const poissonTableARO10 = [2.31, 3.89, 5.33, 6.69, 8.00, 9.28, 10.54, 11.78, 13.00, 14.21, 15.41, 16.60, 17.78, 18.96, 20.13, 21.30];
+
+        // 42 Discrete Anatomy Parts Data from skill_anatomy.md
+        const discretePartsList = [
+            // Tier 1: Base & Grounding
+            { id: "PART 01", name: "Heavy Cast-Iron Baseplate", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "700 x 350 x 20 mm, Powder coated finish", func: "Fondasi struktural utama peredam getaran mikrometer selama pengujian 5.000 faktur." },
+            { id: "PART 02a–02d", name: "4x Neoprene Leveling Feet", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Neoprene ulir berperedam getaran pada 4 sudut", func: "Menjaga kerataan absolut meja kerja audit agar gravitasi tidak membiaskan jarum." },
+            { id: "PART 03", name: "Grounding Oil Grooves", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Alur oli pelumas terukir pada plat dasar", func: "Menampung pelumas agar roda gigi diferensial berputar bebas hambatan." },
+            { id: "PART 04a–04d", name: "M4 Corner Hex Fasteners", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Baut heksagonal baja mutu tinggi grade 8.8", func: "Mengunci seluruh sasis gantry ke plat dasar." },
+            { id: "PART 05", name: "Etched Precision Millimeter Rules", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Mistar ukur laser pada sumbu X & Y", func: "Panduan visual interval penarikan faktur k = 83." },
+            { id: "PART 06", name: "Base Grid Reference Pattern", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Matriks koordinat isometric 30 derajat", func: "Standar kalibrasi geometris simulator audit." },
+            { id: "PART 07", name: "Engraved Brass Specification Tag", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Plat: 'PT NUSANTARA MEDIKA - RIG #15'", func: "Sertifikasi kalibrasi instrumen perikatan audit." },
+
+            // Tier 2: Structural Support & Rails
+            { id: "PART 08", name: "Vertical Stainless Support Column", tier: "t2", tierName: "Tier 2: Rails & Support", spec: "Pilar silinder stainless steel anti karat", func: "Penyangga beban vertikal gantry mikrometer perencanaan." },
+            { id: "PART 09a–09b", name: "Dual Chrome Guide Rails", tier: "t2", tierName: "Tier 2: Rails & Support", spec: "Rel kembar pemandu linier berlapis krom", func: "Jalur luncur jangka sorong penentu ukuran sampel (n)." },
+            { id: "PART 10", name: "Anodized Aluminum Bracket Blocks", tier: "t2", tierName: "Tier 2: Rails & Support", spec: "Blok klem aluminium anodized pink pastel", func: "Penyambung kaku antar rel dan tiang pendukung." },
+            { id: "PART 11", name: "Mechanical Limit Stops", tier: "t2", tierName: "Tier 2: Rails & Support", spec: "Hambatan fisik batas jangka sorong", func: "Mencegah setelan ukuran sampel melebihi kapasitas n=150." },
+
+            // Tier 3: Controls & Micrometers
+            { id: "PART 12", name: "Knurled TER Thumbwheel", tier: "t3", tierName: "Tier 3: Controls & Micrometers", spec: "Roda gerigi mikro kuningan", func: "Penyetel batas toleransi kesalahan (TER 7.0%)." },
+            { id: "PART 13", name: "ARO Locking Crown", tier: "t3", tierName: "Tier 3: Controls & Micrometers", spec: "Mahkota pengunci risiko overreliance (5% / 10%)", func: "Mengunci tingkat risiko keandalan pengujian (95% confidence)." },
+            { id: "PART 14", name: "EPER Adjustment Screw", tier: "t3", tierName: "Tier 3: Controls & Micrometers", spec: "Skrup presisi estimasi populasi (EPER 1.5%)", func: "Memasukkan taksiran penyimpangan historis tahun lalu." },
+            { id: "PART 15", name: "Vernier Caliper Linear Slider", tier: "t3", tierName: "Tier 3: Controls & Micrometers", spec: "Piston pengukur sampel awal (n = 60)", func: "Secara mekanis mengunci kuota faktur yang diperiksa." },
+            { id: "PART 16", name: "Sintered Bronze Bushing Collar", tier: "t3", tierName: "Tier 3: Controls & Micrometers", spec: "Bushing perunggu berporeusitas tinggi", func: "Memastikan pergerakan slider halus tanpa jeda getaran." },
+
+            // Tier 4: Feeder & Inspection Chamber
+            { id: "PART 17", name: "Rotary Document Carousel Drum", tier: "t4", tierName: "Tier 4: Feeder & Chamber", spec: "Drum silinder pemuat 5.000 faktur FK-2026", func: "Wadah penyimpanan populasi transaksi penjualan." },
+            { id: "PART 18", name: "Ratchet Wheel & Escapement Gear", tier: "t4", tierName: "Tier 4: Feeder & Chamber", spec: "Roda escapement interval penarikan", func: "Menjaga ritme interval sampling probabilistik k = 83." },
+            { id: "PART 19", name: "Solenoid Picker Arm", tier: "t4", tierName: "Tier 4: Feeder & Chamber", spec: "Lengan elektromekanik penarik faktur", func: "Mengambil 60 sampel secara sistematis tanpa bias." },
+            { id: "PART 20a–20b", name: "Dual Tension Coil Springs", tier: "t4", tierName: "Tier 4: Feeder & Chamber", spec: "Pegas baja penarik balik lengan picker", func: "Mengembalikan lengan pemilih ke posisi awal pasca-penarikan." },
+            { id: "PART 21", name: "Glass-Encased Inspection Chamber", tier: "t4", tierName: "Tier 4: Feeder & Chamber", spec: "Ruang transparan kedap debu akrilik", func: "Lingkungan steril pengamatan atribut otorisasi faktur." },
+            { id: "PART 22", name: "Optical Attribute Scanner Barrel", tier: "t4", tierName: "Tier 4: Feeder & Chamber", spec: "Lensa optik pemindai stempel & paraf kredit", func: "Mendeteksi ketiadaan paraf Manajer Kredit pada Atribut 5." },
+            { id: "PART 23", name: "Passing Document Chute", tier: "t4", tierName: "Tier 4: Feeder & Chamber", spec: "Saluran luncur faktur sah / valid", func: "Mengarahkan 56 faktur yang lolos otorisasi ke arsip aman." },
+            { id: "PART 24", name: "Exception Trip Lever", tier: "t4", tierName: "Tier 4: Feeder & Chamber", spec: "Tuas mekanis penyortir faktur cacat", func: "Menembakkan faktur tanpa paraf ke bak deviasi." },
+            { id: "PART 25", name: "Red Anodized Exception Bin", tier: "t4", tierName: "Tier 4: Feeder & Chamber", spec: "Bak penampung deviasi otorisasi (d = 4)", func: "Menampung bukti 4 faktur bermasalah untuk audit investigasi." },
+            { id: "PART 26", name: "Sample Counter Ledger Display", tier: "t4", tierName: "Tier 4: Feeder & Chamber", spec: "Penghitung mekanis digital 4-digit", func: "Menayangkan kuota sampel yang telah diperiksa (n = 60)." },
+
+            // Tier 5: Differential Telemetry & Decision Gate
+            { id: "PART 27", name: "Brass Planetary Differential Cluster", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Kluster roda gigi diferensial d/n", func: "Mengkalkulasi rasio SER (6.67%) dan CUER (14.7%)." },
+            { id: "PART 28", name: "Dial Gauge Outer Bezel Ring", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Cincin dial terukir skala 0% s.d. 25%", func: "Skala pembacaan persentase deviasi audit." },
+            { id: "PART 29", name: "Fixed Brass Target Needle", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Jarum penunjuk batas toleransi TER (7.0%)", func: "Tolok ukur statis toleransi risiko audit." },
+            { id: "PART 30", name: "Red High-Glow Pointer Needle", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Jarum dinamis batas atas CUER (14.7%)", func: "Menunjukkan estimasi tertinggi deviasi populasi." },
+            { id: "PART 31", name: "Bimetallic Decision Gate Blade", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Bilah gerbang seleksi spring-loaded", func: "Menutup ke arah REJECT bila CUER melampaui batas TER." },
+            { id: "PART 32", name: "Gate Trip Arm & Solenoid", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Penggerak pemutus jalur cepat", func: "Menjatuhkan gerbang keputusan audit seketika." },
+            { id: "PART 33", name: "Rotary 4-Slot Index Plate", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Pelat pemilih 4 opsi strategis SA 530", func: "Mengindeks strategi penanganan deviasi audit." },
+            { id: "PART 34", name: "Detent Pin & Spring", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Pin pengunci posisi opsi strategis", func: "Mengunci pilihan auditor pada Slot 2." },
+            { id: "PART 35", name: "Active Indicator Lamp (Slot 2)", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Lampu neon indikator merah muda", func: "Sinyal aktif: Revisi CR Tinggi & Perluas Substantif." },
+            { id: "PART 36", name: "Audit Deficiency Signal Flag", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Bendera sinyal peringatan TCWG", func: "Memerintahkan penerbitan Management Letter ke Dewan." },
+
+            // Tier 6: Shock Layer & Frame Overlay
+            { id: "PART 37", name: "High-Voltage Emergency Interlock", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Tuas sakelar darurat merah muda-ungu", func: "Pemicu prosedur pemulihan krisis jika ERP terserang ransomware." },
+            { id: "PART 38", name: "Secondary Confirmation Drum", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Drum pemrosesan konfirmasi pihak ketiga (3P)", func: "Mengirim surat konfirmasi 100% ke seluruh debitur rumah sakit." },
+            { id: "PART 39", name: "Opinion Modifier Ratchet Dial", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Dial pengubah opini audit (WTP/WDP/Disclaimer)", func: "Menyesuaikan opini atas pembatasan bukti audit fisik." },
+            { id: "PART 40", name: "Outer Engraved Frame Overlay", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Bingkai beveled pelindung instrumen", func: "Enkapsulasi estetis seluruh sistem simulator." },
+            { id: "PART 41", name: "Monospace Telemetry Text Block", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Layar telemetri monospace real-time", func: "Menayangkan kalkulasi kuantitatif tanpa jeda." },
+            { id: "PART 42", name: "Leader Lines & Callout Cards", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Garis penunjuk data putus-putus", func: "Menghubungkan visual instrumen dengan formula matematis." }
+        ];
+
+        // 14 Steps of Arens Chapter 15 Data
+        const steps14Data = [
+            { step: 1, phase: 1, title: "Menyatakan Tujuan Pengujian Audit", desc: "Memverifikasi efektivitas pengendalian otorisasi kredit sebelum pengiriman pesanan obat/alkes." },
+            { step: 2, phase: 1, title: "Menentukan Keberlakuan Audit Sampling", desc: "Sampling atribut berlaku karena ada jejak paraf dokumen fisik & persetujuan sistem ERP." },
+            { step: 3, phase: 1, title: "Mendefinisikan Atribut & Kondisi Deviasi", desc: "Atribut: Tanda tangan/paraf Manajer Kredit sah. Deviasi: Barang dikirim tanpa persetujuan." },
+            { step: 4, phase: 1, title: "Mendefinisikan Populasi Transaksi", desc: "Seluruh 5.000 faktur penjualan PT Nusantara Medika Healthcare (FK-2026-0001 s.d FK-2026-5000)." },
+            { step: 5, phase: 1, title: "Menentukan Unit Sampling", desc: "Satu lembar dokumen faktur penjualan beserta lampiran Surat Jalan (SJ-2026)." },
+            { step: 6, phase: 1, title: "Menetapkan Tolerable Exception Rate (TER)", desc: "Ditetapkan TER = 7.0% berpatokan pada materialitas saldo piutang Rp 250.000.000." },
+            { step: 7, phase: 1, title: "Menetapkan Acceptable Risk of Overreliance (ARO)", desc: "Ditetapkan ARO = 5% (keandalan 95%), menandakan auditor menuntut kepastian tinggi." },
+            { step: 8, phase: 1, title: "Mengestimasi Deviasi Populasi (EPER)", desc: "EPER ditaksir 1.5% berpatokan pada tingkat deviasi tahun buku sebelumnya." },
+            { step: 9, phase: 1, title: "Menentukan Ukuran Sampel Awal (n)", desc: "Dari Tabel 15-5 Arens (TER 7%, ARO 5%, EPER 1.5%) -> diperoleh ukuran sampel n = 60." },
+            { step: 10, phase: 2, title: "Memilih Sampel Secara Representatif", desc: "Penarikan acak sistematis dengan interval k = 5.000 / 60 ≈ 83 faktur." },
+            { step: 11, phase: 2, title: "Melaksanakan Pengujian Audit", desc: "Vouching 60 faktur terhadap bukti kredit; ditemukan 4 deviasi tanpa paraf Manajer Kredit." },
+            { step: 12, phase: 3, title: "Generalisasi Sampel ke Populasi (CUER)", desc: "SER = 4/60 = 6.67%. Mengacu Tabel 15-9 Arens, diperoleh CUER ≈ 14.7%." },
+            { step: 13, phase: 3, title: "Analisis Kualitatif Penyebab Deviasi", desc: "4 deviasi terjadi saat Manajer Kredit cuti dan staf penjualan memproses pesanan langsung." },
+            { step: 14, phase: 3, title: "Menetapkan Keputusan Keberterimaan Populasi", desc: "Karena CUER (14.7%) > TER (7.0%), populasi DITOLAK. Dilakukan penyesuaian strategi audit." }
+        ];
+
+        // =====================================================================
+        // AUDIO SYNTHESIZER (REALISTIC ORGANIC PAPER TURN SOUND)
+        // =====================================================================
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playPaperSound() {
+            if (!soundActive) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const duration = 0.42; // Durasi desiran kertas yang pas dan natural
+                const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+
+                // Algoritma Sintesis Tekstur Serat Kertas (Pink Noise + Micro-Flutter)
+                let b0 = 0, b1 = 0, b2 = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    // Filter multi-kutub untuk menghasilkan pink noise hangat (tanpa desis tajam)
+                    b0 = 0.99765 * b0 + white * 0.0990460;
+                    b1 = 0.96300 * b1 + white * 0.1065835;
+                    b2 = 0.57000 * b2 + white * 0.2220800;
+                    const pink = b0 + b1 + b2 + white * 0.08;
+
+                    const t = i / audioCtx.sampleRate;
+                    // Modulasi gesekan kertas saat helai halaman melengkung & terbalik
+                    const flutter = 0.75 + 0.25 * Math.sin(2 * Math.PI * 24 * t) * Math.sin(2 * Math.PI * 42 * t);
+                    
+                    // Envelope parabola halus (menghilangkan hentakan / suara benturan)
+                    const env = Math.sin((i / bufferSize) * Math.PI);
+                    data[i] = pink * flutter * env * 0.15; // Volume lembut & nyaman di telinga
+                }
+
+                const noiseSource = audioCtx.createBufferSource();
+                noiseSource.buffer = buffer;
+
+                // Bandpass filter dinamis (menirukan hembusan & desiran kertas saat dibuka)
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(650, now);
+                filter.frequency.exponentialRampToValueAtTime(2300, now + 0.16); // Gesekan puncak helai kertas
+                filter.frequency.exponentialRampToValueAtTime(900, now + duration);
+                filter.Q.value = 1.35;
+
+                // Gain envelope untuk fade-in dan fade-out natural
+                const gainNode = audioCtx.createGain();
+                gainNode.gain.setValueAtTime(0.001, now);
+                gainNode.gain.linearRampToValueAtTime(0.24, now + 0.08);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                noiseSource.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                noiseSource.start(now);
+            } catch(e) {
+                console.error("Audio error:", e);
+            }
+        }
+
+        function playChime(isPositive = true) {
+            if (!soundActive) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                if (isPositive) {
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12); // E5
+                    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.25); // G5
+                } else {
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(392.00, now + 0.18);
+                }
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } catch(e) {}
+        }
+
+        function toggleSoundEngine() {
+            soundActive = !soundActive;
+            const icon = document.getElementById('audioIcon');
+            const label = document.getElementById('audioLabel');
+            if (soundActive) {
+                icon.innerText = "🔊";
+                label.innerText = "Efek Suara Kertas";
+                showToast("Audio Aktif", "Efek suara kertas dan simulator hidup.", "🌸");
+            } else {
+                icon.innerText = "🔇";
+                label.innerText = "Audio Senyap";
+                showToast("Audio Bisu", "Efek suara dimatikan.", "🔇");
+            }
+        }
+
+        // =====================================================================
+        // MATHEMATICAL COMPUTATIONS (CUER, SER, ALLOWANCE)
+        // =====================================================================
+        function computeAuditMetrics(n, d, ter, aro) {
+            const ser = (d / n) * 100;
+            const allowance = ter - ser;
+
+            let factor;
+            if (aro <= 5) {
+                factor = (d < poissonTableARO5.length) ? poissonTableARO5[d] : (3.0 + d * 1.38);
+            } else {
+                factor = (d < poissonTableARO10.length) ? poissonTableARO10[d] : (2.3 + d * 1.25);
+            }
+            const cuer = (factor / n) * 100;
+            const isReject = (cuer > ter);
+
+            return { ser, allowance, cuer, isReject };
+        }
+
+        // =====================================================================
+        // CHAPTER RENDERING LOGIC (FACING PAGES)
+        // =====================================================================
+        function renderChapter(chapNum) {
+            playPaperSound();
+            currentChapter = chapNum;
+            document.getElementById('pageSlider').value = chapNum;
+
+            // Efek Animasi Membuka Lembaran Halaman Buku 3D
+            const bookEl = document.getElementById('bookObject');
+            if (bookEl) {
+                bookEl.classList.remove('page-flip-anim');
+                void bookEl.offsetWidth; // Memicu reflow browser
+                bookEl.classList.add('page-flip-anim');
+            }
+
+            // Update Tab Bookmark Styles
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById(`tab-btn-${i}`);
+                if (!btn) continue;
+                if (i === chapNum) {
+                    btn.className = "tab-bookmark px-3.5 py-2 rounded-t-2xl bg-gradient-to-r from-pastel-pinkAccent to-pastel-mintAccent text-white font-extrabold text-xs shadow-sm flex items-center space-x-1.5 border-t border-x border-white/60 transition-all transform -translate-y-1";
+                } else {
+                    btn.className = "tab-bookmark px-3.5 py-2 rounded-t-2xl bg-white hover:bg-pastel-pinkSoft/60 text-pastel-muted font-bold text-xs border-t border-x border-pastel-pinkBorder/80 flex items-center space-x-1.5 transition-all";
+                }
+            }
+
+            const leftBox = document.getElementById('leftPageContent');
+            const rightBox = document.getElementById('rightPageContent');
+            const footerText = document.getElementById('footerChapterIndicator');
+
+            if (chapNum === 1) {
+                footerText.innerText = "Bab 1 dari 5 • Fenomena Audit Sampling & 14 Langkah Arens";
+                renderChapter1(leftBox, rightBox);
+            } else if (chapNum === 2) {
+                footerText.innerText = "Bab 2 dari 5 • Workbench Rig Kalibrasi & Kalkulator Dinamis (Pink-Mint)";
+                renderChapter2(leftBox, rightBox);
+            } else if (chapNum === 3) {
+                footerText.innerText = "Bab 3 dari 5 • Katalog 42 Komponen Fisik Rig Anatomi";
+                renderChapter3(leftBox, rightBox);
+            } else if (chapNum === 4) {
+                footerText.innerText = "Bab 4 dari 5 • Loop Layer Anomaly: 4-Slot Strategic Rotary Matrix";
+                renderChapter4(leftBox, rightBox);
+            } else if (chapNum === 5) {
+                footerText.innerText = "Bab 5 dari 5 • Shock Crisis Harness, Ransomware Recovery & Mini-Quiz";
+                renderChapter5(leftBox, rightBox);
+            }
+        }
+
+        // =====================================================================
+        // BAB 1: RIDDLE & 14 LANGKAH
+        // =====================================================================
+        function renderChapter1(left, right) {
+            left.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold tracking-widest uppercase text-pastel-pinkDeep bg-pastel-pinkSoft px-2.5 py-0.5 rounded-full border border-pastel-pinkBorder">
+                            Bab 1 // Konsep Inti SA 530
+                        </span>
+                        <span class="text-[11px] font-mono text-pastel-muted">Arens Ch. 15</span>
+                    </div>
+
+                    <h2 class="font-serif text-xl md:text-2xl font-black text-pastel-charcoal">
+                        Audit Sampling vs. Pengujian 100%
+                    </h2>
+
+                    <p class="text-xs text-pastel-muted leading-relaxed">
+                        Mengapa auditor tidak menguji seluruh <b class="font-mono text-pastel-pinkDeep">N = 5.000</b> faktur penjualan PT Nusantara Medika Healthcare? Batasan biaya, waktu, dan prinsip kehati-hatian profesional menuntut penggunaan sampel representatif.
+                    </p>
+
+                    <!-- Sticky Note Washi Pink Pastel -->
+                    <div class="p-3.5 rounded-2xl bg-pastel-pinkSoft/60 border border-pastel-pinkBorder relative shadow-sm">
+                        <div class="absolute -top-2 left-6 washi-tape-pink w-16 h-4 transform -rotate-2"></div>
+                        <p class="text-[11px] text-pastel-pinkDark font-semibold leading-snug">
+                            📌 <strong>Aturan Emas Sampling Atribut:</strong> Sampel yang representatif memiliki karakteristik yang mencerminkan populasi sebenarnya. Risiko audit terbagi atas <em>Sampling Risk</em> dan <em>Non-Sampling Risk</em>.
+                        </p>
+                    </div>
+
+                    <!-- Predict-then-Reveal Pull Flap -->
+                    <div class="p-3.5 rounded-2xl bg-white border border-pastel-pinkBorder/80 space-y-2 shadow-sm">
+                        <div class="flex items-center justify-between cursor-pointer" onclick="toggleFlap('flap1')">
+                            <span class="text-xs font-bold text-pastel-pinkDeep flex items-center space-x-1.5">
+                                <span>🔍</span>
+                                <span>TEBAK LALU BUKA: Teka-Teki Ukuran Sampel</span>
+                            </span>
+                            <span id="flap1-arrow" class="text-xs text-pastel-pinkDeep font-bold">▼</span>
+                        </div>
+                        <div id="flap1" class="hidden text-[11px] text-pastel-muted border-t border-pastel-pinkSoft pt-2 space-y-1">
+                            <p><strong>Miskonsepsi Umum:</strong> "Jika populasi naik dari 5.000 menjadi 50.000 faktur, sampel audit juga wajib naik 10 kali lipat."</p>
+                            <p class="text-pastel-mintDark font-semibold"><strong>Kebenaran (Arens):</strong> Pada populasi besar (N &gt; 5.000), penambahan ukuran populasi hampir TIDAK berdampak pada ukuran sampel audit (n)!</p>
+                        </div>
+                    </div>
+
+                    <!-- Formula Capsule -->
+                    <div class="p-3 rounded-2xl bg-pastel-mintBg border border-pastel-mintBorder text-xs font-mono space-y-1">
+                        <span class="text-[10px] font-bold text-pastel-mintDark block uppercase">Formula Sampling Atribut:</span>
+                        <div class="text-pastel-charcoal">• SER = d / n = 4 / 60 = 6,67%</div>
+                        <div class="text-pastel-charcoal">• Allowance = TER - SER = 7,0% - 6,67% = 0,33%</div>
+                        <div class="text-rose-600 font-bold">• CUER ≈ 14,7% (ARO 5%, d=4, n=60)</div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-pastel-pinkSoft flex justify-between items-center text-[11px] text-pastel-muted">
+                    <span>Halaman Kiri • Doktrin Teori</span>
+                    <span>1</span>
+                </div>
+            `;
+
+            right.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between pb-2 border-b border-pastel-mintBorder/60">
+                        <span class="text-xs font-extrabold text-pastel-mintDark uppercase tracking-wide">
+                            14 Langkah Sampling Audit Arens et al. (Bab 15)
+                        </span>
+                        <span class="text-[10px] bg-pastel-mintSoft text-pastel-mintDark px-2 py-0.5 rounded-full font-bold">
+                            3 Kronologi Fase
+                        </span>
+                    </div>
+
+                    <div class="space-y-2 max-h-[460px] overflow-y-auto pr-1" id="steps14Container">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-pastel-mintBorder flex justify-between items-center text-[11px] text-pastel-muted">
+                    <span>2</span>
+                    <span>Halaman Kanan • Framework SA 530</span>
+                </div>
+            `;
+
+            const container = document.getElementById('steps14Container');
+            steps14Data.forEach(item => {
+                const card = document.createElement('div');
+                const isP1 = item.phase === 1;
+                const isP2 = item.phase === 2;
+                const badgeColor = isP1 ? 'bg-pastel-pinkSoft text-pastel-pinkDeep' : (isP2 ? 'bg-pastel-mintSoft text-pastel-mintDark' : 'bg-rose-100 text-rose-700');
+                
+                card.className = "p-2.5 rounded-xl bg-white border border-pastel-mintBorder/60 shadow-sm space-y-1 hover:border-pastel-mintAccent transition-all";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold font-mono px-1.5 py-0.5 rounded ${badgeColor}">Langkah ${item.step}</span>
+                        <span class="text-[9px] text-pastel-muted font-mono">Fase ${item.phase}</span>
+                    </div>
+                    <h5 class="text-xs font-bold text-pastel-charcoal">${item.title}</h5>
+                    <p class="text-[11px] text-pastel-muted leading-tight">${item.desc}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // =====================================================================
+        // BAB 2: WORKBENCH & DYNAMIC RIG SIMULATOR (PINK & MINT PASTEL)
+        // =====================================================================
+        function renderChapter2(left, right) {
+            left.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase text-pastel-pinkDeep bg-pastel-pinkSoft px-2.5 py-0.5 rounded-full border border-pastel-pinkBorder">
+                            Bab 2 // Kontrol Mikrometer
+                        </span>
+                        <span class="text-[10px] font-mono bg-pastel-mintSoft text-pastel-mintDark px-2 py-0.5 rounded-lg font-bold">
+                            PHASE I GANTRY
+                        </span>
+                    </div>
+
+                    <h2 class="font-serif text-xl font-black text-pastel-charcoal">
+                        Kalibrasi Parameter Sampling
+                    </h2>
+
+                    <!-- Parameter 1: Sample (n) -->
+                    <div class="p-3 bg-white rounded-2xl border border-pastel-pinkBorder space-y-1 shadow-sm">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-pastel-charcoal">Ukuran Sampel (n) Caliper:</span>
+                            <span class="font-mono font-bold text-pastel-pinkDeep bg-pastel-pinkSoft px-2 py-0.5 rounded-lg" id="lblN">${paramN}</span>
+                        </div>
+                        <input type="range" min="20" max="150" value="${paramN}" step="5" oninput="updateParam('n', this.value)">
+                        <div class="flex justify-between text-[10px] text-pastel-muted font-mono">
+                            <span>Min: 20</span>
+                            <span>Default: 60</span>
+                            <span>Max: 150</span>
+                        </div>
+                    </div>
+
+                    <!-- Parameter 2: Exceptions (d) -->
+                    <div class="p-3 bg-white rounded-2xl border border-rose-200 space-y-1 shadow-sm">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-rose-800">Deviasi Sampel (d) Defect Chute:</span>
+                            <span class="font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-lg" id="lblD">${paramD}</span>
+                        </div>
+                        <input type="range" min="0" max="15" value="${paramD}" step="1" oninput="updateParam('d', this.value)">
+                        <div class="flex justify-between text-[10px] text-pastel-muted font-mono">
+                            <span>0 (Nir Cacat)</span>
+                            <span>Kasus Klien: 4</span>
+                            <span>15 (Kritis)</span>
+                        </div>
+                    </div>
+
+                    <!-- Parameter 3: TER -->
+                    <div class="p-3 bg-white rounded-2xl border border-pastel-mintBorder space-y-1 shadow-sm">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-pastel-mintDark">Tolerable Exception Rate (TER):</span>
+                            <span class="font-mono font-bold text-pastel-mintDeep bg-pastel-mintSoft px-2 py-0.5 rounded-lg" id="lblTER">${paramTER.toFixed(1)}%</span>
+                        </div>
+                        <input type="range" min="2" max="15" step="0.5" value="${paramTER}" oninput="updateParam('ter', this.value)">
+                        <div class="flex justify-between text-[10px] text-pastel-muted font-mono">
+                            <span>2.0%</span>
+                            <span>Batas: 7.0%</span>
+                            <span>15.0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Parameter 4: ARO Toggle -->
+                    <div class="p-3 bg-white rounded-2xl border border-pastel-pinkBorder flex items-center justify-between text-xs shadow-sm">
+                        <span class="font-bold text-pastel-charcoal">Risiko Overreliance (ARO):</span>
+                        <div class="flex space-x-1.5 font-bold">
+                            <button onclick="updateParam('aro', 5)" id="aro5Btn" class="px-2.5 py-1 rounded-lg text-xs ${paramARO === 5 ? 'bg-pastel-pinkDeep text-white' : 'bg-pastel-pinkSoft text-pastel-pinkDark'}">ARO 5% (Ketat)</button>
+                            <button onclick="updateParam('aro', 10)" id="aro10Btn" class="px-2.5 py-1 rounded-lg text-xs ${paramARO === 10 ? 'bg-pastel-pinkDeep text-white' : 'bg-pastel-pinkSoft text-pastel-pinkDark'}">ARO 10%</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-pastel-pinkSoft flex justify-between items-center text-[11px] text-pastel-muted">
+                    <span>Halaman Kiri • Kontrol Lab</span>
+                    <span>3</span>
+                </div>
+            `;
+
+            right.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black uppercase text-pastel-mintDark tracking-wide">
+                            3D Calibrated Test Rig &amp; Decision Gate
+                        </span>
+                        <span class="text-[10px] font-bold text-pastel-pinkDeep bg-pastel-pinkSoft px-2 py-0.5 rounded-lg">
+                            ARENS-OBE-15X
+                        </span>
+                    </div>
+
+                    <!-- Dynamic Decision Banner -->
+                    <div id="dynamicRigBanner" class="p-3 rounded-2xl font-bold text-xs text-center border-2 shadow-sm transition-all flex items-center justify-center space-x-2">
+                        <!-- Injected by calculateRig() -->
+                    </div>
+
+                    <!-- SVG CALIBRATED RIG & DIFFERENTIAL GAUGE -->
+                    <div class="bg-gradient-to-b from-white via-pastel-pinkBg/30 to-pastel-mintBg/40 border border-pastel-pinkBorder rounded-2xl p-2 shadow-inner">
+                        <svg viewBox="0 0 650 300" class="w-full h-auto select-none" id="rigSvg">
+                            <defs>
+                                <linearGradient id="pastelPinkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fff1f5" />
+                                    <stop offset="100%" stop-color="#fbcfe8" />
+                                </linearGradient>
+                                <linearGradient id="pastelMintGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#e6f9f0" />
+                                    <stop offset="100%" stop-color="#a7f3d0" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Baseplate Isometric -->
+                            <polygon points="80,240 325,280 580,240 325,200" fill="url(#pastelPinkGrad)" stroke="#f472b6" stroke-width="2"/>
+                            <polygon points="80,240 80,250 325,290 325,280" fill="#f472b6" stroke="#db2777" stroke-width="1"/>
+                            <polygon points="325,280 325,290 580,250 580,240" fill="#db2777" stroke="#be185d" stroke-width="1"/>
+
+                            <!-- Phase I Gantry Post -->
+                            <rect x="150" y="90" width="12" height="135" rx="3" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5" />
+                            <circle cx="156" cy="85" r="14" fill="#fbcfe8" stroke="#ec4899" stroke-width="2" />
+                            <text x="120" y="65" fill="#db2777" font-size="10" font-weight="bold">GANTRY (n=<tspan id="svgN">60</tspan>)</text>
+
+                            <!-- Phase II Inspection Chamber -->
+                            <rect x="250" y="115" width="115" height="100" rx="12" fill="rgba(209, 250, 229, 0.45)" stroke="#34d399" stroke-width="2" stroke-dasharray="4,2"/>
+                            <circle cx="308" cy="160" r="26" fill="#ffffff" stroke="#10b981" stroke-width="2" id="svgCarousel"/>
+                            <circle cx="308" cy="160" r="6" fill="#f43f5e" />
+                            <text x="270" y="105" fill="#059669" font-size="10" font-weight="bold">INSPECTION</text>
+
+                            <!-- Defect Bin -->
+                            <polygon points="280,225 335,225 330,255 285,255" fill="#ffe4e6" stroke="#f43f5e" stroke-width="1.5" />
+                            <text x="290" y="245" fill="#e11d48" font-size="9" font-weight="bold">d = <tspan id="svgD">4</tspan></text>
+
+                            <!-- Phase III Planetary Differential Gauge -->
+                            <g transform="translate(470, 130)">
+                                <!-- Gauge Outer Bezel -->
+                                <circle cx="0" cy="0" r="62" fill="#ffffff" stroke="#f472b6" stroke-width="3"/>
+                                <circle cx="0" cy="0" r="54" fill="#fff5f8" stroke="#fbcfe8" stroke-width="1"/>
+                                <circle cx="0" cy="0" r="46" fill="none" stroke="#d1fae5" stroke-width="6" stroke-dasharray="2,5"/>
+                                
+                                <!-- Dial Labels -->
+                                <text x="-40" y="25" font-size="7" fill="#9ca3af" font-family="monospace">0%</text>
+                                <text x="-5" y="-36" font-size="8" fill="#059669" font-weight="bold" font-family="monospace">TER 7%</text>
+                                <text x="24" y="25" font-size="7" fill="#9ca3af" font-family="monospace">25%</text>
+
+                                <!-- Needle 1: Fixed TER Target Brass/Mint -->
+                                <line id="svgNeedleTER" x1="0" y1="0" x2="0" y2="-40" stroke="#059669" stroke-width="3" stroke-linecap="round" transform="rotate(-52)"/>
+                                
+                                <!-- Needle 2: CUER High-Glow Pointer (Pink/Red) -->
+                                <line id="svgNeedleCUER" x1="0" y1="0" x2="0" y2="-45" stroke="#ec4899" stroke-width="4.5" stroke-linecap="round" transform="rotate(22)"/>
+                                
+                                <circle cx="0" cy="0" r="6" fill="#f472b6" stroke="#ffffff" stroke-width="2"/>
+                                <text x="-32" y="-50" fill="#db2777" font-size="8" font-weight="bold">CUER vs TER</text>
+                            </g>
+
+                            <!-- Bimetallic Decision Gate Arm -->
+                            <line id="svgGateArm" x1="470" y1="195" x2="470" y2="245" stroke="#f43f5e" stroke-width="7" stroke-linecap="round"/>
+                            <circle id="svgGateBulb" cx="470" cy="245" r="8" fill="#f43f5e" stroke="#ffffff" stroke-width="2"/>
+                            <text id="svgGateText" x="485" y="249" fill="#e11d48" font-size="10" font-weight="extrabold">GATE: REJECT</text>
+                        </svg>
+                    </div>
+
+                    <!-- 4 Telemetry Cards (Pink & Mint Pastel) -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div class="p-2.5 rounded-2xl bg-pastel-pinkSoft/60 border border-pastel-pinkBorder text-center">
+                            <span class="text-[9px] font-bold text-pastel-pinkDark block uppercase">Ukuran Sampel (n)</span>
+                            <div class="text-lg font-black text-pastel-pinkDeep font-mono mt-0.5" id="cardN">60</div>
+                            <span class="text-[9px] text-pastel-muted">dari 5.000 Faktur</span>
+                        </div>
+
+                        <div class="p-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-center">
+                            <span class="text-[9px] font-bold text-rose-800 block uppercase">Deviasi (d)</span>
+                            <div class="text-lg font-black text-rose-600 font-mono mt-0.5" id="cardD">4</div>
+                            <span class="text-[9px] text-rose-400">Tanpa Otorisasi</span>
+                        </div>
+
+                        <div class="p-2.5 rounded-2xl bg-pastel-mintSoft/60 border border-pastel-mintBorder text-center">
+                            <span class="text-[9px] font-bold text-pastel-mintDark block uppercase">Sample Rate (SER)</span>
+                            <div class="text-lg font-black text-pastel-mintDeep font-mono mt-0.5" id="cardSER">6.67%</div>
+                            <span class="text-[9px] text-pastel-muted">Rasio d / n</span>
+                        </div>
+
+                        <div class="p-2.5 rounded-2xl bg-white border-2 border-pastel-pinkBorder text-center shadow-sm">
+                            <span class="text-[9px] font-bold text-pastel-pinkDeep block uppercase">CUER (Poisson)</span>
+                            <div class="text-lg font-black text-rose-600 font-mono mt-0.5" id="cardCUER">14.7%</div>
+                            <span class="text-[9px] font-bold text-rose-600" id="cardVerdict">Melebihi TER</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-pastel-mintBorder flex justify-between items-center text-[11px] text-pastel-muted">
+                    <span>4</span>
+                    <span>Halaman Kanan • Telemetri &amp; Gate</span>
+                </div>
+            `;
+
+            calculateRig();
+        }
+
+        function updateParam(type, val) {
+            if (type === 'n') paramN = parseInt(val);
+            if (type === 'd') paramD = parseInt(val);
+            if (type === 'ter') paramTER = parseFloat(val);
+            if (type === 'aro') paramARO = parseInt(val);
+
+            // Update UI Labels
+            const lN = document.getElementById('lblN');
+            const lD = document.getElementById('lblD');
+            const lTER = document.getElementById('lblTER');
+            if (lN) lN.innerText = paramN;
+            if (lD) lD.innerText = paramD;
+            if (lTER) lTER.innerText = paramTER.toFixed(1) + '%';
+
+            const b5 = document.getElementById('aro5Btn');
+            const b10 = document.getElementById('aro10Btn');
+            if (b5 && b10) {
+                b5.className = `px-2.5 py-1 rounded-lg text-xs ${paramARO === 5 ? 'bg-pastel-pinkDeep text-white' : 'bg-pastel-pinkSoft text-pastel-pinkDark'}`;
+                b10.className = `px-2.5 py-1 rounded-lg text-xs ${paramARO === 10 ? 'bg-pastel-pinkDeep text-white' : 'bg-pastel-pinkSoft text-pastel-pinkDark'}`;
+            }
+
+            calculateRig();
+        }
+
+        function calculateRig() {
+            const metrics = computeAuditMetrics(paramN, paramD, paramTER, paramARO);
+
+            // Update Cards
+            const cN = document.getElementById('cardN');
+            const cD = document.getElementById('cardD');
+            const cSER = document.getElementById('cardSER');
+            const cCUER = document.getElementById('cardCUER');
+            const cVer = document.getElementById('cardVerdict');
+
+            if (cN) cN.innerText = paramN;
+            if (cD) cD.innerText = paramD;
+            if (cSER) cSER.innerText = metrics.ser.toFixed(2) + '%';
+            if (cCUER) cCUER.innerText = metrics.cuer.toFixed(1) + '%';
+
+            // Update SVG Text
+            const svgN = document.getElementById('svgN');
+            const svgD = document.getElementById('svgD');
+            if (svgN) svgN.textContent = paramN;
+            if (svgD) svgD.textContent = paramD;
+
+            // Update Needles
+            const needleTER = document.getElementById('svgNeedleTER');
+            const needleCUER = document.getElementById('svgNeedleCUER');
+            const angleTER = -90 + (Math.min(paramTER, 25) / 25) * 180;
+            const angleCUER = -90 + (Math.min(metrics.cuer, 25) / 25) * 180;
+
+            if (needleTER) needleTER.setAttribute('transform', `rotate(${angleTER})`);
+            if (needleCUER) needleCUER.setAttribute('transform', `rotate(${angleCUER})`);
+
+            // Decision Gate Evaluation
+            const banner = document.getElementById('dynamicRigBanner');
+            const gateArm = document.getElementById('svgGateArm');
+            const gateBulb = document.getElementById('svgGateBulb');
+            const gateText = document.getElementById('svgGateText');
+            const mobilePill = document.getElementById('mobilePillGate');
+
+            if (metrics.isReject) {
+                if (banner) {
+                    banner.className = "p-3 rounded-2xl font-bold text-xs text-center border-2 bg-rose-100 text-rose-800 border-rose-300 shadow-sm transition-all flex items-center justify-center space-x-2";
+                    banner.innerHTML = `<span>⛔</span><span>DECISION GATE: REJECT POPULATION (CUER ${metrics.cuer.toFixed(1)}% &gt; TER ${paramTER.toFixed(1)}%)</span>`;
+                }
+                if (cVer) {
+                    cVer.innerText = `Melebihi TER ${paramTER.toFixed(1)}%`;
+                    cVer.className = "text-[9px] font-bold text-rose-600";
+                }
+                if (gateArm) gateArm.setAttribute('stroke', '#f43f5e');
+                if (gateBulb) gateBulb.setAttribute('fill', '#f43f5e');
+                if (gateText) {
+                    gateText.textContent = "GATE: REJECT";
+                    gateText.setAttribute('fill', '#e11d48');
+                }
+                if (mobilePill) {
+                    mobilePill.className = "px-2.5 py-1 rounded-xl text-[10px] font-extrabold bg-rose-100 text-rose-700 border border-rose-300";
+                    mobilePill.innerText = "GATE: REJECT";
+                }
+            } else {
+                if (banner) {
+                    banner.className = "p-3 rounded-2xl font-bold text-xs text-center border-2 bg-pastel-mintSoft text-pastel-mintDark border-pastel-mintBorder shadow-sm transition-all flex items-center justify-center space-x-2";
+                    banner.innerHTML = `<span>✅</span><span>DECISION GATE: ACCEPT POPULATION (CUER ${metrics.cuer.toFixed(1)}% ≤ TER ${paramTER.toFixed(1)}%)</span>`;
+                }
+                if (cVer) {
+                    cVer.innerText = `Lolos TER ${paramTER.toFixed(1)}%`;
+                    cVer.className = "text-[9px] font-bold text-pastel-mintDeep";
+                }
+                if (gateArm) gateArm.setAttribute('stroke', '#10b981');
+                if (gateBulb) gateBulb.setAttribute('fill', '#10b981');
+                if (gateText) {
+                    gateText.textContent = "GATE: ACCEPT";
+                    gateText.setAttribute('fill', '#059669');
+                }
+                if (mobilePill) {
+                    mobilePill.className = "px-2.5 py-1 rounded-xl text-[10px] font-extrabold bg-pastel-mintSoft text-pastel-mintDark border border-pastel-mintBorder";
+                    mobilePill.innerText = "GATE: ACCEPT";
+                }
+            }
+        }
+
+        // =====================================================================
+        // BAB 3: KATALOG 42 ANATOMI RIG (SKILL ANATOMY SPEC)
+        // =====================================================================
+        function renderChapter3(left, right) {
+            left.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase text-pastel-pinkDeep bg-pastel-pinkSoft px-2.5 py-0.5 rounded-full border border-pastel-pinkBorder">
+                            Bab 3 // Skill Anatomy (42 Parts)
+                        </span>
+                        <span class="text-[10px] font-mono text-pastel-muted">The Object is Explanation</span>
+                    </div>
+
+                    <h2 class="font-serif text-xl font-black text-pastel-charcoal">
+                        Inventarisasi Komponen Fisik
+                    </h2>
+
+                    <p class="text-xs text-pastel-muted leading-relaxed">
+                        Seluruh konsep abstrak sampling audit SA 530 dan Simulator OBE diwujudkan menjadi komponen mekanis fisik presisi di atas meja uji.
+                    </p>
+
+                    <!-- Filter Tier Buttons -->
+                    <div class="p-3 bg-white rounded-2xl border border-pastel-pinkBorder space-y-2 shadow-sm">
+                        <span class="text-[10px] font-extrabold uppercase text-pastel-pinkDeep block">Filter Tingkatan (Tier):</span>
+                        <div class="flex flex-wrap gap-1 text-[11px]">
+                            <button onclick="filterAnatomy('all')" class="tier-btn px-2.5 py-1 rounded-lg bg-pastel-pinkDeep text-white font-bold" data-tier="all">Semua (42)</button>
+                            <button onclick="filterAnatomy('t1')" class="tier-btn px-2.5 py-1 rounded-lg bg-pastel-pinkSoft text-pastel-pinkDark font-semibold" data-tier="t1">Tier 1: Base (7)</button>
+                            <button onclick="filterAnatomy('t2')" class="tier-btn px-2.5 py-1 rounded-lg bg-pastel-pinkSoft text-pastel-pinkDark font-semibold" data-tier="t2">Tier 2: Rails (4)</button>
+                            <button onclick="filterAnatomy('t3')" class="tier-btn px-2.5 py-1 rounded-lg bg-pastel-pinkSoft text-pastel-pinkDark font-semibold" data-tier="t3">Tier 3: Controls (5)</button>
+                            <button onclick="filterAnatomy('t4')" class="tier-btn px-2.5 py-1 rounded-lg bg-pastel-pinkSoft text-pastel-pinkDark font-semibold" data-tier="t4">Tier 4: Feeder (10)</button>
+                            <button onclick="filterAnatomy('t5')" class="tier-btn px-2.5 py-1 rounded-lg bg-pastel-pinkSoft text-pastel-pinkDark font-semibold" data-tier="t5">Tier 5: Telemetry (10)</button>
+                            <button onclick="filterAnatomy('t6')" class="tier-btn px-2.5 py-1 rounded-lg bg-pastel-pinkSoft text-pastel-pinkDark font-semibold" data-tier="t6">Tier 6: Shock (6)</button>
+                        </div>
+                    </div>
+
+                    <!-- Search Input -->
+                    <div class="relative">
+                        <input type="text" id="partSearch" oninput="searchAnatomy()" placeholder="Cari nama bagian, material, fungsi..." class="w-full pl-8 pr-3 py-2 bg-white border border-pastel-pinkBorder rounded-xl text-xs focus:ring-2 focus:ring-pastel-pinkAccent focus:outline-none">
+                        <span class="absolute left-2.5 top-2 text-pastel-pinkDeep text-xs">🔍</span>
+                    </div>
+
+                    <!-- Washi Mint Note -->
+                    <div class="p-3 rounded-2xl bg-pastel-mintBg border border-pastel-mintBorder text-xs text-pastel-mintDark">
+                        💡 <em>Klik kartu komponen mana pun di halaman kanan untuk melihat spesifikasi toleransi &amp; fungsinya dalam audit.</em>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-pastel-pinkSoft flex justify-between items-center text-[11px] text-pastel-muted">
+                    <span>Halaman Kiri • Filter Indeks</span>
+                    <span>5</span>
+                </div>
+            `;
+
+            right.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between pb-2 border-b border-pastel-mintBorder">
+                        <span class="text-xs font-black uppercase text-pastel-mintDark tracking-wide">
+                            Koleksi Komponen (Klik Rincian)
+                        </span>
+                        <span id="anatomyCount" class="text-[10px] font-bold text-pastel-muted">42 Komponen</span>
+                    </div>
+
+                    <div id="anatomyGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[460px] overflow-y-auto pr-1">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-pastel-mintBorder flex justify-between items-center text-[11px] text-pastel-muted">
+                    <span>6</span>
+                    <span>Halaman Kanan • Lembar Komponen</span>
+                </div>
+            `;
+
+            renderAnatomyCards('all', '');
+        }
+
+        function renderAnatomyCards(tierFilter, query) {
+            const grid = document.getElementById('anatomyGrid');
+            const countLabel = document.getElementById('anatomyCount');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const q = query.toLowerCase();
+            const filtered = discretePartsList.filter(p => {
+                const matchesTier = (tierFilter === 'all') || (p.tier === tierFilter);
+                const matchesQuery = !q || p.id.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || p.func.toLowerCase().includes(q) || p.spec.toLowerCase().includes(q);
+                return matchesTier && matchesQuery;
+            });
+
+            if (countLabel) countLabel.innerText = `${filtered.length} Komponen`;
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = "p-2.5 rounded-xl bg-white border border-pastel-mintBorder/80 hover:border-pastel-pinkAccent shadow-sm hover:shadow-soft-float transition-all cursor-pointer flex flex-col justify-between space-y-1";
+                card.onclick = () => openAnatomyModal(p);
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-[9px] font-bold text-pastel-pinkDeep bg-pastel-pinkSoft px-1.5 py-0.5 rounded">${p.id}</span>
+                        <span class="text-[9px] text-pastel-muted font-medium">${p.tierName.split(':')[0]}</span>
+                    </div>
+                    <h5 class="text-xs font-bold text-pastel-charcoal line-clamp-1">${p.name}</h5>
+                    <p class="text-[10px] text-pastel-muted line-clamp-2 leading-tight">${p.func}</p>
+                    <div class="pt-1 border-t border-pastel-pinkSoft/40 text-[9px] text-pastel-mintDeep font-mono font-bold flex justify-between">
+                        <span class="truncate max-w-[140px]">${p.spec}</span>
+                        <span>➔</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterAnatomy(tier) {
+            document.querySelectorAll('.tier-btn').forEach(b => {
+                b.className = "tier-btn px-2.5 py-1 rounded-lg bg-pastel-pinkSoft text-pastel-pinkDark font-semibold";
+            });
+            const activeBtn = document.querySelector(`.tier-btn[data-tier="${tier}"]`);
+            if (activeBtn) activeBtn.className = "tier-btn px-2.5 py-1 rounded-lg bg-pastel-pinkDeep text-white font-bold";
+            
+            const q = document.getElementById('partSearch') ? document.getElementById('partSearch').value : '';
+            renderAnatomyCards(tier, q);
+        }
+
+        function searchAnatomy() {
+            const activeBtn = document.querySelector('.tier-btn.bg-pastel-pinkDeep');
+            const tier = activeBtn ? activeBtn.getAttribute('data-tier') : 'all';
+            const q = document.getElementById('partSearch').value;
+            renderAnatomyCards(tier, q);
+        }
+
+        function openAnatomyModal(p) {
+            playChime(true);
+            document.getElementById('modalPartId').innerText = p.id;
+            document.getElementById('modalPartName').innerText = p.name;
+            document.getElementById('modalPartSpec').innerText = p.spec;
+            document.getElementById('modalPartFunc').innerText = p.func;
+            document.getElementById('modalPartTier').innerText = p.tierName;
+
+            const modal = document.getElementById('anatomyModal');
+            const card = document.getElementById('anatomyModalCard');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeAnatomyModal() {
+            const modal = document.getElementById('anatomyModal');
+            const card = document.getElementById('anatomyModalCard');
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }, 150);
+        }
+
+        // =====================================================================
+        // BAB 4: LOOP LAYER - 4-SLOT STRATEGIC MATRIX
+        // =====================================================================
+        function renderChapter4(left, right) {
+            left.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase text-pastel-pinkDeep bg-pastel-pinkSoft px-2.5 py-0.5 rounded-full border border-pastel-pinkBorder">
+                            Bab 4 // Loop Layer Anomaly
+                        </span>
+                        <span class="text-[10px] font-mono text-rose-600 font-bold">CUER (14,7%) &gt; TER (7,0%)</span>
+                    </div>
+
+                    <h2 class="font-serif text-xl font-black text-pastel-charcoal">
+                        Resolusi Anomali SA 530
+                    </h2>
+
+                    <p class="text-xs text-pastel-muted leading-relaxed">
+                        Ketika populasi ditolak di <em>Decision Gate</em>, auditor <strong>TIDAK BOLEH</strong> merekayasa parameter statistik. Standar Audit SA 530 mewajibkan auditor memutar pelat indeks 4 opsi strategis.
+                    </p>
+
+                    <!-- Sticky Note Mint Pastel -->
+                    <div class="p-3.5 rounded-2xl bg-pastel-mintBg border border-pastel-mintBorder relative shadow-sm">
+                        <div class="absolute -top-2 left-8 washi-tape-mint w-20 h-4 transform rotate-1"></div>
+                        <p class="text-[11px] text-pastel-mintDark font-semibold leading-relaxed">
+                            🌿 <strong>Ketetapan Tim KAP:</strong> Deviasi terjadi karena Manajer Kredit cuti dan staf penjualan melepas pesanan tanpa konfirmasi sekunder (defisiensi prosedural).
+                        </p>
+                    </div>
+
+                    <!-- Client Detail Box -->
+                    <div class="p-3 rounded-2xl bg-white border border-pastel-pinkBorder space-y-1.5 text-xs shadow-sm">
+                        <span class="font-bold text-pastel-pinkDeep block uppercase text-[10px]">Debitur Utama PT Nusantara Medika:</span>
+                        <div class="flex justify-between text-[11px]">
+                            <span>1. PT Medika Jaya</span>
+                            <span class="font-mono font-bold text-pastel-charcoal">Rp 50.000.000</span>
+                        </div>
+                        <div class="flex justify-between text-[11px]">
+                            <span>2. RS Sehat Sentosa</span>
+                            <span class="font-mono font-bold text-pastel-charcoal">Rp 120.000.000</span>
+                        </div>
+                        <div class="flex justify-between text-[11px]">
+                            <span>3. Klinik Utama Medika</span>
+                            <span class="font-mono font-bold text-pastel-charcoal">Rp 80.000.000</span>
+                        </div>
+                        <div class="pt-1 border-t border-pastel-pinkSoft flex justify-between font-bold text-pastel-pinkDeep">
+                            <span>Total Saldo Material:</span>
+                            <span class="font-mono">Rp 250.000.000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-pastel-pinkSoft flex justify-between items-center text-[11px] text-pastel-muted">
+                    <span>Halaman Kiri • Kebijakan SA 530</span>
+                    <span>7</span>
+                </div>
+            `;
+
+            right.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between pb-2 border-b border-pastel-mintBorder">
+                        <span class="text-xs font-black uppercase text-pastel-mintDark tracking-wide">
+                            Rotary 4-Slot Strategic Index Plate
+                        </span>
+                        <span class="text-[10px] font-bold text-pastel-pinkDeep bg-pastel-pinkSoft px-2 py-0.5 rounded-full">
+                            Pilih Opsi Strategis
+                        </span>
+                    </div>
+
+                    <!-- 4 Strategic Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="strategySlotGrid">
+                        <!-- Slot 1 -->
+                        <div onclick="selectSlot(1)" id="slotCard1" class="p-3 rounded-2xl bg-white border border-pastel-pinkBorder opacity-60 hover:opacity-100 transition-all cursor-pointer space-y-1">
+                            <div class="flex justify-between items-center">
+                                <span class="font-mono text-[9px] font-bold text-pastel-muted">SLOT 01</span>
+                                <span class="text-[9px] font-bold text-rose-500 bg-rose-50 px-1.5 py-0.2 rounded">TIDAK DISARANKAN</span>
+                            </div>
+                            <h5 class="text-xs font-bold text-pastel-charcoal">Perluas Ukuran Sampel (n)</h5>
+                            <p class="text-[10px] text-pastel-muted leading-tight">Menaikkan sampel (misal ke 100 faktur). Tidak efektif karena deviasi bersifat sistematis.</p>
+                        </div>
+
+                        <!-- Slot 2 -->
+                        <div onclick="selectSlot(2)" id="slotCard2" class="p-3 rounded-2xl bg-pastel-pinkSoft border-2 border-pastel-pinkDeep shadow-soft-float transition-all cursor-pointer space-y-1">
+                            <div class="flex justify-between items-center">
+                                <span class="font-mono text-[9px] font-bold text-pastel-pinkDeep">SLOT 02 [TERPILIH]</span>
+                                <span class="text-[9px] font-bold text-white bg-pastel-pinkDeep px-1.5 py-0.2 rounded">REKOMENDASI UTAMA</span>
+                            </div>
+                            <h5 class="text-xs font-bold text-pastel-pinkDark">Revisi CR Tinggi &amp; Perluas Substantif</h5>
+                            <p class="text-[10px] text-pastel-pinkDark leading-tight">Naikkan Control Risk. Perluas konfirmasi positif saldo ke debitur Rp 250M.</p>
+                        </div>
+
+                        <!-- Slot 3 -->
+                        <div onclick="selectSlot(3)" id="slotCard3" class="p-3 rounded-2xl bg-white border border-pastel-mintBorder opacity-60 hover:opacity-100 transition-all cursor-pointer space-y-1">
+                            <div class="flex justify-between items-center">
+                                <span class="font-mono text-[9px] font-bold text-pastel-muted">SLOT 03</span>
+                                <span class="text-[9px] font-bold text-pastel-mintDeep bg-pastel-mintSoft px-1.5 py-0.2 rounded">DIKONDISIKAN</span>
+                            </div>
+                            <h5 class="text-xs font-bold text-pastel-charcoal">Uji Pengendalian Kompensasi</h5>
+                            <p class="text-[10px] text-pastel-muted leading-tight">Uji fitur automated credit block pada SAP S/4HANA yang menahan Surat Jalan.</p>
+                        </div>
+
+                        <!-- Slot 4 -->
+                        <div onclick="selectSlot(4)" id="slotCard4" class="p-3 rounded-2xl bg-white border border-purple-200 opacity-60 hover:opacity-100 transition-all cursor-pointer space-y-1">
+                            <div class="flex justify-between items-center">
+                                <span class="font-mono text-[9px] font-bold text-pastel-muted">SLOT 04</span>
+                                <span class="text-[9px] font-bold text-purple-600 bg-purple-50 px-1.5 py-0.2 rounded">WAJIB DILAKUKAN</span>
+                            </div>
+                            <h5 class="text-xs font-bold text-pastel-charcoal">Management Letter &amp; TCWG</h5>
+                            <p class="text-[10px] text-pastel-muted leading-tight">Terbitkan laporan kelemahan signifikan otorisasi kepada Direksi &amp; Komite Audit.</p>
+                        </div>
+                    </div>
+
+                    <!-- Selected Strategy Action Summary -->
+                    <div id="slotActionSummary" class="p-3.5 rounded-2xl bg-pastel-mintBg border border-pastel-mintBorder space-y-1.5 text-xs text-pastel-mintDark">
+                        <span class="font-bold block uppercase text-[10px]">Tindakan Audit Lapangan (Slot 2 Terpilih):</span>
+                        <p class="text-[11px] leading-relaxed">
+                            Menaikkan penilaian <strong>Control Risk (CR) ke tingkat Maksimum</strong>, menurunkan Planned Detection Risk (PDR), dan menerbitkan surat konfirmasi positif 100% kepada debitur PT Medika Jaya, RS Sehat Sentosa, dan Klinik Utama.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-pastel-mintBorder flex justify-between items-center text-[11px] text-pastel-muted">
+                    <span>8</span>
+                    <span>Halaman Kanan • Eksekusi Loop Layer</span>
+                </div>
+            `;
+        }
+
+        function selectSlot(num) {
+            playChime(true);
+            selectedStrategySlot = num;
+            for (let i = 1; i <= 4; i++) {
+                const c = document.getElementById(`slotCard${i}`);
+                if (!c) continue;
+                if (i === num) {
+                    c.className = "p-3 rounded-2xl bg-pastel-pinkSoft border-2 border-pastel-pinkDeep shadow-soft-float transition-all cursor-pointer space-y-1";
+                } else {
+                    c.className = "p-3 rounded-2xl bg-white border border-pastel-pinkBorder opacity-60 hover:opacity-100 transition-all cursor-pointer space-y-1";
+                }
+            }
+
+            const box = document.getElementById('slotActionSummary');
+            if (!box) return;
+            if (num === 1) {
+                box.innerHTML = `<span class="font-bold block uppercase text-[10px]">Tindakan Audit (Slot 1):</span><p class="text-[11px]">Memperluas sampel sebanyak 40 faktur tambahan. Risiko: Biaya audit membengkak tanpa jaminan menurunkan rasio penyimpangan.</p>`;
+            } else if (num === 2) {
+                box.innerHTML = `<span class="font-bold block uppercase text-[10px]">Tindakan Audit (Slot 2 Terpilih):</span><p class="text-[11px]">Menaikkan penilaian Control Risk ke level Maksimum. Mengirimkan konfirmasi positif 100% atas saldo piutang Rp 250.000.000 ke 3 pelanggan utama rumah sakit.</p>`;
+            } else if (num === 3) {
+                box.innerHTML = `<span class="font-bold block uppercase text-[10px]">Tindakan Audit (Slot 3):</span><p class="text-[11px]">Memeriksa log konfigurasi IT Automated Control SAP S/4HANA untuk memastikan pesanan yang lolos tanpa paraf tidak melampaui plafon kredit absolut.</p>`;
+            } else if (num === 4) {
+                box.innerHTML = `<span class="font-bold block uppercase text-[10px]">Tindakan Audit (Slot 4):</span><p class="text-[11px]">Mendokumentasikan defisiensi internal dalam Management Letter resmi kepada Komite Audit dan Dewan Komisaris PT Nusantara Medika Healthcare.</p>`;
+            }
+        }
+
+        // =====================================================================
+        // BAB 5: SHOCK CRISIS & MINI-QUIZ CHALLENGE
+        // =====================================================================
+        function renderChapter5(left, right) {
+            left.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold uppercase text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full border border-purple-200">
+                            Bab 5 // Shock Layer Krisis
+                        </span>
+                        <span class="text-[10px] font-mono text-purple-700 font-bold">Ransomware ERP Crash</span>
+                    </div>
+
+                    <h2 class="font-serif text-xl font-black text-pastel-charcoal">
+                        Rekonstruksi Rantai Bukti
+                    </h2>
+
+                    <p class="text-xs text-pastel-muted leading-relaxed">
+                        Terjadi serangan siber <em>ransomware</em> pada basis data PT Nusantara Medika Healthcare yang memusnahkan seluruh arsip digital faktur penjualan FK-2026.
+                    </p>
+
+                    <!-- Emergency Shock Toggle Switch -->
+                    <div class="p-3.5 rounded-2xl bg-gradient-to-r from-purple-100/70 via-pink-100/50 to-pastel-mintSoft border border-purple-200 space-y-2 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-purple-900 flex items-center space-x-1.5">
+                                <span>🚨</span>
+                                <span>SAKELAR DARURAT SHOCK LAYER</span>
+                            </span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="shockToggleBook" class="sr-only peer" ${isShockMode ? 'checked' : ''} onchange="toggleShockCrisis(this.checked)">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                            </label>
+                        </div>
+                        <p class="text-[10px] text-purple-800 leading-tight">
+                            Aktifkan untuk mensimulasikan pemutusan rantai bukti digital dan pemicuan protokol 3P eksternal.
+                        </p>
+                    </div>
+
+                    <!-- 3 Recovery Protocols -->
+                    <div class="space-y-2 text-xs">
+                        <div class="p-2.5 rounded-xl bg-white border border-purple-200 shadow-sm flex items-start space-x-2">
+                            <span class="text-base">1️⃣</span>
+                            <div>
+                                <span class="font-bold text-purple-900 block text-[11px]">3P External Confirmations</span>
+                                <span class="text-[10px] text-pastel-muted">Konfirmasi 100% saldo ke debitur rumah sakit &amp; bank BCA/Mandiri.</span>
+                            </div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-purple-200 shadow-sm flex items-start space-x-2">
+                            <span class="text-base">2️⃣</span>
+                            <div>
+                                <span class="font-bold text-purple-900 block text-[11px]">Physical Vouching Luar</span>
+                                <span class="text-[10px] text-pastel-muted">Verifikasi bukti surat jalan kurir eksternal &amp; rekening koran pelunasan.</span>
+                            </div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-white border border-purple-200 shadow-sm flex items-start space-x-2">
+                            <span class="text-base">3️⃣</span>
+                            <div>
+                                <span class="font-bold text-purple-900 block text-[11px]">Modifikasi Opini Audit</span>
+                                <span class="text-[10px] text-pastel-muted">Bila rekonstruksi gagal: terbitkan WDP (Qualified) atau Disclaimer.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-pastel-pinkSoft flex justify-between items-center text-[11px] text-pastel-muted">
+                    <span>Halaman Kiri • Tanggap Krisis</span>
+                    <span>9</span>
+                </div>
+            `;
+
+            right.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between pb-2 border-b border-pastel-mintBorder">
+                        <span class="text-xs font-black uppercase text-pastel-mintDark tracking-wide">
+                            Mini-Game Evaluasi &amp; Kuis Pemahaman
+                        </span>
+                        <span class="text-[10px] font-bold text-pastel-pinkDeep bg-pastel-pinkSoft px-2 py-0.5 rounded-full">
+                            Skor Interaktif
+                        </span>
+                    </div>
+
+                    <!-- Quiz Box -->
+                    <div class="p-4 rounded-2xl bg-white border border-pastel-pinkBorder space-y-3 shadow-sm" id="quizContainer">
+                        <div class="flex items-center space-x-2 text-pastel-pinkDeep font-bold text-xs">
+                            <span>🎯</span>
+                            <span>PERTANYAAN SIDANG AUDIT:</span>
+                        </div>
+                        <p class="text-xs text-pastel-charcoal font-medium leading-snug">
+                            Hasil pengujian menemukan <strong>CUER = 14,7%</strong> sedangkan batas toleransi <strong>TER = 7,0%</strong> pada PT Nusantara Medika. Apa langkah metodologis yang paling tepat sesuai SA 530?
+                        </p>
+
+                        <div class="space-y-2 pt-1">
+                            <button onclick="checkAnswer(false, this)" class="w-full text-left p-2.5 rounded-xl bg-pastel-pinkBg hover:bg-pastel-pinkSoft border border-pastel-pinkBorder text-xs text-pastel-charcoal transition-all">
+                                A. Langsung menerima populasi karena SER (6,67%) masih di bawah TER (7,0%).
+                            </button>
+                            <button onclick="checkAnswer(false, this)" class="w-full text-left p-2.5 rounded-xl bg-pastel-pinkBg hover:bg-pastel-pinkSoft border border-pastel-pinkBorder text-xs text-pastel-charcoal transition-all">
+                                B. Mengubah parameter ARO dari 5% ke 10% agar nilai CUER turun otomatis.
+                            </button>
+                            <button onclick="checkAnswer(true, this)" class="w-full text-left p-2.5 rounded-xl bg-pastel-mintBg hover:bg-pastel-mintSoft border border-pastel-mintBorder text-xs text-pastel-mintDark font-bold transition-all">
+                                C. Menolak populasi, merevisi Control Risk ke level Tinggi, dan memperluas pengujian substantif piutang.
+                            </button>
+                            <button onclick="checkAnswer(false, this)" class="w-full text-left p-2.5 rounded-xl bg-pastel-pinkBg hover:bg-pastel-pinkSoft border border-pastel-pinkBorder text-xs text-pastel-charcoal transition-all">
+                                D. Menghapus 4 faktur deviasi dari kertas kerja dan menguji ulang faktur pengganti.
+                            </button>
+                        </div>
+
+                        <!-- Feedback Toast Box -->
+                        <div id="quizFeedback" class="hidden p-3 rounded-xl text-xs font-bold text-center transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Certification Badge -->
+                    <div class="p-3 rounded-2xl bg-gradient-to-r from-pastel-pinkSoft to-pastel-mintSoft border border-pastel-mintBorder text-center space-y-1">
+                        <span class="text-base">🏆</span>
+                        <h6 class="text-xs font-black text-pastel-charcoal">Kompetensi Evaluasi Sampling Tervalidasi</h6>
+                        <p class="text-[10px] text-pastel-muted">Menyelesaikan simulasi 5 Bab Interaktif Arens-OBE 3D Living Book.</p>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-pastel-mintBorder flex justify-between items-center text-[11px] text-pastel-muted">
+                    <span>10</span>
+                    <span>Halaman Kanan • Sertifikasi Kuis</span>
+                </div>
+            `;
+        }
+
+        function checkAnswer(isCorrect, btn) {
+            const fb = document.getElementById('quizFeedback');
+            fb.classList.remove('hidden');
+            if (isCorrect) {
+                playChime(true);
+                fb.className = "p-3 rounded-xl text-xs font-bold text-center bg-pastel-mintSoft text-pastel-mintDark border border-pastel-mintBorder block";
+                fb.innerHTML = "🎉 JAWABAN BENAR! SKOR: 100 // ⭐⭐⭐ (Sesuai SA 530 & Loop Layer Slot 2)";
+                showToast("Kuis Sempurna", "Skor 100 diraih pada evaluasi audit!", "🌸");
+            } else {
+                playChime(false);
+                fb.className = "p-3 rounded-xl text-xs font-bold text-center bg-rose-100 text-rose-700 border border-rose-300 block";
+                fb.innerHTML = "❌ KURANG TEPAT. Ingat: Jangan ubah parameter untuk memanipulasi CUER!";
+            }
+        }
+
+        function toggleShockCrisis(checked) {
+            isShockMode = checked;
+            playChime(!checked);
+            if (checked) {
+                showToast("Shock Layer Aktif", "Simulasi serangan ransomware dipicu!", "🚨");
+            } else {
+                showToast("Sistem Normal", "Pemulihan rantai bukti audit selesai.", "✨");
+            }
+        }
+
+        // =====================================================================
+        // GENERAL HELPERS & NAVIGATION
+        // =====================================================================
+        function nextChapter() {
+            if (currentChapter < 5) {
+                renderChapter(currentChapter + 1);
+            }
+        }
+
+        function prevChapter() {
+            if (currentChapter > 1) {
+                renderChapter(currentChapter - 1);
+            }
+        }
+
+        function goToChapter(num) {
+            if (num >= 1 && num <= 5) {
+                renderChapter(num);
+            }
+        }
+
+        function toggleFlap(id) {
+            playPaperSound();
+            const el = document.getElementById(id);
+            const arrow = document.getElementById(id + '-arrow');
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                if (arrow) arrow.innerText = "▲";
+            } else {
+                el.classList.add('hidden');
+                if (arrow) arrow.innerText = "▼";
+            }
+        }
+
+        function toggleTeacherMode() {
+            playPaperSound();
+            const book = document.getElementById('bookObject');
+            book.classList.toggle('book-fullscreen');
+            if (book.classList.contains('book-fullscreen')) {
+                showToast("Mode Guru Aktif", "Tampilan buku 3D diperbesar ke layar penuh.", "🎓");
+            } else {
+                showToast("Mode Standar", "Kembali ke tampilan meja kerja.", "📖");
+            }
+        }
+
+        function loadNusantaraCase() {
+            paramN = 60;
+            paramD = 4;
+            paramTER = 7.0;
+            paramARO = 5;
+            paramEPER = 1.5;
+            isShockMode = false;
+            selectedStrategySlot = 2;
+            playChime(true);
+            showToast("Kasus Dimuat", "PT Nusantara Medika (N=5000, n=60, d=4, TER=7%) siap.", "📋");
+            renderChapter(currentChapter);
+        }
+
+        let toastTimer = null;
+        function showToast(title, msg, icon = "🌸") {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastTitle').innerText = title;
+            document.getElementById('toastMsg').innerText = msg;
+            document.getElementById('toastIcon').innerText = icon;
+
+            toast.classList.remove('-translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('-translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialize on Window Load
+        window.addEventListener('load', () => {
+            renderChapter(1);
+        });
+    </script>
+</body>
+</html>

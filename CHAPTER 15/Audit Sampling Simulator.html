@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARENS-OBE-15X: Audit Sampling Interactive Anatomy Dashboard</title>
+    <style>
+        :root {
+            --bg-color: #0d1017;
+            --card-bg: #161b26;
+            --border-color: #232b3e;
+            --text-main: #e6edf3;
+            --text-muted: #8a92a6;
+            --accent-gold: #e0b353;
+            --accent-red: #ff6b6b;
+            --accent-cyan: #38d9a9;
+            --accent-blue: #4d96ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 20px;
+            letter-spacing: 1px;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .badge {
+            background: rgba(224, 179, 83, 0.1);
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-group label {
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .control-group label span.val {
+            color: var(--accent-cyan);
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--accent-gold);
+        }
+
+        .preset-btn {
+            background: #202738;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        /* SVG & Visualization Panel */
+        .viz-panel {
+            position: relative;
+            background: #111520;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .telemetry-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .tele-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .tele-item .label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .tele-item .value {
+            font-size: 20px;
+            font-weight: bold;
+            font-family: monospace;
+            margin-top: 4px;
+        }
+
+        /* Status Banner */
+        .status-banner {
+            padding: 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 1px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .status-banner.accept {
+            background: rgba(56, 217, 169, 0.15);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .status-banner.reject {
+            background: rgba(255, 107, 107, 0.15);
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        /* Bottom Strategy Cards (Loop Layer) */
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .strat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 16px;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+
+        .strat-card.active {
+            opacity: 1;
+            border-color: var(--accent-red);
+            box-shadow: 0 0 12px rgba(255, 107, 107, 0.2);
+        }
+
+        .strat-card .slot-num {
+            font-size: 11px;
+            color: var(--accent-gold);
+            font-weight: bold;
+        }
+
+        .strat-card h4 {
+            font-size: 13px;
+            margin: 6px 0;
+            color: var(--text-main);
+        }
+
+        .strat-card p {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* SVG Graphic Elements */
+        svg text {
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>⚙️ ARENS-OBE-15X AUDIT SAMPLING ANATOMY RIG</h1>
+            <div class="subtitle">Klien: PT Nusantara Medika Healthcare | Pengujian Otorisasi Kredit (Atribut 5)</div>
+        </div>
+        <div class="badge">SIMULATOR OBE 3-LAYER</div>
+    </header>
+
+    <div class="grid-container">
+        <!-- Panel Kontrol Input (Phase I) -->
+        <div class="card">
+            <div class="card-title">Phase I: Planning Controls</div>
+            
+            <button class="preset-btn" onclick="loadPresetData()">📍 Load Case Study (PT Nusantara Medika)</button>
+
+            <div class="control-group">
+                <label>Ukuran Sampel (n): <span class="val" id="dispN">60</span></label>
+                <input type="range" id="inputN" min="20" max="150" value="60" oninput="updateSimulation()">
+            </div>
+
+            <div class="control-group">
+                <label>Jumlah Deviasi (d): <span class="val" id="dispD">4</span></label>
+                <input type="range" id="inputD" min="0" max="15" value="4" oninput="updateSimulation()">
+            </div>
+
+            <div class="control-group">
+                <label>Tolerable Exception Rate (TER): <span class="val" id="dispTER">7.0%</span></label>
+                <input type="range" id="inputTER" min="2" max="15" step="0.5" value="7.0" oninput="updateSimulation()">
+            </div>
+
+            <div class="control-group">
+                <label>Acceptable Risk of Overreliance (ARO): <span class="val" id="dispARO">5%</span></label>
+                <input type="range" id="inputARO" min="1" max="10" value="5" oninput="updateSimulation()">
+            </div>
+
+            <div class="card-title" style="margin-top: 10px;">Harness Shock Layer</div>
+            <div class="control-group">
+                <label>
+                    <span>Simulasi Ransomware / Crisis Mode:</span>
+                    <input type="checkbox" id="shockToggle" onchange="updateSimulation()">
+                </label>
+            </div>
+        </div>
+
+        <!-- Panel Visualisasi Rig Mekanis Isometric & Gauge -->
+        <div class="viz-panel">
+            <div class="status-banner reject" id="statusBanner">
+                DECISION GATE: REJECT POPULATION (CUER > TER)
+            </div>
+
+            <!-- SVG Animated Rig Diagram -->
+            <svg viewBox="0 0 700 300" width="100%" height="260" id="svgRig">
+                <!-- Baseplate -->
+                <polygon points="100,240 350,280 600,240 350,200" fill="#1e2433" stroke="#343e56" stroke-width="2"/>
+                <polygon points="100,240 100,250 350,290 350,280" fill="#151924" stroke="#343e56" stroke-width="1"/>
+                <polygon points="350,280 350,290 600,250 600,240" fill="#0d111a" stroke="#343e56" stroke-width="1"/>
+
+                <!-- Phase I Gantry Post -->
+                <line x1="180" y1="225" x2="180" y2="100" stroke="#8a92a6" stroke-width="6"/>
+                <circle cx="180" cy="95" r="12" fill="#e0b353" stroke="#fff" stroke-width="2"/>
+                <text x="130" y="85" fill="#e0b353" font-size="11">PHASE I: GANTRY</text>
+
+                <!-- Phase II Inspection Chamber & Carousel -->
+                <rect x="290" y="130" width="120" height="90" rx="6" fill="rgba(56, 217, 169, 0.05)" stroke="#38d9a9" stroke-width="2" stroke-dasharray="4"/>
+                <circle cx="350" cy="175" r="30" fill="none" stroke="#38d9a9" stroke-width="3" id="carouselSpin"/>
+                <text x="310" y="120" fill="#38d9a9" font-size="11">PHASE II: INSPECTION</text>
+
+                <!-- Phase III Planetary Gauge (Differential) -->
+                <g transform="translate(510, 140)">
+                    <circle cx="0" cy="0" r="55" fill="#161b26" stroke="#e0b353" stroke-width="3"/>
+                    <!-- Skala Gauge -->
+                    <circle cx="0" cy="0" r="45" fill="none" stroke="#232b3e" stroke-width="6" stroke-dasharray="3,3"/>
+                    
+                    <!-- Jarum TER (Kuningan/Kuning) -->
+                    <line id="needleTER" x1="0" y1="0" x2="0" y2="-38" stroke="#e0b353" stroke-width="3" stroke-linecap="round" transform="rotate(45)"/>
+                    
+                    <!-- Jarum CUER (Merah/Glow) -->
+                    <line id="needleCUER" x1="0" y1="0" x2="0" y2="-42" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round" transform="rotate(110)"/>
+                    
+                    <circle cx="0" cy="0" r="6" fill="#fff"/>
+                    <text x="-40" y="-65" fill="#e0b353" font-size="11">PHASE III: DIFFERENTIAL</text>
+                </g>
+
+                <!-- Connecting Pipes/Wires -->
+                <path d="M 180,100 Q 240,110 290,140" fill="none" stroke="#e0b353" stroke-width="2" stroke-dasharray="5"/>
+                <path d="M 410,175 Q 450,175 455,140" fill="none" stroke="#38d9a9" stroke-width="2"/>
+
+                <!-- Dynamic Decision Gate Arm -->
+                <line id="gateArm" x1="510" y1="195" x2="510" y2="235" stroke="#ff6b6b" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="510" cy="235" r="8" fill="#ff6b6b" id="gateBulb"/>
+            </svg>
+
+            <!-- Live Telemetry Readout -->
+            <div class="telemetry-bar">
+                <div class="tele-item">
+                    <div class="label">Sample (n)</div>
+                    <div class="value" id="teleN" style="color:var(--accent-blue)">60</div>
+                </div>
+                <div class="tele-item">
+                    <div class="label">Deviasi (d)</div>
+                    <div class="value" id="teleD" style="color:var(--accent-red)">4</div>
+                </div>
+                <div class="tele-item">
+                    <div class="label">SER (d/n)</div>
+                    <div class="value" id="teleSER" style="color:var(--accent-gold)">6.67%</div>
+                </div>
+                <div class="tele-item">
+                    <div class="label">CUER (Calculated)</div>
+                    <div class="value" id="teleCUER" style="color:var(--accent-red)">14.7%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loop Layer 4-Slot Strategy Matrix -->
+    <div class="card">
+        <div class="card-title">Loop Layer: 4-Slot Anomaly Evaluation Matrix (SA 530 / Arens Bab 15)</div>
+        <div class="strategy-grid">
+            <div class="strat-card" id="slot1">
+                <div class="slot-num">SLOT 1</div>
+                <h4>Perluas Sampel (n)</h4>
+                <p>Tambah jumlah sampel. Hanya valid jika deviasi diyakini akibat risiko sampling acak.</p>
+            </div>
+            <div class="strat-card active" id="slot2">
+                <div class="slot-num">SLOT 2 [REKOMENDASI ACTIVE]</div>
+                <h4>Revisi CR Tinggi & Substantif</h4>
+                <p>Tingkatkan Control Risk ke Maksimum. Perluas konfirmasi saldo piutang substantif secara signifikan.</p>
+            </div>
+            <div class="strat-card" id="slot3">
+                <div class="strat-card-num slot-num">SLOT 3</div>
+                <h4>Uji Pengendalian Kompensasi</h4>
+                <p>Evaluasi otomatisasi sekunder ERP (misal: pemicu lock sistem kredit SAP otomatis).</p>
+            </div>
+            <div class="strat-card" id="slot4">
+                <div class="slot-num">SLOT 4</div>
+                <h4>Management Letter & TCWG</h4>
+                <p>Terbitkan surat temuan kelemahan otorisasi internal formal kepada Manajemen & Komite Audit.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateSimulation() {
+            const n = parseInt(document.getElementById('inputN').value);
+            const d = parseInt(document.getElementById('inputD').value);
+            const ter = parseFloat(document.getElementById('inputTER').value);
+            const aro = parseFloat(document.getElementById('inputARO').value);
+            const isShock = document.getElementById('shockToggle').checked;
+
+            // Update Label Text
+            document.getElementById('dispN').innerText = n;
+            document.getElementById('dispD').innerText = d;
+            document.getElementById('dispTER').innerText = ter.toFixed(1) + '%';
+            document.getElementById('dispARO').innerText = aro + '%';
+
+            // Calculate SER & Approx CUER (Poisson Table 15-9 Approximation)
+            const ser = (d / n) * 100;
+            const poissonFactors = [3.0, 4.75, 6.30, 7.76, 9.15, 10.51, 11.84, 13.15, 14.43];
+            let factor = (d < poissonFactors.length) ? poissonFactors[d] : (3.0 + d * 1.4);
+            let cuer = (factor / n) * 100;
+
+            // Telemetry Display
+            document.getElementById('teleN').innerText = n;
+            document.getElementById('teleD').innerText = d;
+            document.getElementById('teleSER').innerText = ser.toFixed(2) + '%';
+            document.getElementById('teleCUER').innerText = cuer.toFixed(1) + '%';
+
+            // Rotate Gauge Needles (Mapping % 0-25% to Angle -90 to +90 deg)
+            const angleTER = -90 + (ter / 25) * 180;
+            const angleCUER = -90 + (cuer / 25) * 180;
+            document.getElementById('needleTER').setAttribute('transform', `rotate(${angleTER})`);
+            document.getElementById('needleCUER').setAttribute('transform', `rotate(${angleCUER})`);
+
+            // Decision Gate Evaluation
+            const banner = document.getElementById('statusBanner');
+            const gateArm = document.getElementById('gateArm');
+            const gateBulb = document.getElementById('gateBulb');
+            const slot2 = document.getElementById('slot2');
+
+            if (isShock) {
+                banner.className = "status-banner reject";
+                banner.innerText = "CRISIS MODE: SYSTEM SHOCK DETECTED (TRIGGER 3P EXTERNAL CONFIRMATION)";
+                gateArm.setAttribute('stroke', '#ff6b6b');
+                gateBulb.setAttribute('fill', '#ff6b6b');
+                resetSlots();
+            } else if (cuer > ter) {
+                banner.className = "status-banner reject";
+                banner.innerText = `DECISION GATE: REJECT POPULATION (CUER ${cuer.toFixed(1)}% > TER ${ter.toFixed(1)}%)`;
+                gateArm.setAttribute('stroke', '#ff6b6b');
+                gateBulb.setAttribute('fill', '#ff6b6b');
+                
+                resetSlots();
+                slot2.classList.add('active');
+            } else {
+                banner.className = "status-banner accept";
+                banner.innerText = `DECISION GATE: ACCEPT POPULATION (CUER ${cuer.toFixed(1)}% <= TER ${ter.toFixed(1)}%)`;
+                gateArm.setAttribute('stroke', '#38d9a9');
+                gateBulb.setAttribute('fill', '#38d9a9');
+                resetSlots();
+            }
+        }
+
+        function resetSlots() {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById('slot' + i).classList.remove('active');
+            }
+        }
+
+        function loadPresetData() {
+            document.getElementById('inputN').value = 60;
+            document.getElementById('inputD').value = 4;
+            document.getElementById('inputTER').value = 7.0;
+            document.getElementById('inputARO').value = 5;
+            document.getElementById('shockToggle').checked = false;
+            updateSimulation();
+        }
+
+        // Initialize on load
+        updateSimulation();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARENS-OBE-15X: Pastel Pink Audit Anatomy & Simulation Rig</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara instrumen mekanis murni tanpa URL eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        pastel: {
+                            50: '#fff5f7',
+                            100: '#ffe4ec',
+                            200: '#fecddc',
+                            300: '#fba4bf',
+                            400: '#f4729b',
+                            500: '#ec487f',
+                            600: '#db2777',
+                            700: '#be185d',
+                            cream: '#fffdfa',
+                            rose: '#ffeef2',
+                            gold: '#fcd34d',
+                            lavender: '#ede9fe',
+                            mint: '#d1fae5',
+                            charcoal: '#3f2935'
+                        }
+                    },
+                    boxShadow: {
+                        'soft-pink': '0 10px 25px -5px rgba(244, 114, 182, 0.2), 0 8px 10px -6px rgba(244, 114, 182, 0.1)',
+                        'glow-pink': '0 0 20px rgba(236, 72, 127, 0.35)',
+                        'inner-soft': 'inset 0 2px 4px 0 rgba(244, 114, 182, 0.08)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar cantik bertema pastel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff5f7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fba4bf;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f4729b;
+        }
+
+        /* Range Slider Styling Pastel Pink */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #fecddc;
+            border-radius: 9999px;
+            transition: all 0.2s;
+        }
+        input[type=range]:hover::-webkit-slider-runnable-track {
+            background: #fba4bf;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -7px;
+            border: 3px solid #ec487f;
+            box-shadow: 0 2px 6px rgba(236, 72, 127, 0.35);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #ffe4ec;
+        }
+
+        /* Pulse Animation for Hotspots */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.3); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .hotspot-pulse {
+            animation: pulse-ring 2.2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+
+        /* Glassmorphism effects */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pastel-50 via-pastel-rose to-pink-100 min-h-screen text-pastel-charcoal font-sans antialiased selection:bg-pastel-300 selection:text-white">
+
+    <!-- Top Toast Notification System -->
+    <div id="toastNotification" class="fixed top-5 right-5 z-50 transform translate-y-[-120%] opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-white border-2 border-pastel-300 shadow-soft-pink px-4 py-3 rounded-2xl flex items-center space-x-3">
+            <span id="toastIcon" class="text-xl">✨</span>
+            <div>
+                <p id="toastTitle" class="font-bold text-xs text-pastel-700 tracking-wide uppercase">Sistem Diperbarui</p>
+                <p id="toastMsg" class="text-xs text-gray-600">Parameter sampling berhasil disinkronisasi.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-pastel-200/80 px-4 lg:px-8 py-3.5 transition-all duration-300 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center space-x-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pastel-400 to-pink-300 flex items-center justify-center text-white shadow-soft-pink text-xl font-bold ring-2 ring-white">
+                    ⚙️
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <h1 class="text-lg md:text-xl font-extrabold tracking-tight bg-gradient-to-r from-pastel-700 via-pink-600 to-rose-500 bg-clip-text text-transparent">
+                            ARENS-OBE-15X ANATOMY RIG
+                        </h1>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-pastel-100 text-pastel-600 border border-pastel-200">
+                            🌸 Pastel Precision v3.5
+                        </span>
+                    </div>
+                    <p class="text-xs text-pastel-600/80 font-medium">
+                        Audit Sampling attribute evaluation & OBE 3-layer simulator • PT Nusantara Medika Healthcare
+                    </p>
+                </div>
+            </div>
+
+            <!-- Header Quick Actions -->
+            <div class="flex items-center space-x-2">
+                <!-- Preset Button -->
+                <button onclick="loadNusantaraMedikaCase()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-pastel-50 text-pastel-600 text-xs font-semibold border border-pastel-200 shadow-sm hover:shadow transition-all flex items-center space-x-1.5 group">
+                    <span class="group-hover:rotate-12 transition-transform">📋</span>
+                    <span>Muat Kasus Default</span>
+                </button>
+
+                <!-- Sound Effects Toggle -->
+                <button id="soundToggleBtn" onclick="toggleAudio()" class="px-3 py-1.5 rounded-xl bg-pastel-100/70 hover:bg-pastel-200/70 text-pastel-700 text-xs font-semibold border border-pastel-200 transition-all flex items-center space-x-1.5">
+                    <span id="soundIcon">🔊</span>
+                    <span id="soundLabel">Audio Nyala</span>
+                </button>
+
+                <!-- Status Badge Live -->
+                <div id="rigGlobalPill" class="px-3.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold flex items-center space-x-1.5 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                    <span id="rigGlobalStatus">GATE: REJECT (CUER &gt; TER)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="max-w-7xl mx-auto mt-3 flex space-x-2 border-t border-pastel-100 pt-2.5 overflow-x-auto text-xs font-medium">
+            <button onclick="switchTab('tab-workbench')" id="btn-tab-workbench" class="tab-btn px-4 py-2 rounded-xl bg-pastel-500 text-white font-bold shadow-soft-pink transition-all flex items-center space-x-2">
+                <span>🔬</span>
+                <span>Meja Uji & Visual Rig</span>
+            </button>
+            <button onclick="switchTab('tab-anatomy')" id="btn-tab-anatomy" class="tab-btn px-4 py-2 rounded-xl text-pastel-600 hover:bg-pastel-100/60 font-semibold transition-all flex items-center space-x-2">
+                <span>📐</span>
+                <span>Katalog Anatomi (42 Komponen)</span>
+            </button>
+            <button onclick="switchTab('tab-14steps')" id="btn-tab-14steps" class="tab-btn px-4 py-2 rounded-xl text-pastel-600 hover:bg-pastel-100/60 font-semibold transition-all flex items-center space-x-2">
+                <span>📚</span>
+                <span>14 Langkah Audit Arens (Bab 15)</span>
+            </button>
+            <button onclick="switchTab('tab-layers')" id="btn-tab-layers" class="tab-btn px-4 py-2 rounded-xl text-pastel-600 hover:bg-pastel-100/60 font-semibold transition-all flex items-center space-x-2">
+                <span>⚡</span>
+                <span>Simulator 3-Layer (Graph, Loop, Shock)</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto p-4 lg:p-8 space-y-6">
+
+        <!-- ============================================================== -->
+        <!-- TAB 1: WORKBENCH & VISUAL RIG SIMULATOR                         -->
+        <!-- ============================================================== -->
+        <section id="tab-workbench" class="tab-content block space-y-6">
+
+            <!-- Banner Kasus Ringkas Pastel -->
+            <div class="bg-gradient-to-r from-pastel-100/80 via-white to-pink-50 border border-pastel-200/90 rounded-3xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-start space-x-3.5">
+                    <span class="text-3xl p-2 rounded-2xl bg-white shadow-sm border border-pastel-200">🏥</span>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs uppercase font-extrabold tracking-wider text-pastel-500 bg-pastel-200/60 px-2.5 py-0.5 rounded-full">STUDI KASUS AKTIF</span>
+                            <span class="text-xs text-gray-500 font-mono">Faktur Penjualan FK-2026-0001 s.d FK-2026-5000</span>
+                        </div>
+                        <h2 class="text-base md:text-lg font-bold text-pastel-700 mt-1">PT Nusantara Medika Healthcare • Siklus Penjualan &amp; Piutang Usaha</h2>
+                        <p class="text-xs text-pastel-600/90 max-w-3xl mt-0.5">
+                            Pengujian Pengendalian (*Tests of Controls*) atas <strong>Atribut 5: Otorisasi Kredit Sebelum Pengiriman</strong>. Nilai saldo piutang material Rp 250.000.000.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3 bg-white/80 border border-pastel-200 px-4 py-2.5 rounded-2xl shadow-inner-soft text-right">
+                    <div>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Populasi (N)</p>
+                        <p class="text-base font-extrabold text-pastel-700 font-mono">5.000 <span class="text-xs font-normal text-gray-500">inv</span></p>
+                    </div>
+                    <div class="h-7 w-px bg-pastel-200"></div>
+                    <div>
+                        <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Sampling Unit</p>
+                        <p class="text-xs font-bold text-pastel-600">1 Lembar Faktur</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workspace 2-Kolom: Kontrol Parameter (Kiri) & Visual Rig SVG (Kanan) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- KOLOM KIRI: Micrometer & Sampling Parameter Controls (4 Cols) -->
+                <div class="lg:col-span-4 space-y-5">
+                    
+                    <div class="bg-white/90 border border-pastel-200/80 rounded-3xl p-6 shadow-soft-pink space-y-5 relative overflow-hidden">
+                        <!-- Cute decorative corner -->
+                        <div class="absolute -right-10 -bottom-10 w-32 h-32 rounded-full bg-pastel-100/50 pointer-events-none"></div>
+
+                        <div class="flex items-center justify-between border-b border-pastel-100 pb-3">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-sm">🎛️</span>
+                                <h3 class="font-bold text-sm text-pastel-700 tracking-wide uppercase">Phase I: Planning Gantry</h3>
+                            </div>
+                            <span class="text-[10px] font-mono bg-pastel-100 text-pastel-600 px-2 py-0.5 rounded-lg font-bold">MICROMETERS</span>
+                        </div>
+
+                        <!-- Param 1: Ukuran Sampel (n) -->
+                        <div class="space-y-1.5 bg-pastel-50/50 p-3.5 rounded-2xl border border-pastel-100">
+                            <div class="flex justify-between items-center text-xs">
+                                <label for="sliderN" class="font-bold text-pastel-700 flex items-center space-x-1">
+                                    <span>Vernier Caliper: Sample (n)</span>
+                                </label>
+                                <span class="font-mono font-bold text-pastel-600 bg-white px-2.5 py-0.5 rounded-lg border border-pastel-200 shadow-sm" id="valN">60</span>
+                            </div>
+                            <input type="range" id="sliderN" min="20" max="150" value="60" step="5" oninput="runRigCalculation()">
+                            <div class="flex justify-between text-[10px] text-gray-400 font-mono">
+                                <span>Min: 20</span>
+                                <span>Default: 60</span>
+                                <span>Max: 150</span>
+                            </div>
+                        </div>
+
+                        <!-- Param 2: Deviasi Sampel (d) -->
+                        <div class="space-y-1.5 bg-rose-50/50 p-3.5 rounded-2xl border border-rose-100">
+                            <div class="flex justify-between items-center text-xs">
+                                <label for="sliderD" class="font-bold text-rose-700 flex items-center space-x-1">
+                                    <span>Defect Chute: Exceptions (d)</span>
+                                </label>
+                                <span class="font-mono font-bold text-rose-600 bg-white px-2.5 py-0.5 rounded-lg border border-rose-200 shadow-sm" id="valD">4</span>
+                            </div>
+                            <input type="range" id="sliderD" min="0" max="15" value="4" step="1" oninput="runRigCalculation()">
+                            <div class="flex justify-between text-[10px] text-gray-400 font-mono">
+                                <span>0 (Clean)</span>
+                                <span>Kasus: 4 Deviasi</span>
+                                <span>15 (Kritis)</span>
+                            </div>
+                        </div>
+
+                        <!-- Param 3: Tolerable Exception Rate (TER) -->
+                        <div class="space-y-1.5 bg-amber-50/50 p-3.5 rounded-2xl border border-amber-100">
+                            <div class="flex justify-between items-center text-xs">
+                                <label for="sliderTER" class="font-bold text-amber-800">
+                                    Knurled TER Thumbwheel:
+                                </label>
+                                <span class="font-mono font-bold text-amber-700 bg-white px-2.5 py-0.5 rounded-lg border border-amber-200 shadow-sm" id="valTER">7.0%</span>
+                            </div>
+                            <input type="range" id="sliderTER" min="2" max="15" value="7.0" step="0.5" oninput="runRigCalculation()">
+                            <div class="flex justify-between text-[10px] text-gray-400 font-mono">
+                                <span>2.0%</span>
+                                <span>Batas Toleransi: 7.0%</span>
+                                <span>15.0%</span>
+                            </div>
+                        </div>
+
+                        <!-- Param 4: Acceptable Risk of Overreliance (ARO) -->
+                        <div class="space-y-1.5 bg-pastel-50/50 p-3.5 rounded-2xl border border-pastel-100">
+                            <div class="flex justify-between items-center text-xs">
+                                <label for="sliderARO" class="font-bold text-pastel-700">
+                                    ARO Locking Crown (Risk):
+                                </label>
+                                <span class="font-mono font-bold text-pastel-600 bg-white px-2.5 py-0.5 rounded-lg border border-pastel-200 shadow-sm" id="valARO">5% (95% Keandalan)</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mt-1">
+                                <button type="button" onclick="setARO(5)" id="aroBtn5" class="py-1.5 px-3 rounded-xl border border-pastel-400 bg-pastel-200 text-pastel-800 text-xs font-bold shadow-sm transition-all text-center">
+                                    ARO 5% (Ketat)
+                                </button>
+                                <button type="button" onclick="setARO(10)" id="aroBtn10" class="py-1.5 px-3 rounded-xl border border-pastel-200 bg-white text-pastel-600 text-xs font-medium hover:bg-pastel-50 transition-all text-center">
+                                    ARO 10% (Sedang)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Param 5: Estimated Population Exception Rate (EPER) -->
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-white border border-pastel-200 text-xs">
+                            <div>
+                                <span class="font-bold text-pastel-700 block">EPER Screw (Estimasi Awal)</span>
+                                <span class="text-[10px] text-gray-400">Berdasarkan audit periode lalu</span>
+                            </div>
+                            <span class="font-mono font-bold text-pastel-600 bg-pastel-100 px-2 py-1 rounded-lg">1.5%</span>
+                        </div>
+
+                        <!-- Shock Layer Switch Button -->
+                        <div class="p-4 rounded-2xl bg-gradient-to-r from-purple-100/80 via-pink-100/70 to-rose-100 border border-purple-200 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-base">🚨</span>
+                                    <span class="font-extrabold text-xs text-purple-900 tracking-wide">SHOCK HARNESS LEVER</span>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="shockToggle" class="sr-only peer" onchange="runRigCalculation()">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                </label>
+                            </div>
+                            <p class="text-[11px] text-purple-800 leading-snug">
+                                Picu simulasi <strong>Bencana Sistemik / Ransomware ERP</strong> untuk menguji respons Shock Layer.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Rumus Sampling Arens -->
+                    <div class="bg-white/80 border border-pastel-200/80 rounded-2xl p-4 text-[11px] space-y-2 text-pastel-charcoal">
+                        <span class="font-bold text-pastel-700 block uppercase tracking-wider text-[10px]">📐 Formulasi Arens Bab 15:</span>
+                        <div class="font-mono bg-pastel-50 p-2 rounded-xl text-gray-700 space-y-1">
+                            <div>• SER = d / n = <span id="formulaSER" class="font-bold text-pastel-600">4 / 60 = 6.67%</span></div>
+                            <div>• Allowance = TER - SER = <span id="formulaAllow" class="font-bold text-amber-600">7.0% - 6.67% = 0.33%</span></div>
+                            <div>• CUER = Tabel 15-9(ARO, n, d) = <span id="formulaCUER" class="font-bold text-rose-600">14.7%</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN: Rig Visualization & Decision Gate (8 Cols) -->
+                <div class="lg:col-span-8 space-y-5">
+                    
+                    <!-- SVG Interactive Rig & Differential Gauge -->
+                    <div class="bg-white/95 border-2 border-pastel-200 rounded-3xl p-5 md:p-6 shadow-soft-pink relative overflow-hidden">
+                        
+                        <!-- Header Rig Status -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-pastel-100 gap-2">
+                            <div class="flex items-center space-x-2.5">
+                                <span class="w-3.5 h-3.5 rounded-full bg-pastel-400 inline-block"></span>
+                                <h3 class="font-extrabold text-sm text-pastel-700 tracking-wide uppercase">
+                                    THE ARENS-OBE-15X CALIBRATED TEST RIG
+                                </h3>
+                            </div>
+                            <!-- Exploded View or Normal View Switch -->
+                            <div class="flex items-center space-x-2 text-xs">
+                                <span class="text-gray-400 font-medium">Mode Tampilan:</span>
+                                <span class="bg-pastel-100 text-pastel-700 font-bold px-2.5 py-1 rounded-xl border border-pastel-200">
+                                    Isometric Schematic
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Decision Banner Inside Rig -->
+                        <div id="dynamicDecisionBanner" class="my-4 p-3.5 rounded-2xl bg-rose-100 text-rose-800 border-2 border-rose-300 font-bold text-xs md:text-sm text-center flex items-center justify-center space-x-2 shadow-sm transition-all duration-300">
+                            <span id="decisionBannerIcon" class="text-base">⛔</span>
+                            <span id="decisionBannerText">DECISION GATE: REJECT POPULATION (CUER 14.7% &gt; TER 7.0%)</span>
+                        </div>
+
+                        <!-- SVG RIG WORKBENCH CANVAS (Isometric Representation) -->
+                        <div class="relative bg-gradient-to-b from-pastel-50/70 via-white to-pink-50/50 rounded-2xl border border-pastel-200 p-2 overflow-hidden shadow-inner-soft">
+                            
+                            <!-- Interactive Hotspot Tooltip -->
+                            <div id="svgHotspotInfo" class="absolute top-3 left-3 z-20 hidden bg-white/95 backdrop-blur-md border border-pastel-300 rounded-2xl p-3 shadow-soft-pink max-w-xs transition-all pointer-events-none">
+                                <p id="hotspotPartId" class="text-[10px] font-mono font-bold text-pastel-600 uppercase">PART 27</p>
+                                <p id="hotspotPartName" class="text-xs font-bold text-pastel-800">Planetary Differential Gear</p>
+                                <p id="hotspotPartDesc" class="text-[11px] text-gray-600 mt-0.5 leading-snug">Menghitung deviasi dan memutar jarum perbandingan CUER vs TER.</p>
+                            </div>
+
+                            <svg viewBox="0 0 760 380" class="w-full h-auto select-none" id="rigSvgGraphic">
+                                <defs>
+                                    <!-- Linear Gradients for Soft Pink Aesthetic -->
+                                    <linearGradient id="baseGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#fdf2f8" />
+                                        <stop offset="50%" stop-color="#fce7f3" />
+                                        <stop offset="100%" stop-color="#fbcfe8" />
+                                    </linearGradient>
+                                    <linearGradient id="basePlateSide" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#f472b6" />
+                                        <stop offset="100%" stop-color="#db2777" />
+                                    </linearGradient>
+                                    <linearGradient id="brassGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#fbbf24" />
+                                        <stop offset="100%" stop-color="#f59e0b" />
+                                    </linearGradient>
+                                    <linearGradient id="needleCuerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#f43f5e" />
+                                        <stop offset="100%" stop-color="#e11d48" />
+                                    </linearGradient>
+                                    <filter id="pastelGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                        <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#ec4899" flood-opacity="0.25"/>
+                                    </filter>
+                                </defs>
+
+                                <!-- TIER 1: ISOMETRIC BASEPLATE (Part 01) -->
+                                <g id="tier1-baseplate" class="cursor-pointer" onclick="inspectPart('PART 01')">
+                                    <!-- Isometric Top Face -->
+                                    <polygon points="120,300 380,355 680,295 420,240" fill="url(#baseGradient)" stroke="#f472b6" stroke-width="2.5" />
+                                    <!-- Isometric Left Side Edge -->
+                                    <polygon points="120,300 120,318 380,373 380,355" fill="#f4729b" stroke="#db2777" stroke-width="1.5" />
+                                    <!-- Isometric Right Side Edge -->
+                                    <polygon points="380,355 380,373 680,313 680,295" fill="#db2777" stroke="#be185d" stroke-width="1.5" />
+
+                                    <!-- Grid Pattern on Baseplate (Part 06) -->
+                                    <line x1="185" y1="285" x2="485" y2="254" stroke="#fbcfe8" stroke-width="1" stroke-dasharray="3,3" />
+                                    <line x1="250" y1="312" x2="550" y2="268" stroke="#fbcfe8" stroke-width="1" stroke-dasharray="3,3" />
+                                    <line x1="315" y1="341" x2="615" y2="282" stroke="#fbcfe8" stroke-width="1" stroke-dasharray="3,3" />
+                                    
+                                    <!-- 4 Neoprene Leveling Feet (Part 02a-d) -->
+                                    <ellipse cx="125" cy="320" rx="10" ry="5" fill="#701a75" />
+                                    <ellipse cx="380" cy="376" rx="12" ry="6" fill="#701a75" />
+                                    <ellipse cx="675" cy="315" rx="10" ry="5" fill="#701a75" />
+                                    <ellipse cx="420" cy="242" rx="8" ry="4" fill="#701a75" />
+
+                                    <!-- Engraved Brass Specification Plate (Part 07) -->
+                                    <polygon points="260,335 340,352 380,344 300,327" fill="url(#brassGradient)" stroke="#b45309" stroke-width="1"/>
+                                    <text x="275" y="342" font-size="7" font-weight="bold" fill="#78350f" transform="rotate(12, 275, 342)" font-family="monospace">ARENS-OBE-15X RIG</text>
+                                </g>
+
+                                <!-- TIER 2 & 3: PHASE I PLANNING GANTRY & MICROMETER POSTS (Parts 08, 12, 13, 15) -->
+                                <g id="tier3-gantry" class="cursor-pointer" onclick="inspectPart('PART 12')">
+                                    <!-- Vertical Stainless Column (Part 08) -->
+                                    <rect x="180" y="110" width="14" height="175" rx="4" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5" />
+                                    <!-- Horizontal Gantry Bar -->
+                                    <rect x="170" y="115" width="110" height="12" rx="3" fill="#fce7f3" stroke="#f472b6" stroke-width="1.5" />
+                                    
+                                    <!-- Micrometer 1 (TER Thumbwheel - Part 12) -->
+                                    <circle cx="187" cy="100" r="14" fill="url(#brassGradient)" stroke="#d97706" stroke-width="2" />
+                                    <line x1="187" y1="88" x2="187" y2="112" stroke="#78350f" stroke-width="1.5" />
+                                    <text x="145" y="78" fill="#d97706" font-size="10" font-weight="bold">TER DIAL (7.0%)</text>
+
+                                    <!-- Micrometer 2 (ARO Locking Crown - Part 13) -->
+                                    <circle cx="230" cy="105" r="10" fill="#f472b6" stroke="#db2777" stroke-width="1.5" />
+                                    <text x="220" y="88" fill="#db2777" font-size="9" font-weight="bold">ARO 5%</text>
+
+                                    <!-- Vernier Caliper Slider (Sample n=60 - Part 15) -->
+                                    <rect x="250" y="135" width="22" height="60" rx="3" fill="#ffffff" stroke="#ec487f" stroke-width="2" />
+                                    <line x1="254" y1="145" x2="268" y2="145" stroke="#ec487f" stroke-width="1" />
+                                    <line x1="254" y1="155" x2="268" y2="155" stroke="#ec487f" stroke-width="1" />
+                                    <line x1="254" y1="165" x2="268" y2="165" stroke="#ec487f" stroke-width="1" />
+                                    <text x="210" y="210" fill="#be185d" font-size="10" font-weight="bold">n = <tspan id="svgTextN">60</tspan></text>
+                                </g>
+
+                                <!-- TIER 4: PHASE II INSPECTION CHAMBER & CAROUSEL (Parts 17, 21, 22, 25) -->
+                                <g id="tier4-chamber" class="cursor-pointer" onclick="inspectPart('PART 17')">
+                                    <!-- Connecting Tube from Gantry -->
+                                    <path d="M 280,121 C 320,121 320,150 340,150" fill="none" stroke="#f472b6" stroke-width="3" stroke-dasharray="4,2"/>
+                                    
+                                    <!-- Transparent Inspection Chamber Housing (Part 21) -->
+                                    <rect x="330" y="130" width="135" height="120" rx="16" fill="rgba(255, 241, 242, 0.6)" stroke="#f4729b" stroke-width="2" stroke-dasharray="6,3" />
+                                    <text x="345" y="148" fill="#be185d" font-size="10" font-weight="extrabold">PHASE II: INSPECTION</text>
+
+                                    <!-- Rotary Hopper Drum (N=5000 Invoices - Part 17) -->
+                                    <ellipse cx="395" cy="190" rx="42" ry="22" fill="#fff0f5" stroke="#ec4899" stroke-width="2" id="svgCarouselDrum" />
+                                    <!-- Rotating document marks inside carousel -->
+                                    <line x1="375" y1="185" x2="415" y2="195" stroke="#f472b6" stroke-width="2" />
+                                    <line x1="395" y1="175" x2="395" y2="205" stroke="#f472b6" stroke-width="2" />
+                                    <circle cx="395" cy="190" r="7" fill="#f43f5e" />
+
+                                    <!-- Optical Attribute Scanner Barrel (Part 22) -->
+                                    <rect x="388" y="215" width="14" height="25" rx="3" fill="#a7f3d0" stroke="#059669" stroke-width="1.5" />
+                                    <circle cx="395" cy="242" r="5" fill="#10b981" />
+                                    <line x1="395" y1="245" x2="395" y2="270" stroke="#34d399" stroke-width="2" stroke-dasharray="2,2" />
+
+                                    <!-- Exception Defect Bin (Red Chute d=4 - Part 25) -->
+                                    <polygon points="320,265 350,265 345,305 315,305" fill="#ffe4e6" stroke="#f43f5e" stroke-width="2" />
+                                    <text x="317" y="290" fill="#e11d48" font-size="9" font-weight="bold">d = <tspan id="svgTextD">4</tspan></text>
+                                    <text x="295" y="322" fill="#e11d48" font-size="8" font-weight="bold">DEFECT BIN</text>
+                                </g>
+
+                                <!-- TIER 5: PHASE III PLANETARY DIFFERENTIAL & DECISION GAUGE (Parts 27, 28, 29, 30, 31) -->
+                                <g id="tier5-gauge" class="cursor-pointer" onclick="inspectPart('PART 27')">
+                                    <!-- Dial Support Pillar -->
+                                    <rect x="565" y="195" width="20" height="90" rx="4" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5" />
+                                    
+                                    <!-- Outer Gauge Dial Housing (Part 28) -->
+                                    <g transform="translate(575, 140)">
+                                        <!-- Outer Rim -->
+                                        <circle cx="0" cy="0" r="75" fill="#ffffff" stroke="#f472b6" stroke-width="4" filter="url(#pastelGlow)" />
+                                        <circle cx="0" cy="0" r="66" fill="#fff5f7" stroke="#fbcfe8" stroke-width="1.5" />
+                                        
+                                        <!-- Gauge Scale Marks (0% to 25%) -->
+                                        <!-- -120 deg to +120 deg -->
+                                        <circle cx="0" cy="0" r="58" fill="none" stroke="#fecddc" stroke-width="6" stroke-dasharray="2, 6" />
+                                        
+                                        <!-- Center Nut -->
+                                        <circle cx="0" cy="0" r="10" fill="#f472b6" stroke="#ffffff" stroke-width="2" />
+
+                                        <!-- Dial Tick Labels -->
+                                        <text x="-48" y="35" font-size="8" fill="#9ca3af" font-family="monospace">0%</text>
+                                        <text x="-5" y="-45" font-size="8" fill="#d97706" font-family="monospace" font-weight="bold">TER 7%</text>
+                                        <text x="32" y="35" font-size="8" fill="#9ca3af" font-family="monospace">25%</text>
+
+                                        <!-- Needle 1: Fixed TER Target Brass Needle (Part 29) -->
+                                        <!-- Default TER 7% -> mapped to angle -->
+                                        <line id="svgNeedleTER" x1="0" y1="0" x2="0" y2="-52" stroke="#d97706" stroke-width="3" stroke-linecap="round" transform="rotate(-52)" />
+                                        
+                                        <!-- Needle 2: CUER High-Glow Rose Pointer (Part 30) -->
+                                        <!-- Default CUER 14.7% -> mapped to angle -->
+                                        <line id="svgNeedleCUER" x1="0" y1="0" x2="0" y2="-56" stroke="url(#needleCuerGrad)" stroke-width="4.5" stroke-linecap="round" transform="rotate(22)" />
+                                        
+                                        <circle cx="0" cy="0" r="5" fill="#ffffff" />
+                                        <text x="-36" y="-60" fill="#be185d" font-size="9" font-weight="extrabold">CUER vs TER</text>
+                                    </g>
+
+                                    <!-- Bimetallic Decision Gate Mechanical Arm (Part 31, 32) -->
+                                    <line id="svgGateArm" x1="575" y1="218" x2="575" y2="280" stroke="#f43f5e" stroke-width="8" stroke-linecap="round" />
+                                    <circle id="svgGateBulb" cx="575" cy="280" r="9" fill="#f43f5e" stroke="#ffffff" stroke-width="2" />
+                                    <text id="svgGateText" x="595" y="285" fill="#e11d48" font-size="10" font-weight="extrabold">GATE: REJECT</text>
+                                </g>
+
+                                <!-- TIER 6: SHOCK HARNESS EMERGENCY SWITCH (Part 37) -->
+                                <g id="tier6-shock" class="cursor-pointer" onclick="toggleShockHarnessFromSvg()">
+                                    <!-- Shock Switch Lever Housing -->
+                                    <rect x="660" y="210" width="30" height="50" rx="8" fill="#f3e8ff" stroke="#c084fc" stroke-width="2" />
+                                    <!-- Lever Arm -->
+                                    <line id="svgShockLever" x1="675" y1="245" x2="675" y2="215" stroke="#9333ea" stroke-width="5" stroke-linecap="round" />
+                                    <circle id="svgShockKnob" cx="675" cy="215" r="7" fill="#7e22ce" />
+                                    <text x="640" y="275" fill="#7e22ce" font-size="8" font-weight="bold">EMERGENCY</text>
+                                </g>
+
+                                <!-- INTERACTIVE HOTSPOT PINS (1 to 6) -->
+                                <g id="hotspots" class="font-bold text-xs">
+                                    <!-- Hotspot 1: Baseplate -->
+                                    <g class="cursor-pointer" onclick="inspectPart('PART 01')" onmouseenter="showHotspotTip('PART 01', 'Baseplate Fondasi Rig', 'Dudukan besi cor peredam getaran dengan kisi koordinat 30°.', 180, 290)">
+                                        <circle cx="210" cy="330" r="14" fill="#ec487f" class="hotspot-pulse" />
+                                        <circle cx="210" cy="330" r="9" fill="#db2777" />
+                                        <text x="207" y="333" fill="#ffffff" font-size="9">1</text>
+                                    </g>
+                                    <!-- Hotspot 2: Caliper Gantry -->
+                                    <g class="cursor-pointer" onclick="inspectPart('PART 15')" onmouseenter="showHotspotTip('PART 15', 'Vernier Caliper Slider', 'Mengukur dan mengunci ukuran sampel audit (n=60).', 210, 140)">
+                                        <circle cx="260" cy="120" r="14" fill="#ec487f" class="hotspot-pulse" />
+                                        <circle cx="260" cy="120" r="9" fill="#db2777" />
+                                        <text x="257" y="123" fill="#ffffff" font-size="9">2</text>
+                                    </g>
+                                    <!-- Hotspot 3: Inspection Chamber -->
+                                    <g class="cursor-pointer" onclick="inspectPart('PART 22')" onmouseenter="showHotspotTip('PART 22', 'Optical Scanner & Defect Chute', 'Memverifikasi bukti paraf otorisasi kredit & membuang faktur cacat.', 360, 160)">
+                                        <circle cx="435" cy="160" r="14" fill="#ec487f" class="hotspot-pulse" />
+                                        <circle cx="435" cy="160" r="9" fill="#db2777" />
+                                        <text x="432" y="163" fill="#ffffff" font-size="9">3</text>
+                                    </g>
+                                    <!-- Hotspot 4: Differential Gauge -->
+                                    <g class="cursor-pointer" onclick="inspectPart('PART 27')" onmouseenter="showHotspotTip('PART 27', 'Differential Planetary Gear', 'Menghitung rasio SER dan menggerakkan jarum pembanding CUER vs TER.', 530, 90)">
+                                        <circle cx="575" cy="65" r="14" fill="#ec487f" class="hotspot-pulse" />
+                                        <circle cx="575" cy="65" r="9" fill="#db2777" />
+                                        <text x="572" y="68" fill="#ffffff" font-size="9">4</text>
+                                    </g>
+                                    <!-- Hotspot 5: Decision Gate -->
+                                    <g class="cursor-pointer" onclick="inspectPart('PART 31')" onmouseenter="showHotspotTip('PART 31', 'Bimetallic Decision Gate', 'Membuka jalur ACCEPT atau menutup ke jalur REJECT populasi.', 530, 240)">
+                                        <circle cx="530" cy="260" r="14" fill="#ec487f" class="hotspot-pulse" />
+                                        <circle cx="530" cy="260" r="9" fill="#db2777" />
+                                        <text x="527" y="263" fill="#ffffff" font-size="9">5</text>
+                                    </g>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- 4 Telemetry Readout Cards Pastel -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mt-5">
+                            <!-- Tele 1: Sample n -->
+                            <div class="bg-gradient-to-b from-white to-pastel-50 border border-pastel-200 p-3.5 rounded-2xl text-center shadow-sm">
+                                <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Ukuran Sampel (n)</span>
+                                <div class="text-xl md:text-2xl font-extrabold text-pastel-700 font-mono mt-0.5" id="teleN">60</div>
+                                <span class="text-[10px] text-pastel-500 font-medium">dari 5.000 Faktur</span>
+                            </div>
+
+                            <!-- Tele 2: Exceptions d -->
+                            <div class="bg-gradient-to-b from-white to-rose-50 border border-rose-200 p-3.5 rounded-2xl text-center shadow-sm">
+                                <span class="text-[10px] text-rose-500 font-bold uppercase tracking-wider block">Deviasi Ditemukan (d)</span>
+                                <div class="text-xl md:text-2xl font-extrabold text-rose-600 font-mono mt-0.5" id="teleD">4</div>
+                                <span class="text-[10px] text-rose-400 font-medium">Tanpa Paraf Kredit</span>
+                            </div>
+
+                            <!-- Tele 3: SER -->
+                            <div class="bg-gradient-to-b from-white to-amber-50 border border-amber-200 p-3.5 rounded-2xl text-center shadow-sm">
+                                <span class="text-[10px] text-amber-700 font-bold uppercase tracking-wider block">Sample Rate (SER)</span>
+                                <div class="text-xl md:text-2xl font-extrabold text-amber-600 font-mono mt-0.5" id="teleSER">6.67%</div>
+                                <span class="text-[10px] text-amber-500 font-medium">Rasio d / n</span>
+                            </div>
+
+                            <!-- Tele 4: CUER -->
+                            <div class="bg-gradient-to-b from-white to-pink-50 border-2 border-pastel-300 p-3.5 rounded-2xl text-center shadow-sm relative overflow-hidden">
+                                <span class="text-[10px] text-pastel-700 font-bold uppercase tracking-wider block">CUER (Calculated)</span>
+                                <div class="text-xl md:text-2xl font-black text-rose-600 font-mono mt-0.5" id="teleCUER">14.7%</div>
+                                <span class="text-[10px] font-bold text-rose-500" id="teleCuerVerdict">Melebihi TER 7.0%</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 2: ANATOMY CATALOG (42 PHYSICAL COMPONENTS)                -->
+        <!-- ============================================================== -->
+        <section id="tab-anatomy" class="tab-content hidden space-y-6">
+            
+            <div class="bg-white/95 border border-pastel-200 rounded-3xl p-6 shadow-soft-pink space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-pastel-100 gap-3">
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xl">📐</span>
+                            <h2 class="text-lg font-extrabold text-pastel-700">Inventarisasi Komponen Fisik (42 Discrete Parts)</h2>
+                        </div>
+                        <p class="text-xs text-pastel-600 mt-1">
+                            Representasi fisik 1:1 dari prosedur audit abstrak menjadi instrumen mekanis presisi (*Object is Explanation*).
+                        </p>
+                    </div>
+
+                    <!-- Filter Tier Selector -->
+                    <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+                        <button onclick="filterAnatomyTier('all')" class="tier-pill-btn active px-3 py-1.5 rounded-xl bg-pastel-500 text-white shadow-sm" data-tier="all">Semua (42)</button>
+                        <button onclick="filterAnatomyTier('t1')" class="tier-pill-btn px-3 py-1.5 rounded-xl bg-pastel-100 text-pastel-700 hover:bg-pastel-200" data-tier="t1">Tier 1: Base (7)</button>
+                        <button onclick="filterAnatomyTier('t2')" class="tier-pill-btn px-3 py-1.5 rounded-xl bg-pastel-100 text-pastel-700 hover:bg-pastel-200" data-tier="t2">Tier 2: Rails (4)</button>
+                        <button onclick="filterAnatomyTier('t3')" class="tier-pill-btn px-3 py-1.5 rounded-xl bg-pastel-100 text-pastel-700 hover:bg-pastel-200" data-tier="t3">Tier 3: Controls (5)</button>
+                        <button onclick="filterAnatomyTier('t4')" class="tier-pill-btn px-3 py-1.5 rounded-xl bg-pastel-100 text-pastel-700 hover:bg-pastel-200" data-tier="t4">Tier 4: Inspection (10)</button>
+                        <button onclick="filterAnatomyTier('t5')" class="tier-pill-btn px-3 py-1.5 rounded-xl bg-pastel-100 text-pastel-700 hover:bg-pastel-200" data-tier="t5">Tier 5: Telemetry (10)</button>
+                        <button onclick="filterAnatomyTier('t6')" class="tier-pill-btn px-3 py-1.5 rounded-xl bg-pastel-100 text-pastel-700 hover:bg-pastel-200" data-tier="t6">Tier 6: Shock (6)</button>
+                    </div>
+                </div>
+
+                <!-- Search Input for Anatomy -->
+                <div class="relative max-w-md">
+                    <input type="text" id="anatomySearchInput" oninput="searchAnatomyCards()" placeholder="Cari nama komponen, material, atau kode PART..." class="w-full pl-9 pr-4 py-2 bg-pastel-50/70 border border-pastel-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-pastel-400 focus:bg-white transition-all">
+                    <span class="absolute left-3 top-2.5 text-gray-400 text-xs">🔍</span>
+                </div>
+
+                <!-- Grid Daftar Komponen 42 Parts -->
+                <div id="anatomyGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Cards will be populated dynamically via JavaScript -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 3: 14 STEPS AUDIT SAMPLING ARENS BAB 15                    -->
+        <!-- ============================================================== -->
+        <section id="tab-14steps" class="tab-content hidden space-y-6">
+            
+            <div class="bg-white/95 border border-pastel-200 rounded-3xl p-6 shadow-soft-pink space-y-6">
+                <div>
+                    <span class="text-xs font-bold text-pastel-500 uppercase tracking-widest bg-pastel-100 px-3 py-1 rounded-full">STANDAR AUDIT SA 530</span>
+                    <h2 class="text-xl font-black text-pastel-700 mt-2">14 Langkah Kerangka Sampling Audit Arens et al. (Bab 15)</h2>
+                    <p class="text-xs text-pastel-600 mt-1 max-w-3xl">
+                        Alur terstruktur pengujian atribut otorisasi kredit PT Nusantara Medika Healthcare, dibagi ke dalam tiga fase kronologis: Perencanaan, Pengujian, dan Evaluasi Hasil.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Phase I -->
+                    <div class="bg-pastel-50/60 border border-pastel-200 rounded-3xl p-5 space-y-4">
+                        <div class="flex items-center space-x-2 pb-2 border-b border-pastel-200">
+                            <span class="w-6 h-6 rounded-lg bg-pastel-400 text-white font-bold flex items-center justify-center text-xs">I</span>
+                            <h3 class="font-bold text-sm text-pastel-800">Fase I: Rencana Sampel (Langkah 1–9)</h3>
+                        </div>
+                        <div class="space-y-3" id="stepsPhase1"></div>
+                    </div>
+
+                    <!-- Phase II -->
+                    <div class="bg-emerald-50/40 border border-emerald-200 rounded-3xl p-5 space-y-4">
+                        <div class="flex items-center space-x-2 pb-2 border-b border-emerald-200">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-500 text-white font-bold flex items-center justify-center text-xs">II</span>
+                            <h3 class="font-bold text-sm text-emerald-900">Fase II: Pilih &amp; Uji (Langkah 10–11)</h3>
+                        </div>
+                        <div class="space-y-3" id="stepsPhase2"></div>
+                    </div>
+
+                    <!-- Phase III -->
+                    <div class="bg-rose-50/50 border border-rose-200 rounded-3xl p-5 space-y-4">
+                        <div class="flex items-center space-x-2 pb-2 border-b border-rose-200">
+                            <span class="w-6 h-6 rounded-lg bg-rose-500 text-white font-bold flex items-center justify-center text-xs">III</span>
+                            <h3 class="font-bold text-sm text-rose-900">Fase III: Evaluasi Hasil (Langkah 12–14)</h3>
+                        </div>
+                        <div class="space-y-3" id="stepsPhase3"></div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 4: 3-LAYER OBE ARCHITECTURE & ANOMALY RESOLUTION           -->
+        <!-- ============================================================== -->
+        <section id="tab-layers" class="tab-content hidden space-y-6">
+            
+            <!-- Intro Architecture -->
+            <div class="bg-white/95 border border-pastel-200 rounded-3xl p-6 shadow-soft-pink space-y-6">
+                <div>
+                    <h2 class="text-xl font-black text-pastel-700">Arsitektur Simulator OBE 3-Layer</h2>
+                    <p class="text-xs text-pastel-600 mt-1">
+                        Model audit berbasis hasil (*Outcome-Based Education*) yang menjamin keterlacakan dari alur standar, penanganan deviasi, hingga prosedur darurat pemulihan data.
+                    </p>
+                </div>
+
+                <!-- 3 Visual Layer Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    
+                    <!-- Layer 1: Graph Layer -->
+                    <div class="bg-gradient-to-b from-white to-pink-50 border border-pastel-200 p-5 rounded-3xl shadow-sm space-y-3">
+                        <div class="w-10 h-10 rounded-2xl bg-pastel-200 text-pastel-700 flex items-center justify-center text-lg font-bold">
+                            📈
+                        </div>
+                        <h3 class="font-bold text-sm text-pastel-800">1. Graph Layer (Normal Path)</h3>
+                        <p class="text-xs text-pastel-600 leading-relaxed">
+                            Eksekusi linier 14 langkah Arens dalam kondisi bisnis normal. Mengukur n=60, menemukan d=4 deviasi, dan mendeteksi kondisi CUER (14.7%) &gt; TER (7.0%).
+                        </p>
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-pastel-100 text-pastel-600 font-bold text-[10px] font-mono">STATUS: EXECUTED</span>
+                    </div>
+
+                    <!-- Layer 2: Loop Layer -->
+                    <div class="bg-gradient-to-b from-white to-rose-50 border-2 border-rose-200 p-5 rounded-3xl shadow-sm space-y-3">
+                        <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg font-bold">
+                            🔄
+                        </div>
+                        <h3 class="font-bold text-sm text-rose-900">2. Loop Layer (Anomaly Branch)</h3>
+                        <p class="text-xs text-rose-800/80 leading-relaxed">
+                            Terpicu saat populasi ditolak di Decision Gate. Auditor wajib memutar pelat indeks 4 opsi strategis (SA 530) tanpa merekayasa hasil statistik.
+                        </p>
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-rose-200 text-rose-800 font-bold text-[10px] font-mono">STATUS: ACTIVE (SLOT 2)</span>
+                    </div>
+
+                    <!-- Layer 3: Shock Layer -->
+                    <div class="bg-gradient-to-b from-white to-purple-50 border border-purple-200 p-5 rounded-3xl shadow-sm space-y-3">
+                        <div class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg font-bold">
+                            ⚡
+                        </div>
+                        <h3 class="font-bold text-sm text-purple-900">3. Shock Layer (Crisis Recovery)</h3>
+                        <p class="text-xs text-purple-800/80 leading-relaxed">
+                            Mekanisme darurat saat integritas bukti audit digital runtuh (serangan ransomware / data corruption). Mengalihkan audit ke konfirmasi independen 3P.
+                        </p>
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700 font-bold text-[10px] font-mono">STATUS: STANDBY HARNESS</span>
+                    </div>
+
+                </div>
+
+                <!-- Deep Dive: Loop Layer 4-Slot Strategic Matrix -->
+                <div class="pt-4 border-t border-pastel-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-extrabold text-sm text-pastel-700 uppercase tracking-wide">
+                                Loop Layer: 4-Slot Strategic Rotary Matrix (SA 530 / Arens Bab 15)
+                            </h3>
+                            <p class="text-xs text-gray-500">
+                                Klik salah satu slot strategis untuk meninjau evaluasi teknis tim KAP atas 4 deviasi otorisasi kredit PT Nusantara Medika.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Slot 1 -->
+                        <div onclick="selectStrategySlot(1)" id="stratSlot1" class="strategy-card cursor-pointer bg-white border border-pastel-200 p-4 rounded-2xl shadow-sm hover:border-pastel-400 transition-all space-y-2 opacity-60">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold text-gray-400 font-mono">SLOT 01</span>
+                                <span class="text-[10px] font-bold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-full">TIDAK DISARANKAN</span>
+                            </div>
+                            <h4 class="font-bold text-xs text-pastel-800">Perluas Ukuran Sampel (n)</h4>
+                            <p class="text-[11px] text-gray-500 leading-snug">
+                                Menaikkan sampel dari 60 ke 100 faktur. Tidak direkomendasikan karena deviasi terjadi akibat staf cuti (bukan kesalahan sampling acak).
+                            </p>
+                        </div>
+
+                        <!-- Slot 2 (Active Recommended) -->
+                        <div onclick="selectStrategySlot(2)" id="stratSlot2" class="strategy-card cursor-pointer bg-rose-50/80 border-2 border-rose-400 p-4 rounded-2xl shadow-soft-pink transition-all space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold text-rose-700 font-mono">SLOT 02 [TERPILIH]</span>
+                                <span class="text-[10px] font-extrabold text-white bg-rose-500 px-2 py-0.5 rounded-full">REKOMENDASI UTAMA</span>
+                            </div>
+                            <h4 class="font-bold text-xs text-rose-900">Revisi CR Tinggi &amp; Perluas Substantif</h4>
+                            <p class="text-[11px] text-rose-800 leading-snug">
+                                Menaikkan Control Risk ke level Tinggi. Mengirim konfirmasi positif ke debitur utama: PT Medika Jaya (Rp 50M), RS Sehat Sentosa (Rp 120M), Klinik Utama (Rp 80M).
+                            </p>
+                        </div>
+
+                        <!-- Slot 3 -->
+                        <div onclick="selectStrategySlot(3)" id="stratSlot3" class="strategy-card cursor-pointer bg-white border border-pastel-200 p-4 rounded-2xl shadow-sm hover:border-pastel-400 transition-all space-y-2 opacity-60">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold text-gray-400 font-mono">SLOT 03</span>
+                                <span class="text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">DIKONDISIKAN</span>
+                            </div>
+                            <h4 class="font-bold text-xs text-pastel-800">Uji Pengendalian Kompensasi</h4>
+                            <p class="text-[11px] text-gray-500 leading-snug">
+                                Menguji fitur automated credit lock pada modul ERP SAP S/4HANA yang otomatis memblokir pembuatan Delivery Order (SJ).
+                            </p>
+                        </div>
+
+                        <!-- Slot 4 -->
+                        <div onclick="selectStrategySlot(4)" id="stratSlot4" class="strategy-card cursor-pointer bg-white border border-pastel-200 p-4 rounded-2xl shadow-sm hover:border-pastel-400 transition-all space-y-2 opacity-60">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold text-gray-400 font-mono">SLOT 04</span>
+                                <span class="text-[10px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">WAJIB DILAKUKAN</span>
+                            </div>
+                            <h4 class="font-bold text-xs text-pastel-800">Management Letter &amp; TCWG</h4>
+                            <p class="text-[11px] text-gray-500 leading-snug">
+                                Menerbitkan surat resmi temuan kelemahan signifikan pengendalian internal otorisasi kepada Direksi dan Komite Audit.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shock Layer Emergency Recovery Protocols -->
+                <div class="bg-gradient-to-r from-purple-50 via-pink-50 to-rose-50 border border-purple-200 rounded-3xl p-5 space-y-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xl">🛡️</span>
+                        <h3 class="font-bold text-sm text-purple-900">Shock Layer: Skenario Krisis Bencana ERP (Ransomware)</h3>
+                    </div>
+                    <p class="text-xs text-purple-800 leading-relaxed">
+                        Jika basis data PT Nusantara Medika terserang *ransomware* dan arsip digital musnah, rantai bukti audit (*chain of evidence*) runtuh. Auditor menjalankan 3 prosedur darurat:
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-white/80 p-3 rounded-2xl border border-purple-200">
+                            <span class="font-bold text-purple-900 block">1. 3P External Confirmation</span>
+                            <span class="text-gray-600 text-[11px]">Konfirmasi 100% saldo ke debitur eksternal &amp; bank rekanan (BCA/Mandiri).</span>
+                        </div>
+                        <div class="bg-white/80 p-3 rounded-2xl border border-purple-200">
+                            <span class="font-bold text-purple-900 block">2. Physical Vouching</span>
+                            <span class="text-gray-600 text-[11px]">Uji fisik surat jalan ekspedisi kurir &amp; bukti pelunasan kas sesudah tanggal neraca.</span>
+                        </div>
+                        <div class="bg-white/80 p-3 rounded-2xl border border-purple-200">
+                            <span class="font-bold text-purple-900 block">3. Modifikasi Opini</span>
+                            <span class="text-gray-600 text-[11px]">Jika rekonstruksi gagal: terbitkan Wajar Dengan Pengecualian (WDP) atau Tidak Memberikan Pendapat (Disclaimer).</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER TELEMETRY & BRANDING -->
+    <footer class="border-t border-pastel-200 bg-white/70 py-6 px-4 text-center text-xs text-pastel-600 space-y-1">
+        <p class="font-bold tracking-wide">
+            ARENS-OBE-15X AUDIT SAMPLING ANATOMY RIG • SKILL_ANATOMY SPECIFICATION
+        </p>
+        <p class="text-[11px] text-gray-500">
+            Dibuat untuk analisis komparatif atribut sampling Arens et al. (Bab 15) &amp; PT Nusantara Medika Healthcare • Tema Warna Pink Pastel
+        </p>
+    </footer>
+
+    <!-- MODAL POPUP INSPEKTOR KOMPONEN (Untuk interaksi Hotspot) -->
+    <div id="partDetailModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white border-2 border-pastel-300 rounded-3xl max-w-lg w-full p-6 shadow-soft-pink space-y-4 transform transition-all scale-95 opacity-0" id="modalCard">
+            <div class="flex items-center justify-between border-b border-pastel-100 pb-3">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xl">🔬</span>
+                    <div>
+                        <span id="modalPartId" class="text-[10px] font-mono font-bold text-pastel-500 uppercase">PART 01</span>
+                        <h3 id="modalPartName" class="font-extrabold text-base text-pastel-800">Cast-Iron Baseplate</h3>
+                    </div>
+                </div>
+                <button onclick="closePartModal()" class="w-8 h-8 rounded-full bg-pastel-100 text-pastel-700 hover:bg-pastel-200 flex items-center justify-center font-bold text-sm">✕</button>
+            </div>
+            
+            <div class="space-y-3 text-xs">
+                <div class="bg-pastel-50 p-3 rounded-2xl border border-pastel-100 space-y-1">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase">Spesifikasi Material &amp; Desain:</span>
+                    <p id="modalPartSpec" class="font-medium text-pastel-700">Heavy Cast-Iron (700 x 350 x 20 mm), Dark Charcoal finish.</p>
+                </div>
+
+                <div class="space-y-1">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase">Fungsi Dalam Prosedur Audit:</span>
+                    <p id="modalPartFunc" class="text-gray-600 leading-relaxed">Fondasi mekanis yang meredam getaran saat sampling 5.000 dokumen dilakukan.</p>
+                </div>
+
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-pink-50 border border-pastel-200 text-[11px]">
+                    <span class="text-pastel-600 font-semibold">Tier Klasifikasi:</span>
+                    <span id="modalPartTier" class="font-bold text-pastel-700">Tier 1: Base &amp; Grounding</span>
+                </div>
+            </div>
+
+            <div class="pt-2 text-right">
+                <button onclick="closePartModal()" class="px-4 py-2 bg-pastel-500 hover:bg-pastel-600 text-white font-bold rounded-xl text-xs shadow-sm">Tutup Rincian</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ====================================================================
+        // DATA 42 KOMPONEN FISIK DARI SKILL_ANATOMY.MD
+        // ====================================================================
+        const anatomyPartsData = [
+            // Tier 1: Base & Grounding
+            { id: "PART 01", name: "Heavy Cast-Iron Baseplate", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "700 x 350 x 20 mm, Powder coated finish", func: "Fondasi struktural utama peredam getaran mikrometer selama pengujian." },
+            { id: "PART 02a–02d", name: "4x Neoprene Leveling Feet", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Neoprene ulir berperedam getaran pada 4 sudut", func: "Menjaga kerataan absolut meja kerja audit agar gravitasi tidak membiaskan jarum." },
+            { id: "PART 03", name: "Grounding Oil Grooves", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Alur penampung oli pelumas terukir pada plat dasar", func: "Menampung pelumas agar pergerakan solenoid dan roda gigi diferensial presisi." },
+            { id: "PART 04a–04d", name: "M4 Corner Hex Fasteners", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Baut heksagonal baja mutu tinggi grade 8.8", func: "Mengunci seluruh sasis gantry ke plat dasar." },
+            { id: "PART 05", name: "Etched Precision Millimeter Rules", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Mistar ukur terukir laser sepanjang sumbu X dan Y", func: "Panduan visual jarak interval penarikan faktur k = 83." },
+            { id: "PART 06", name: "Base Grid Reference Pattern", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Matriks koordinat isometric 30 derajat", func: "Standar kalibrasi geometris simulator audit." },
+            { id: "PART 07", name: "Engraved Brass Specification Tag", tier: "t1", tierName: "Tier 1: Base & Grounding", spec: "Plat kuningan: 'PT NUSANTARA MEDIKA - RIG #15'", func: "Sertifikasi kalibrasi instrumen perikatan audit." },
+
+            // Tier 2: Structural Support & Rails
+            { id: "PART 08", name: "Vertical Stainless Support Column", tier: "t2", tierName: "Tier 2: Rails & Support", spec: "Pilar silinder stainless steel anti karat", func: "Penyangga beban vertikal gantry mikrometer perencanaan." },
+            { id: "PART 09a–09b", name: "Dual Chrome Guide Rails", tier: "t2", tierName: "Tier 2: Rails & Support", spec: "Rel kembar pemandu linier berlapis krom halus", func: "Jalur luncur jangka sorong penentu ukuran sampel (n)." },
+            { id: "PART 10", name: "Anodized Aluminum Bracket Blocks", tier: "t2", tierName: "Tier 2: Rails & Support", spec: "Blok klem aluminium anodized merah jambu", func: "Penyambung kaku antar rel dan tiang pendukung." },
+            { id: "PART 11", name: "Mechanical Limit Stops", tier: "t2", tierName: "Tier 2: Rails & Support", spec: "Hambatan fisik batas pergerakan jangka sorong", func: "Mencegah setelan ukuran sampel melebihi kapasitas n=150." },
+
+            // Tier 3: Controls & Micrometers
+            { id: "PART 12", name: "Knurled TER Thumbwheel", tier: "t3", tierName: "Tier 3: Controls & Micrometers", spec: "Roda gerigi mikro kuningan berlapis emas", func: "Penyetel batas toleransi kesalahan (TER 7.0%)." },
+            { id: "PART 13", name: "ARO Locking Crown", tier: "t3", tierName: "Tier 3: Controls & Micrometers", spec: "Mahkota pengunci risiko overreliance (5% / 10%)", func: "Mengunci tingkat risiko keandalan pengujian (95% confidence)." },
+            { id: "PART 14", name: "EPER Adjustment Screw", tier: "t3", tierName: "Tier 3: Controls & Micrometers", spec: "Skrup presisi estimasi populasi (EPER 1.5%)", func: "Memasukkan taksiran penyimpangan historis tahun lalu." },
+            { id: "PART 15", name: "Vernier Caliper Linear Slider", tier: "t3", tierName: "Tier 3: Controls & Micrometers", spec: "Piston pengukur sampel awal (n = 60)", func: "Secara mekanis mengunci kuota sampel yang harus diperiksa." },
+            { id: "PART 16", name: "Sintered Bronze Bushing Collar", tier: "t3", tierName: "Tier 3: Controls & Micrometers", spec: "Bushing perunggu berporeusitas tinggi", func: "Memastikan pergerakan slider halus tanpa getaran." },
+
+            // Tier 4: Feeder & Inspection Chamber
+            { id: "PART 17", name: "Rotary Document Carousel Drum", tier: "t4", tierName: "Tier 4: Inspection Chamber", spec: "Drum silinder pemuat 5.000 faktur FK-2026", func: "Wadah penyimpanan seluruh populasi dokumen penjualan." },
+            { id: "PART 18", name: "Ratchet Wheel & Escapement Gear", tier: "t4", tierName: "Tier 4: Inspection Chamber", spec: "Roda escapement pengatur interval ritme penarikan", func: "Menjaga interval sampling probabilistik sistematis k = 83." },
+            { id: "PART 19", name: "Solenoid Picker Arm", tier: "t4", tierName: "Tier 4: Inspection Chamber", spec: "Lengan mekanis elektromagnetik penarik faktur", func: "Mengambil 60 lembar sampel secara acak terprogram." },
+            { id: "PART 20a–20b", name: "Dual Tension Coil Springs", tier: "t4", tierName: "Tier 4: Inspection Chamber", spec: "Pegas baja penarik balik lengan picker", func: "Mengembalikan lengan pemilih ke posisi nol setelah mengambil faktur." },
+            { id: "PART 21", name: "Glass-Encased Inspection Chamber", tier: "t4", tierName: "Tier 4: Inspection Chamber", spec: "Ruang kedap debu akrilik transparan", func: "Lingkungan steril pengamatan atribut dokumen." },
+            { id: "PART 22", name: "Optical Attribute Scanner Barrel", tier: "t4", tierName: "Tier 4: Inspection Chamber", spec: "Lensa optik pemindai paraf otorisasi Manajer Kredit", func: "Mendeteksi keberadaan atribut 5 sebelum pengiriman." },
+            { id: "PART 23", name: "Passing Document Chute", tier: "t4", tierName: "Tier 4: Inspection Chamber", spec: "Saluran luncur dokumen valid/lengkap", func: "Mengarahkan 56 faktur yang lolos otorisasi ke arsip aman." },
+            { id: "PART 24", name: "Exception Trip Lever", tier: "t4", tierName: "Tier 4: Inspection Chamber", spec: "Tuas mekanis penembak faktur bermasalah", func: "Memicu faktur tanpa otorisasi ke bak penyimpangan." },
+            { id: "PART 25", name: "Red Anodized Exception Bin", tier: "t4", tierName: "Tier 4: Inspection Chamber", spec: "Bak penampung deviasi otorisasi (d = 4)", func: "Menampung bukti 4 faktur cacat untuk investigasi kualitatif." },
+            { id: "PART 26", name: "Sample Counter Ledger Display", tier: "t4", tierName: "Tier 4: Inspection Chamber", spec: "Penghitung mekanis digital 4 digit", func: "Menampilkan kuota sampel yang telah diperiksa (n = 60)." },
+
+            // Tier 5: Differential Telemetry & Decision Gate
+            { id: "PART 27", name: "Brass Planetary Differential Cluster", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Kluster roda gigi diferensial penghitung d/n", func: "Mengkalkulasi rasio SER (6.67%) dan CUER (14.7%)." },
+            { id: "PART 28", name: "Dial Gauge Outer Bezel Ring", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Cincin dial terukir skala 0% s.d. 30%", func: "Skala pembacaan rasio persentase penyimpangan audit." },
+            { id: "PART 29", name: "Fixed Brass Target Needle", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Jarum penunjuk ambang TER (7.0%) kuningan", func: "Tolok ukur statis keberterimaan pengendalian internal." },
+            { id: "PART 30", name: "Red High-Glow Pointer Needle", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Jarum bergerak CUER (14.7%) ber-fluoresensi", func: "Menunjukkan estimasi batas atas pengecualian populasi." },
+            { id: "PART 31", name: "Bimetallic Decision Gate Blade", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Bilah gerbang kualifikasi populasi spring-loaded", func: "Menutup ke arah REJECT saat CUER melampaui TER." },
+            { id: "PART 32", name: "Gate Trip Arm & Solenoid", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Penggerak pemutus jalur cepat", func: "Menjatuhkan gerbang keputusan seketika (Reject Population)." },
+            { id: "PART 33", name: "Rotary 4-Slot Index Plate", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Pelat pemilih 4 opsi strategis SA 530", func: "Mengindeks strategi alternatif ketika populasi ditolak." },
+            { id: "PART 34", name: "Detent Pin & Spring", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Pin pegas pengunci posisi opsi strategis", func: "Mengunci pilihan auditor pada Slot 2 secara kaku." },
+            { id: "PART 35", name: "Active Indicator Lamp (Slot 2)", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Lampu indikator neon merah muda", func: "Sinyal aktif: Revisi CR Tinggi & Perluas Substantif." },
+            { id: "PART 36", name: "Audit Deficiency Signal Flag", tier: "t5", tierName: "Tier 5: Telemetry & Gate", spec: "Bendera sinyal peringatan Management Letter", func: "Memerintahkan penerbitan surat kelemahan ke TCWG." },
+
+            // Tier 6: Shock Layer & Frame Overlay
+            { id: "PART 37", name: "High-Voltage Emergency Interlock", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Tuas sakelar darurat merah/ungu bertaring", func: "Pemicu prosedur pemulihan krisis jika arsip ERP lenyap." },
+            { id: "PART 38", name: "Secondary Confirmation Drum", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Drum pemrosesan konfirmasi pihak ketiga (3P)", func: "Mengirim surat konfirmasi 100% ke seluruh debitur eksternal." },
+            { id: "PART 39", name: "Opinion Modifier Ratchet Dial", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Dial pengubah opini: WTP / WDP / Disclaimer", func: "Menyesuaikan opini auditor atas keterbatasan lingkup bukti." },
+            { id: "PART 40", name: "Outer Engraved Frame Overlay", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Bingkai kartu pelindung beveled rx=16", func: "Enkapsulasi estetis seluruh sistem simulator." },
+            { id: "PART 41", name: "Monospace Telemetry Text Block", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Layar telemetri monospace real-time", func: "Menayangkan kalkulasi kuantitatif tanpa jeda." },
+            { id: "PART 42", name: "Leader Lines & Callout Cards", tier: "t6", tierName: "Tier 6: Shock Harness", spec: "Garis penunjuk data putus-putus berujung titik", func: "Menghubungkan visual komponen dengan data matematis." }
+        ];
+
+        // ====================================================================
+        // DATA 14 LANGKAH SAMPLING AUDIT ARENS BAB 15
+        // ====================================================================
+        const arens14Steps = [
+            // Phase I
+            { step: 1, phase: 1, title: "Menyatakan Tujuan Pengujian", desc: "Memverifikasi efektivitas operasional pengendalian otorisasi kredit PT Nusantara Medika sebelum faktur/barang dikirim.", ref: "Arens Ch 15 / SA 530" },
+            { step: 2, phase: 1, title: "Menentukan Keberlakuan Sampling", desc: "Sampling audit berlaku karena terdapat jejak fisik/elektronik otorisasi (tanda tangan & paraf Manajer Kredit).", ref: "SA 530.A2" },
+            { step: 3, phase: 1, title: "Mendefinisikan Atribut & Deviasi", desc: "Atribut: Adanya stempel & paraf kredit sah. Deviasi: Barang dikirim tanpa bukti persetujuan kredit tertulis.", ref: "Atribut 5" },
+            { step: 4, phase: 1, title: "Mendefinisikan Populasi", desc: "Seluruh 5.000 faktur penjualan kredit yang diterbitkan tahun berjalan (FK-2026-0001 s.d FK-2026-5000).", ref: "N = 5.000" },
+            { step: 5, phase: 1, title: "Menentukan Unit Sampling", desc: "Satu lembar dokumen faktur penjualan individual beserta berkas lampirannya (Surat Jalan SJ-2026).", ref: "Individual Invoice" },
+            { step: 6, phase: 1, title: "Menetapkan Tingkat Toleransi (TER)", desc: "Ditetapkan TER = 7.0% dengan mempertimbangkan saldo piutang material klien sebesar Rp 250.000.000.", ref: "TER = 7.0%" },
+            { step: 7, phase: 1, title: "Menetapkan Risiko Overreliance (ARO)", desc: "Ditetapkan ARO = 5% (tingkat keandalan 95%), mencerminkan kehati-hatian tinggi auditor atas siklus penerimaan.", ref: "ARO = 5%" },
+            { step: 8, phase: 1, title: "Mengestimasi Deviasi Populasi (EPER)", desc: "EPER ditaksir 1.5% berpatokan pada deviasi audit tahun sebelumnya yang relatif rendah.", ref: "EPER = 1.5%" },
+            { step: 9, phase: 1, title: "Menentukan Ukuran Sampel Awal (n)", desc: "Berdasarkan Tabel 15-5 Arens untuk TER 7%, ARO 5%, EPER 1.5% -> ukuran sampel ditetapkan n = 60.", ref: "n = 60 faktur" },
+
+            // Phase II
+            { step: 10, phase: 2, title: "Memilih Sampel Representatif", desc: "Menggunakan metode pemilihan acak sistematis dengan interval penarikan k = N / n = 5.000 / 60 ≈ 83.", ref: "Systematic Sampling" },
+            { step: 11, phase: 2, title: "Melaksanakan Prosedur Audit", desc: "Memeriksa ke-60 faktur sampel terhadap Surat Jalan (SJ-2026). Ditemukan d = 4 faktur tanpa paraf Manajer Kredit.", ref: "Exceptions d = 4" },
+
+            // Phase III
+            { step: 12, phase: 3, title: "Generalisasi Hasil Sampel ke Populasi", desc: "Menghitung rasio SER = 4/60 = 6.67% dan mengekstraksi nilai batas atas CUER = 14.7% via Tabel Arens 15-9.", ref: "CUER = 14.7%" },
+            { step: 13, phase: 3, title: "Menganalisis Sifat & Penyebab Deviasi", desc: "Analisis kualitatif menemukan 4 deviasi terjadi saat Manajer Kredit cuti dan staf penjualan memproses pesanan langsung.", ref: "Defisiensi Prosedural" },
+            { step: 14, phase: 3, title: "Memutuskan Keberterimaan Populasi", desc: "Karena CUER (14.7%) > TER (7.0%), populasi DITOLAK. Auditor mengaktifkan Loop Layer Slot 2 (Revisi CR Tinggi).", ref: "GATE: REJECT" }
+        ];
+
+        // ====================================================================
+        // AUDIO SYNTHESIZER (TONE.JS)
+        // ====================================================================
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && window.Tone) {
+                try {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.01, decay: 0.1, sustain: 0.1, release: 0.2 }
+                    }).toDestination();
+                    synth.volume.value = -12; // Lembut dan ramah
+                } catch(e) {
+                    console.log("Audio not initialized:", e);
+                }
+            }
+        }
+
+        function playMechanicalTick() {
+            if (!soundEnabled) return;
+            try {
+                if (window.Tone && Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                initAudio();
+                if (synth) synth.triggerAttackRelease("C6", "32n");
+            } catch(e) {}
+        }
+
+        function playGateAlertChime(isAccept) {
+            if (!soundEnabled) return;
+            try {
+                if (window.Tone && Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                initAudio();
+                if (synth) {
+                    if (isAccept) {
+                        synth.triggerAttackRelease(["E5", "G5", "C6"], "16n");
+                    } else {
+                        synth.triggerAttackRelease(["F4", "C4"], "16n");
+                    }
+                }
+            } catch(e) {}
+        }
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const label = document.getElementById('soundLabel');
+            if (soundEnabled) {
+                icon.innerText = "🔊";
+                label.innerText = "Audio Nyala";
+                showToast("Audio Aktif", "Efek suara mekanisme rig dihidupkan.", "🔊");
+            } else {
+                icon.innerText = "🔇";
+                label.innerText = "Audio Bisu";
+                showToast("Audio Senyap", "Suara telah dinonaktifkan.", "🔇");
+            }
+        }
+
+        // ====================================================================
+        // SIMULATOR CORE MATHEMATICS & UI SYNCHRONIZATION
+        // ====================================================================
+        let activeARO = 5;
+
+        function setARO(val) {
+            activeARO = val;
+            const btn5 = document.getElementById('aroBtn5');
+            const btn10 = document.getElementById('aroBtn10');
+            const dispARO = document.getElementById('valARO');
+
+            if (val === 5) {
+                btn5.className = "py-1.5 px-3 rounded-xl border border-pastel-400 bg-pastel-200 text-pastel-800 text-xs font-bold shadow-sm transition-all text-center";
+                btn10.className = "py-1.5 px-3 rounded-xl border border-pastel-200 bg-white text-pastel-600 text-xs font-medium hover:bg-pastel-50 transition-all text-center";
+                dispARO.innerText = "5% (95% Keandalan)";
+            } else {
+                btn10.className = "py-1.5 px-3 rounded-xl border border-pastel-400 bg-pastel-200 text-pastel-800 text-xs font-bold shadow-sm transition-all text-center";
+                btn5.className = "py-1.5 px-3 rounded-xl border border-pastel-200 bg-white text-pastel-600 text-xs font-medium hover:bg-pastel-50 transition-all text-center";
+                dispARO.innerText = "10% (90% Keandalan)";
+            }
+            playMechanicalTick();
+            runRigCalculation();
+        }
+
+        function calculateCUER(aro, n, d) {
+            // Formula interpolasi Poisson 1-sided Upper Bound berdasarkan Tabel Arens 15-9
+            const poissonFactorsARO5 = [3.00, 4.75, 6.30, 7.76, 8.82, 10.25, 11.84, 13.15, 14.43, 15.71, 16.96, 18.21, 19.44, 20.67, 21.89, 23.10];
+            const poissonFactorsARO10 = [2.31, 3.89, 5.33, 6.69, 8.00, 9.28, 10.54, 11.78, 13.00, 14.21, 15.41, 16.60, 17.78, 18.96, 20.13, 21.30];
+            
+            let factor;
+            if (aro === 5) {
+                factor = (d < poissonFactorsARO5.length) ? poissonFactorsARO5[d] : (3.0 + d * 1.35);
+            } else {
+                factor = (d < poissonFactorsARO10.length) ? poissonFactorsARO10[d] : (2.3 + d * 1.25);
+            }
+            return (factor / n) * 100;
+        }
+
+        function runRigCalculation() {
+            const n = parseInt(document.getElementById('sliderN').value);
+            const d = parseInt(document.getElementById('sliderD').value);
+            const ter = parseFloat(document.getElementById('sliderTER').value);
+            const isShock = document.getElementById('shockToggle').checked;
+
+            // Update Labels di Slider
+            document.getElementById('valN').innerText = n;
+            document.getElementById('valD').innerText = d;
+            document.getElementById('valTER').innerText = ter.toFixed(1) + '%';
+
+            // Hitung Rasio Statistik
+            const ser = (d / n) * 100;
+            const allowance = ter - ser;
+            const cuer = calculateCUER(activeARO, n, d);
+
+            // Update Telemetri Cards
+            document.getElementById('teleN').innerText = n;
+            document.getElementById('teleD').innerText = d;
+            document.getElementById('teleSER').innerText = ser.toFixed(2) + '%';
+            document.getElementById('teleCUER').innerText = cuer.toFixed(1) + '%';
+
+            // Update Teks Rumus Cepat
+            document.getElementById('formulaSER').innerText = `${d} / ${n} = ${ser.toFixed(2)}%`;
+            document.getElementById('formulaAllow').innerText = `${ter.toFixed(1)}% - ${ser.toFixed(2)}% = ${allowance.toFixed(2)}%`;
+            document.getElementById('formulaCUER').innerText = `${cuer.toFixed(1)}%`;
+
+            // Update Teks di dalam SVG
+            document.getElementById('svgTextN').textContent = n;
+            document.getElementById('svgTextD').textContent = d;
+
+            // Sinkronisasi Jarum Gauge SVG
+            // Skala gauge: 0% = -120 deg, 25% = +120 deg (total rentang 240 deg)
+            const angleTER = -120 + (Math.min(ter, 25) / 25) * 240;
+            const angleCUER = -120 + (Math.min(cuer, 25) / 25) * 240;
+
+            const needleTER = document.getElementById('svgNeedleTER');
+            const needleCUER = document.getElementById('svgNeedleCUER');
+            if (needleTER) needleTER.setAttribute('transform', `rotate(${angleTER})`);
+            if (needleCUER) needleCUER.setAttribute('transform', `rotate(${angleCUER})`);
+
+            // Evaluasi Decision Gate & Shock Layer
+            const banner = document.getElementById('dynamicDecisionBanner');
+            const bannerText = document.getElementById('decisionBannerText');
+            const bannerIcon = document.getElementById('decisionBannerIcon');
+            const globalPill = document.getElementById('rigGlobalPill');
+            const globalStatus = document.getElementById('rigGlobalStatus');
+            const teleVerdict = document.getElementById('teleCuerVerdict');
+            const gateArm = document.getElementById('svgGateArm');
+            const gateBulb = document.getElementById('svgGateBulb');
+            const gateText = document.getElementById('svgGateText');
+
+            if (isShock) {
+                // Crisis Mode Active
+                banner.className = "my-4 p-3.5 rounded-2xl bg-purple-100 text-purple-900 border-2 border-purple-400 font-bold text-xs md:text-sm text-center flex items-center justify-center space-x-2 shadow-sm";
+                bannerIcon.innerText = "🚨";
+                bannerText.innerText = "CRISIS HARNESS ACTIVE: ERP RANSOMWARE SHOCK (TRIGGER 3P CONFIRMATIONS)";
+                
+                globalPill.className = "px-3.5 py-1.5 rounded-xl bg-purple-100 text-purple-700 border border-purple-300 text-xs font-bold flex items-center space-x-1.5 shadow-sm";
+                globalStatus.innerText = "HARNESS SHOCK ACTIVATED";
+
+                teleVerdict.innerText = "Sistem Bukti Terputus";
+                teleVerdict.className = "text-[10px] font-bold text-purple-600";
+
+                if (gateArm) gateArm.setAttribute('stroke', '#9333ea');
+                if (gateBulb) gateBulb.setAttribute('fill', '#9333ea');
+                if (gateText) {
+                    gateText.textContent = "GATE: SHOCK LOCK";
+                    gateText.setAttribute('fill', '#9333ea');
+                }
+                updateShockLeverSvg(true);
+            } else if (cuer > ter) {
+                // Populasi Ditolak (CUER > TER)
+                banner.className = "my-4 p-3.5 rounded-2xl bg-rose-100 text-rose-800 border-2 border-rose-300 font-bold text-xs md:text-sm text-center flex items-center justify-center space-x-2 shadow-sm";
+                bannerIcon.innerText = "⛔";
+                bannerText.innerText = `DECISION GATE: REJECT POPULATION (CUER ${cuer.toFixed(1)}% > TER ${ter.toFixed(1)}%)`;
+
+                globalPill.className = "px-3.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold flex items-center space-x-1.5 shadow-sm";
+                globalStatus.innerText = "GATE: REJECT (CUER > TER)";
+
+                teleVerdict.innerText = `Melebihi TER ${ter.toFixed(1)}%`;
+                teleVerdict.className = "text-[10px] font-bold text-rose-500";
+
+                if (gateArm) gateArm.setAttribute('stroke', '#f43f5e');
+                if (gateBulb) gateBulb.setAttribute('fill', '#f43f5e');
+                if (gateText) {
+                    gateText.textContent = "GATE: REJECT";
+                    gateText.setAttribute('fill', '#e11d48');
+                }
+                updateShockLeverSvg(false);
+                selectStrategySlot(2); // Auto-rekomendasikan Slot 2
+            } else {
+                // Populasi Diterima (CUER <= TER)
+                banner.className = "my-4 p-3.5 rounded-2xl bg-emerald-100 text-emerald-800 border-2 border-emerald-300 font-bold text-xs md:text-sm text-center flex items-center justify-center space-x-2 shadow-sm";
+                bannerIcon.innerText = "✅";
+                bannerText.innerText = `DECISION GATE: ACCEPT POPULATION (CUER ${cuer.toFixed(1)}% ≤ TER ${ter.toFixed(1)}%)`;
+
+                globalPill.className = "px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-bold flex items-center space-x-1.5 shadow-sm";
+                globalStatus.innerText = "GATE: ACCEPT (CONTROL VALID)";
+
+                teleVerdict.innerText = `Di Bawah TER ${ter.toFixed(1)}%`;
+                teleVerdict.className = "text-[10px] font-bold text-emerald-600";
+
+                if (gateArm) gateArm.setAttribute('stroke', '#10b981');
+                if (gateBulb) gateBulb.setAttribute('fill', '#10b981');
+                if (gateText) {
+                    gateText.textContent = "GATE: ACCEPT";
+                    gateText.setAttribute('fill', '#059669');
+                }
+                updateShockLeverSvg(false);
+                resetStrategySlots();
+            }
+        }
+
+        function updateShockLeverSvg(isActive) {
+            const lever = document.getElementById('svgShockLever');
+            const knob = document.getElementById('svgShockKnob');
+            if (isActive) {
+                if (lever) {
+                    lever.setAttribute('y1', '245');
+                    lever.setAttribute('y2', '270');
+                    lever.setAttribute('stroke', '#dc2626');
+                }
+                if (knob) {
+                    knob.setAttribute('cy', '270');
+                    knob.setAttribute('fill', '#ef4444');
+                }
+            } else {
+                if (lever) {
+                    lever.setAttribute('y1', '245');
+                    lever.setAttribute('y2', '215');
+                    lever.setAttribute('stroke', '#9333ea');
+                }
+                if (knob) {
+                    knob.setAttribute('cy', '215');
+                    knob.setAttribute('fill', '#7e22ce');
+                }
+            }
+        }
+
+        function toggleShockHarnessFromSvg() {
+            const shock = document.getElementById('shockToggle');
+            shock.checked = !shock.checked;
+            playGateAlertChime(false);
+            runRigCalculation();
+            if (shock.checked) {
+                showToast("Shock Layer Aktif", "Simulasi serangan ransomware dipicu!", "🚨");
+            } else {
+                showToast("Shock Layer Nonaktif", "Sistem kembali ke pembacaan normal.", "✨");
+            }
+        }
+
+        function loadNusantaraMedikaCase() {
+            document.getElementById('sliderN').value = 60;
+            document.getElementById('sliderD').value = 4;
+            document.getElementById('sliderTER').value = 7.0;
+            document.getElementById('shockToggle').checked = false;
+            setARO(5);
+            runRigCalculation();
+            playGateAlertChime(false);
+            showToast("Kasus Dimuat", "Data PT Nusantara Medika Healthcare (n=60, d=4, TER=7.0%) aktif.", "📋");
+        }
+
+        // ====================================================================
+        // TAB SWITCHING LOGIC
+        // ====================================================================
+        function switchTab(tabId) {
+            playMechanicalTick();
+            // Sembunyikan semua tab content
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('block'));
+
+            // Tampilkan tab yang dipilih
+            const target = document.getElementById(tabId);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('block');
+            }
+
+            // Update Tab Button Styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 rounded-xl text-pastel-600 hover:bg-pastel-100/60 font-semibold transition-all flex items-center space-x-2";
+            });
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.className = "tab-btn px-4 py-2 rounded-xl bg-pastel-500 text-white font-bold shadow-soft-pink transition-all flex items-center space-x-2";
+            }
+        }
+
+        // ====================================================================
+        // STRATEGY SLOTS INTERACTION (LOOP LAYER)
+        // ====================================================================
+        function selectStrategySlot(slotNumber) {
+            resetStrategySlots();
+            const activeSlot = document.getElementById('stratSlot' + slotNumber);
+            if (activeSlot) {
+                activeSlot.classList.remove('opacity-60', 'bg-white', 'border-pastel-200');
+                activeSlot.classList.add('bg-rose-50/90', 'border-2', 'border-rose-400', 'shadow-soft-pink');
+            }
+            playMechanicalTick();
+        }
+
+        function resetStrategySlots() {
+            for (let i = 1; i <= 4; i++) {
+                const el = document.getElementById('stratSlot' + i);
+                if (el) {
+                    el.className = "strategy-card cursor-pointer bg-white border border-pastel-200 p-4 rounded-2xl shadow-sm hover:border-pastel-400 transition-all space-y-2 opacity-60";
+                }
+            }
+        }
+
+        // ====================================================================
+        // ANATOMY GRID RENDERING & FILTERING
+        // ====================================================================
+        function renderAnatomyGrid(filterTier = 'all', searchQuery = '') {
+            const container = document.getElementById('anatomyGridContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const filtered = anatomyPartsData.filter(part => {
+                const matchesTier = (filterTier === 'all') || (part.tier === filterTier);
+                const q = searchQuery.toLowerCase();
+                const matchesSearch = !q || 
+                    part.id.toLowerCase().includes(q) || 
+                    part.name.toLowerCase().includes(q) || 
+                    part.spec.toLowerCase().includes(q) ||
+                    part.func.toLowerCase().includes(q);
+                return matchesTier && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-gray-400 text-xs">
+                        Tidak ada komponen yang cocok dengan kata kunci pencarian.
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(part => {
+                const card = document.createElement('div');
+                card.className = "bg-white border border-pastel-200 hover:border-pastel-400 p-4 rounded-2xl shadow-sm hover:shadow-soft-pink transition-all flex flex-col justify-between space-y-2.5 cursor-pointer group";
+                card.onclick = () => inspectPart(part.id);
+
+                card.innerHTML = `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-[10px] font-bold text-pastel-500 bg-pastel-100 px-2 py-0.5 rounded-md">${part.id}</span>
+                            <span class="text-[10px] font-medium text-gray-400">${part.tierName.split(':')[0]}</span>
+                        </div>
+                        <h4 class="font-bold text-xs text-pastel-800 group-hover:text-pastel-600 transition-colors">${part.name}</h4>
+                        <p class="text-[11px] text-gray-500 line-clamp-2 leading-relaxed">${part.func}</p>
+                    </div>
+                    <div class="pt-2 border-t border-pastel-100 flex items-center justify-between text-[10px] text-pastel-600 font-mono">
+                        <span class="truncate max-w-[180px]">${part.spec}</span>
+                        <span class="font-bold underline text-pastel-500">Rincian ➔</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterAnatomyTier(tier) {
+            playMechanicalTick();
+            document.querySelectorAll('.tier-pill-btn').forEach(btn => {
+                btn.className = "tier-pill-btn px-3 py-1.5 rounded-xl bg-pastel-100 text-pastel-700 hover:bg-pastel-200 text-xs font-semibold";
+            });
+            const activeBtn = document.querySelector(`.tier-pill-btn[data-tier="${tier}"]`);
+            if (activeBtn) {
+                activeBtn.className = "tier-pill-btn active px-3 py-1.5 rounded-xl bg-pastel-500 text-white shadow-sm text-xs font-semibold";
+            }
+            const q = document.getElementById('anatomySearchInput').value;
+            renderAnatomyGrid(tier, q);
+        }
+
+        function searchAnatomyCards() {
+            const activeBtn = document.querySelector('.tier-pill-btn.active');
+            const tier = activeBtn ? activeBtn.getAttribute('data-tier') : 'all';
+            const q = document.getElementById('anatomySearchInput').value;
+            renderAnatomyGrid(tier, q);
+        }
+
+        // ====================================================================
+        // HOTSPOT & MODAL INSPECTOR LOGIC
+        // ====================================================================
+        function inspectPart(partId) {
+            playMechanicalTick();
+            const part = anatomyPartsData.find(p => p.id === partId || partId.includes(p.id.split(' ')[0]));
+            if (!part) return;
+
+            document.getElementById('modalPartId').innerText = part.id;
+            document.getElementById('modalPartName').innerText = part.name;
+            document.getElementById('modalPartSpec').innerText = part.spec;
+            document.getElementById('modalPartFunc').innerText = part.func;
+            document.getElementById('modalPartTier').innerText = part.tierName;
+
+            const modal = document.getElementById('partDetailModal');
+            const card = document.getElementById('modalCard');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                card.classList.remove('scale-95', 'opacity-0');
+                card.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closePartModal() {
+            const modal = document.getElementById('partDetailModal');
+            const card = document.getElementById('modalCard');
+            card.classList.remove('scale-100', 'opacity-100');
+            card.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }, 150);
+        }
+
+        function showHotspotTip(id, name, desc, x, y) {
+            const tip = document.getElementById('svgHotspotInfo');
+            if (!tip) return;
+            document.getElementById('hotspotPartId').innerText = id;
+            document.getElementById('hotspotPartName').innerText = name;
+            document.getElementById('hotspotPartDesc').innerText = desc;
+            tip.classList.remove('hidden');
+        }
+
+        document.getElementById('rigSvgGraphic').addEventListener('mouseleave', () => {
+            const tip = document.getElementById('svgHotspotInfo');
+            if (tip) tip.classList.add('hidden');
+        });
+
+        // ====================================================================
+        // 14 STEPS ARENS LIST POPULATION
+        // ====================================================================
+        function populate14Steps() {
+            const p1 = document.getElementById('stepsPhase1');
+            const p2 = document.getElementById('stepsPhase2');
+            const p3 = document.getElementById('stepsPhase3');
+            if (!p1 || !p2 || !p3) return;
+
+            arens14Steps.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "bg-white/90 p-3 rounded-2xl border border-pastel-200/80 shadow-sm space-y-1";
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-mono font-bold text-pastel-600 bg-pastel-100 px-1.5 py-0.5 rounded">Langkah ${item.step}</span>
+                        <span class="text-[9px] font-bold text-gray-400 font-mono">${item.ref}</span>
+                    </div>
+                    <h4 class="font-bold text-xs text-pastel-800">${item.title}</h4>
+                    <p class="text-[11px] text-gray-600 leading-snug">${item.desc}</p>
+                `;
+                if (item.phase === 1) p1.appendChild(div);
+                else if (item.phase === 2) p2.appendChild(div);
+                else if (item.phase === 3) p3.appendChild(div);
+            });
+        }
+
+        // ====================================================================
+        // TOAST NOTIFICATION UTILITY
+        // ====================================================================
+        let toastTimeout = null;
+        function showToast(title, msg, icon = "✨") {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastTitle').innerText = title;
+            document.getElementById('toastMsg').innerText = msg;
+            document.getElementById('toastIcon').innerText = icon;
+
+            toast.classList.remove('translate-y-[-120%]', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-[-120%]', 'opacity-0');
+            }, 3000);
+        }
+
+        // ====================================================================
+        // INITIALIZATION ON WINDOW LOAD
+        // ====================================================================
+        window.addEventListener('load', () => {
+            renderAnatomyGrid('all');
+            populate14Steps();
+            loadNusantaraMedikaCase();
+        });
+    </script>
+</body>
+</html>

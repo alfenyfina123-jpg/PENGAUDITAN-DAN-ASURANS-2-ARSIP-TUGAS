@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Living Book: Audit Sampling & Simulator OBE (Arens Ch. 15)</title>
+    <style>
+        :root {
+            --bg-table: #1e2430;
+            --book-cover: #2c1a0e;
+            --page-bg: #fdfbf7;
+            --page-border: #e8dfd1;
+            --text-main: #2b2b2b;
+            --text-muted: #665f55;
+            --accent-gold: #c59b27;
+            --accent-red: #c0392b;
+            --accent-emerald: #27ae60;
+            --accent-blue: #2980b9;
+            --sticky-bg: #fff9c4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+
+        body {
+            background: var(--bg-table);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Top Navigation Bar */
+        .navbar {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #11151c;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: 1px solid #2d3748;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .navbar h2 {
+            font-size: 16px;
+            color: var(--accent-gold);
+            letter-spacing: 1px;
+            font-family: sans-serif;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            background: #2d3748;
+            color: #fff;
+            border: 1px solid #4a5568;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: sans-serif;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--accent-gold);
+            color: #000;
+        }
+
+        /* 3D Book Container */
+        .book-stage {
+            perspective: 1800px;
+            width: 100%;
+            max-width: 1080px;
+            height: 640px;
+            position: relative;
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            background: var(--page-bg);
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 0 100px rgba(0,0,0,0.05);
+            border: 8px solid var(--book-cover);
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+        }
+
+        /* Facing Pages Layout */
+        .page {
+            width: 50%;
+            height: 100%;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .page-left {
+            border-right: 2px solid var(--page-border);
+            background: linear-gradient(to right, #f4ede2 0%, var(--page-bg) 10%);
+        }
+
+        .page-right {
+            background: linear-gradient(to left, #f4ede2 0%, var(--page-bg) 10%);
+        }
+
+        /* Spine Center Fold Effect */
+        .spine {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 20px;
+            transform: translateX(-50%);
+            background: linear-gradient(to right, rgba(0,0,0,0.15), rgba(0,0,0,0) 50%, rgba(0,0,0,0.15));
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Typography & Pedagogical Framing */
+        .chapter-tag {
+            font-size: 11px;
+            font-family: sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-gold);
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        h3.chapter-title {
+            font-size: 20px;
+            color: var(--text-main);
+            margin-bottom: 14px;
+            border-bottom: 2px solid var(--accent-gold);
+            padding-bottom: 6px;
+        }
+
+        p.theory-text {
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        /* Sticky Notes Annotation */
+        .sticky-note {
+            background: var(--sticky-bg);
+            border-left: 4px solid var(--accent-gold);
+            padding: 10px 14px;
+            font-size: 12px;
+            font-family: 'sans-serif';
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.08);
+            margin: 14px 0;
+            border-radius: 2px;
+        }
+
+        /* Predict-then-Reveal Pull Flap */
+        .flap-container {
+            background: #eae3d2;
+            border: 1px dashed var(--accent-gold);
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+
+        .flap-title {
+            font-size: 12px;
+            font-weight: bold;
+            font-family: sans-serif;
+            color: var(--accent-red);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .flap-content {
+            display: none;
+            font-size: 12px;
+            margin-top: 8px;
+            color: var(--text-main);
+            line-height: 1.5;
+            font-family: sans-serif;
+            border-top: 1px solid var(--page-border);
+            padding-top: 8px;
+        }
+
+        /* 3D Pop-Up Model Box (Right Page) */
+        .popup-stage {
+            width: 100%;
+            height: 280px;
+            background: #11151c;
+            border-radius: 8px;
+            border: 2px solid var(--accent-gold);
+            position: relative;
+            transform-style: preserve-3d;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            padding: 15px;
+            color: #fff;
+        }
+
+        /* Teacher Mode Fullscreen Overlay */
+        .book-stage.teacher-mode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            z-index: 9999;
+            background: rgba(10, 14, 23, 0.95);
+            padding: 40px;
+        }
+
+        /* Bookmark Tabs */
+        .bookmarks {
+            position: absolute;
+            top: -30px;
+            right: 40px;
+            display: flex;
+            gap: 8px;
+            z-index: 20;
+        }
+
+        .tab {
+            background: var(--book-cover);
+            color: #fff;
+            padding: 6px 14px;
+            font-size: 11px;
+            font-family: sans-serif;
+            border-radius: 6px 6px 0 0;
+            cursor: pointer;
+            border: 1px solid var(--accent-gold);
+            border-bottom: none;
+        }
+
+        .tab.active {
+            background: var(--accent-gold);
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* Controls & Form Elements */
+        .control-slider {
+            width: 100%;
+            margin: 8px 0;
+            accent-color: var(--accent-gold);
+        }
+
+        .tele-box {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 8px 12px;
+            border-radius: 4px;
+            width: 100%;
+            font-family: monospace;
+            font-size: 12px;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        bdi {
+            font-family: monospace;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Header -->
+    <div class="navbar">
+        <h2>⚙️ ARENS-OBE 3D LIVING BOOK: AUDIT SAMPLING</h2>
+        <div class="nav-controls">
+            <button class="btn" onclick="toggleTeacherMode()">🎓 Mode Pengajar</button>
+            <button class="btn" onclick="prevChapter()">◄ Bab Sblm</button>
+            <button class="btn" onclick="nextChapter()">Bab Lanjut ►</button>
+        </div>
+    </div>
+
+    <!-- Main 3D Book Stage -->
+    <div class="book-stage" id="bookStage">
+        
+        <!-- Bookmark Tabs -->
+        <div class="bookmarks">
+            <div class="tab active" onclick="goToChapter(1)">Bab 1</div>
+            <div class="tab" onclick="goToChapter(2)">Bab 2</div>
+            <div class="tab" onclick="goToChapter(3)">Bab 3</div>
+            <div class="tab" onclick="goToChapter(4)">Bab 4</div>
+            <div class="tab" onclick="goToChapter(5)">Bab 5</div>
+        </div>
+
+        <div class="book">
+            <div class="spine"></div>
+
+            <!-- Left Page: Theory & Framing -->
+            <div class="page page-left" id="pageLeft">
+                <!-- Content Injected Dynamically via JS -->
+            </div>
+
+            <!-- Right Page: Interactive Lab & 3D Pop-Up Model -->
+            <div class="page page-right" id="pageRight">
+                <!-- Content Injected Dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentChap = 1;
+
+        // Data Chapter Architecture (5 Chapters)
+        const chapterData = {
+            1: {
+                tag: "BAB 1 // FENOMENA & SAMPLING RIDDLE",
+                title: "Sampling Audit vs Uji 100%",
+                leftHTML: `
+                    <p class="theory-text">
+                        Auditor tidak menguji seluruh <bdi dir="ltr">N = 5.000</bdi> faktur penjualan PT Nusantara Medika Healthcare karena batasan efisiensi dan biaya. 
+                        <strong>Sampling Audit</strong> adalah penerapan prosedur audit terhadap kurang dari 100% unsur populasi untuk menarik kesimpulan representatif (SA 530).
+                    </p>
+                    <div class="sticky-note">
+                        📌 <strong>Aturan Emas Arens (Ch. 15):</strong> Sampel representatif memiliki karakteristik yang mendekati populasi sebenarnya. Risiko audit dipicu oleh <em>Sampling Risk</em> dan <em>Non-Sampling Risk</em>.
+                    </div>
+                    <div class="flap-container">
+                        <div class="flap-title" onclick="toggleFlap(1)">
+                            <span>🔍 TEBAK & BUKA: Miskonsepsi Ukuran Sampel</span>
+                            <span>▼</span>
+                        </div>
+                        <div class="flap-content" id="flap1">
+                            <strong>Miskonsepsi:</strong> "Menaikkan populasi dari 5.000 menjadi 50.000 faktur akan melipatgandakan ukuran sampel secara linier."<br>
+                            <strong>Kebenaran (Arens):</strong> Pada populasi besar (<bdi dir="ltr">N > 5.000</bdi>), ukuran populasi hampir TIDAK mempengaruhi ukuran sampel audit!
+                        </div>
+                    </div>
+                `,
+                rightHTML: `
+                    <div class="popup-stage">
+                        <h4 style="color:var(--accent-gold); margin-bottom:10px;">3D POP-UP: POPULATION HOPPER</h4>
+                        <svg viewBox="0 0 200 120" width="180">
+                            <polygon points="20,20 180,20 130,90 70,90" fill="none" stroke="#e0b353" stroke-width="3"/>
+                            <circle cx="100" cy="50" r="15" fill="#ff6b6b" id="popDot"/>
+                            <text x="60" y="110" fill="#fff" font-size="10">HOPPER (N=5,000)</text>
+                        </svg>
+                        <div class="tele-box">
+                            Populasi Terpilih: <bdi dir="ltr">N = 5.000 Faktur</bdi><br>
+                            Sampel Ditarik: <bdi dir="ltr">n = 60 Faktur</bdi>
+                        </div>
+                    </div>
+                `
+            },
+            2: {
+                tag: "BAB 2 // PARAMETER PERENCANAAN (GRAPH LAYER)",
+                title: "Formulasi Parameter TER, ARO & EPER",
+                leftHTML: `
+                    <p class="theory-text">
+                        Pada Fase I (Langkah 1-9 Arens), auditor menetapkan parameter kuantitatif sebelum sampel ditarik:
+                    </p>
+                    <p class="theory-text">
+                        • <bdi dir="ltr">TER = 7,0%</bdi> (Tolerable Exception Rate)<br>
+                        • <bdi dir="ltr">ARO = 5,0%</bdi> (Acceptable Risk of Overreliance)<br>
+                        • <bdi dir="ltr">EPER = 1,5%</bdi> (Estimated Population Exception Rate)
+                    </p>
+                    <div class="sticky-note">
+                        ⚙️ <strong>Rumus Ukuran Sampel:</strong> <bdi dir="ltr">n = f(TER, ARO, EPER, N)</bdi>. Semakin kecil selisih <bdi dir="ltr">TER - EPER</bdi>, semakin besar sampel <bdi dir="ltr">n</bdi> yang diperlukan.
+                    </div>
+                    <div class="flap-container">
+                        <div class="flap-title" onclick="toggleFlap(2)">
+                            <span>🔍 TEBAK & BUKA: Dampak Perubahan ARO</span>
+                            <span>▼</span>
+                        </div>
+                        <div class="flap-content" id="flap2">
+                            <strong>Pertanyaan:</strong> Jika auditor menurunkan ARO dari 10% ke 5%, apa yang terjadi pada sampel <bdi dir="ltr">n</bdi>?<br>
+                            <strong>Jawaban:</strong> Sampel <bdi dir="ltr">n</bdi> MEMBESAR karena auditor menuntut tingkat kepastian yang lebih tinggi (mengurangi risiko overreliance).
+                        </div>
+                    </div>
+                `,
+                rightHTML: `
+                    <div class="popup-stage">
+                        <h4 style="color:var(--accent-gold); margin-bottom:10px;">3D GANTRY PARAMETER SIMULATOR</h4>
+                        <label style="font-size:11px;">Atur TER (%): <span id="vTER">7.0</span>%</label>
+                        <input type="range" class="control-slider" min="3" max="12" step="0.5" value="7.0" oninput="calcSample(this.value)">
+                        <div class="tele-box" id="calcResult">
+                            Ukuran Sampel Kalkulasi: <bdi dir="ltr">n = 60 Faktur</bdi>
+                        </div>
+                    </div>
+                `
+            },
+            3: {
+                tag: "BAB 3 // EKSEKUSI PENGUJIAN ATRIBUT",
+                title: "Inspeksi Sampel & Penemuan Deviasi",
+                leftHTML: `
+                    <p class="theory-text">
+                        Tim auditor memeriksa <bdi dir="ltr">n = 60</bdi> sampel faktur penjualan PT Nusantara Medika Healthcare atas <strong>Atribut 5: Otorisasi Kredit Sebelum Pengiriman</strong>.
+                    </p>
+                    <p class="theory-text">
+                        Dari 60 faktur, ditemukan <bdi dir="ltr">d = 4</bdi> faktur tanpa paraf pengesahan Manajer Kredit.
+                    </p>
+                    <div class="sticky-note">
+                        📋 <strong>Kalkulasi SER:</strong> <bdi dir="ltr">SER = d / n = 4 / 60 = 6,67%</bdi>.
+                    </div>
+                    <div class="flap-container">
+                        <div class="flap-title" onclick="toggleFlap(3)">
+                            <span>🔍 TEBAK & BUKA: Miskonsepsi Evaluasi SER</span>
+                            <span>▼</span>
+                        </div>
+                        <div class="flap-content" id="flap3">
+                            <strong>Miskonsepsi Utama:</strong> "Karena SER (6,67%) lebih kecil dari TER (7,0%), populasi otomatis DITERIMA!"<br>
+                            <strong>Kebenaran:</strong> SALAH! Auditor wajib membandingkan TER dengan CUER (yang memperhitungkan sampling risk), BUKAN langsung dengan SER.
+                        </div>
+                    </div>
+                `,
+                rightHTML: `
+                    <div class="popup-stage">
+                        <h4 style="color:var(--accent-gold); margin-bottom:10px;">3D OPTICAL INSPECTION CHAMBER</h4>
+                        <svg viewBox="0 0 200 100" width="180">
+                            <rect x="30" y="20" width="140" height="60" fill="none" stroke="#38d9a9" stroke-width="2" stroke-dasharray="4"/>
+                            <text x="50" y="55" fill="#ff6b6b" font-size="14" font-weight="bold">DEVIASI d = 4</text>
+                        </svg>
+                        <div class="tele-box">
+                            Sample Exception Rate: <bdi dir="ltr">SER = 6,67%</bdi>
+                        </div>
+                    </div>
+                `
+            },
+            4: {
+                tag: "BAB 4 // EVALUASI CUER & LOOP LAYER",
+                title: "Decision Gate & 4 Opsi Strategis",
+                leftHTML: `
+                    <p class="theory-text">
+                        Berdasarkan Tabel Attributes Sampling (Arens Table 15-9) untuk <bdi dir="ltr">ARO = 5%</bdi>, <bdi dir="ltr">n = 60</bdi>, dan <bdi dir="ltr">d = 4</bdi>, diperoleh <bdi dir="ltr">CUER ≈ 14,7%</bdi>.
+                    </p>
+                    <p class="theory-text">
+                        Karena <bdi dir="ltr">CUER (14,7%) > TER (7,0%)</bdi>, Decision Gate menetapkan: <strong>POPULASI DITOLAK!</strong>
+                    </p>
+                    <div class="sticky-note">
+                        🔄 <strong>Loop Layer Anomaly:</strong> Auditor mengevaluasi 4 Opsi Strategis SA 530 (Rekomendasi: Revisi Control Risk Tinggi & Perluas Pengujian Substantif).
+                    </div>
+                `,
+                rightHTML: `
+                    <div class="popup-stage">
+                        <h4 style="color:var(--accent-red); margin-bottom:6px;">DECISION GATE: REJECT</h4>
+                        <div style="font-size:11px; text-align:left; width:100%;">
+                            • Opsi 1: Perluas Sampel (n)<br>
+                            • <strong>Opsi 2: Revisi CR Tinggi & Substantif [ACTIVE]</strong><br>
+                            • Opsi 3: Uji Pengendalian Kompensasi<br>
+                            • Opsi 4: Management Letter / TCWG
+                        </div>
+                        <div class="tele-box" style="border-color:var(--accent-red); color:var(--accent-red);">
+                            <bdi dir="ltr">CUER (14,7%) > TER (7,0%)</bdi>
+                        </div>
+                    </div>
+                `
+            },
+            5: {
+                tag: "BAB 5 // MINI-GAME & SHOCK RECOVERY",
+                title: "Kuis Evaluasi & Recovery Ransomware",
+                leftHTML: `
+                    <p class="theory-text">
+                        <strong>Harness Shock Layer:</strong> Terjadi serangan ransomware pada PT Nusantara Medika Healthcare yang memusnahkan bukti digital.
+                    </p>
+                    <p class="theory-text">
+                        Auditor merekonstruksi transaksi via konfirmasi pihak ketiga (3P) dan verifikasi bukti fisik luar.
+                    </p>
+                    <div class="sticky-note">
+                        🎯 Uji pemahaman Anda melalui kuis interaktif di halaman kanan!
+                    </div>
+                `,
+                rightHTML: `
+                    <div class="popup-stage" id="quizStage">
+                        <h4 style="color:var(--accent-gold); margin-bottom:10px;">QUIZ CHALLENGE</h4>
+                        <p style="font-size:11px; text-align:center; margin-bottom:10px;">Apa tindakan utama jika CUER (14,7%) > TER (7,0%) akibat deviasi sistematis?</p>
+                        <button class="btn" style="width:100%; margin:4px 0;" onclick="answerQuiz(false)">A. Abaikan deviasi karena kecil</button>
+                        <button class="btn" style="width:100%; margin:4px 0;" onclick="answerQuiz(true)">B. Revisi CR Tinggi & Perluas Substantif</button>
+                        <div class="tele-box" id="quizScore" style="display:none; color:var(--accent-emerald);">
+                            SCORE: 100 // ⭐⭐⭐ (PERFECT!)
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        function renderChapter(chap) {
+            playPaperSound();
+            const data = chapterData[chap];
+            document.getElementById('pageLeft').innerHTML = `
+                <div>
+                    <div class="chapter-tag">${data.tag}</div>
+                    <h3 class="chapter-title">${data.title}</h3>
+                    ${data.leftHTML}
+                </div>
+            `;
+            document.getElementById('pageRight').innerHTML = `
+                <div>
+                    ${data.rightHTML}
+                </div>
+            `;
+
+            // Update Tab Highlight
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach((t, idx) => {
+                if (idx + 1 === chap) t.classList.add('active');
+                else t.classList.remove('active');
+            });
+        }
+
+        function nextChapter() {
+            if (currentChap < 5) {
+                currentChap++;
+                renderChapter(currentChap);
+            }
+        }
+
+        function prevChapter() {
+            if (currentChap > 1) {
+                currentChap--;
+                renderChapter(currentChap);
+            }
+        }
+
+        function goToChapter(c) {
+            currentChap = c;
+            renderChapter(currentChap);
+        }
+
+        function toggleFlap(id) {
+            const el = document.getElementById('flap' + id);
+            if (el.style.display === 'block') el.style.display = 'none';
+            else el.style.display = 'block';
+        }
+
+        function toggleTeacherMode() {
+            const stage = document.getElementById('bookStage');
+            stage.classList.toggle('teacher-mode');
+        }
+
+        function calcSample(terVal) {
+            document.getElementById('vTER').innerText = terVal;
+            // Simulated Sample Size Calculation
+            let n = Math.round(420 / terVal);
+            document.getElementById('calcResult').innerHTML = `Ukuran Sampel Kalkulasi: <bdi dir="ltr">n = ${n} Faktur</bdi>`;
+        }
+
+        function answerQuiz(isCorrect) {
+            const scoreBox = document.getElementById('quizScore');
+            scoreBox.style.display = 'block';
+            if (isCorrect) {
+                scoreBox.style.color = 'var(--accent-emerald)';
+                scoreBox.innerHTML = 'JAWABAN BENAR! SCORE: 100 // ⭐⭐⭐';
+            } else {
+                scoreBox.style.color = 'var(--accent-red)';
+                scoreBox.innerHTML = 'KURANG TEPAT! COBA LAGI.';
+            }
+        }
+
+        // Web Audio API Paper Turning Sound Synthesizer
+        function playPaperSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const bufferSize = ctx.sampleRate * 0.12;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+                }
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1000;
+                filter.Q.value = 2;
+                noise.connect(filter);
+                filter.connect(ctx.destination);
+                noise.start();
+            } catch(e) {}
+        }
+
+        // Initialize Chapter 1
+        renderChapter(1);
+    </script>
+</body>
+</html>

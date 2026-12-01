@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diorama 3D: Audit Sampling Siklus Penjualan (Tema Es Pisang Ijo)</title>
+  <!-- Google Fonts: Plus Jakarta Sans untuk tipografi modern & lembut -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      /* Latar belakang hijau pandan pastel sangat lembut */
+      background-color: #f3faf6;
+      color: #2d4236;
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* Header Banner - Nuansa Krim Santan & Pandan Pastel */
+    .header-banner {
+      position: absolute;
+      top: 20px;
+      left: 24px;
+      z-index: 10;
+      background: rgba(255, 250, 252, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 16px 22px;
+      border-radius: 18px;
+      border: 2px solid #fbcfe8; /* Pink Sirup Pastel */
+      box-shadow: 0 12px 30px rgba(107, 179, 134, 0.16);
+      max-width: 520px;
+      pointer-events: auto;
+    }
+
+    .header-banner h1 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #db2777; /* Pink Cocopandan */
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .header-banner h1::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: linear-gradient(135deg, #4ade80, #f472b6);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(244, 114, 182, 0.6);
+    }
+
+    .header-banner h2 {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #4d7c61; /* Hijau Daun Pandan */
+      line-height: 1.4;
+    }
+
+    /* Navigasi Zona - Kapsul Es Pisang Ijo */
+    .nav-zones {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 8px 14px;
+      border-radius: 32px;
+      border: 2px solid #bbf7d0; /* Hijau Pastel */
+      box-shadow: 0 12px 32px rgba(219, 39, 119, 0.14);
+      max-width: 95vw;
+    }
+
+    .nav-btn {
+      background: #f0fdf4;
+      color: #2d5a3f;
+      border: 1.5px solid #bbf7d0;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 22px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      background: #fce7f3;
+      color: #be185d;
+      border-color: #f9a8d4;
+      transform: translateY(-2px);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+      color: #ffffff;
+      border-color: #db2777;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35);
+    }
+
+    /* Modal Detail Card - Tema Krim Santan, Hijau Pandan & Pink Cocopandan */
+    .detail-card {
+      position: absolute;
+      right: 24px;
+      top: 24px;
+      bottom: 88px;
+      width: 430px;
+      max-width: calc(100vw - 48px);
+      background: rgba(255, 252, 253, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid #fbcfe8;
+      border-radius: 22px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 12px 40px rgba(77, 124, 97, 0.18);
+      transform: translateX(120%);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+
+    .detail-card.open {
+      transform: translateX(0);
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1.5px solid #fce7f3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, #fdf2f8 0%, #f0fdf4 100%);
+    }
+
+    .card-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .tag-ch15 { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .tag-stot { background: #fce7f3; color: #9d174d; border: 1px solid #f9a8d4; }
+    .tag-toc { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .tag-overview { background: #fae8ff; color: #86198f; border: 1px solid #f0abfc; }
+
+    .close-btn {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #e11d48;
+      width: 28px;
+      height: 28px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: #f43f5e;
+      color: #ffffff;
+      transform: rotate(90deg);
+    }
+
+    .card-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex-grow: 1;
+      line-height: 1.55;
+    }
+
+    .card-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .card-body::-webkit-scrollbar-thumb {
+      background: #f9a8d4;
+      border-radius: 10px;
+    }
+
+    .card-body h3 {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #1f3a2c;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .info-block {
+      background: #f4fbf7;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border-left: 4px solid #34d399; /* Hijau Pandan */
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #334e3f;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .info-block.alert {
+      border-left-color: #f43f5e; /* Pink Sirup Merah */
+      background: #fff1f5;
+      color: #701a38;
+    }
+
+    .info-block.formula {
+      border-left-color: #ec4899; /* Pink Cocopandan */
+      background: #fdf2f8;
+      color: #6b1d45;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .info-block.step {
+      border-left-color: #10b981;
+      background: #ecfdf5;
+      color: #1e4635;
+    }
+
+    .label-title {
+      font-weight: 800;
+      color: #be185d;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      letter-spacing: 0.6px;
+    }
+
+    .info-block.step .label-title,
+    .info-block:not(.alert):not(.formula) .label-title {
+      color: #15803d;
+    }
+
+    .instructions {
+      position: absolute;
+      top: 108px;
+      left: 24px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #3b6e52;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      padding: 7px 14px;
+      border-radius: 12px;
+      pointer-events: none;
+      z-index: 10;
+      border: 1.5px solid #bbf7d0;
+      box-shadow: 0 4px 12px rgba(77, 124, 97, 0.08);
+    }
+
+    @media (max-width: 768px) {
+      .header-banner {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        padding: 12px 16px;
+      }
+      .instructions {
+        top: auto;
+        bottom: 84px;
+        left: 12px;
+        font-size: 10.5px;
+      }
+      .detail-card {
+        top: 12px;
+        right: 12px;
+        bottom: 80px;
+        width: calc(100vw - 24px);
+      }
+      .nav-zones {
+        bottom: 12px;
+        padding: 6px 10px;
+        gap: 6px;
+        border-radius: 20px;
+      }
+      .nav-btn {
+        padding: 6px 11px;
+        font-size: 11px;
+      }
+    }
+  </style>
+
+  <!-- Three.js, OrbitControls & TWEEN.js CDN Resmi yang Aktif -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+</head>
+<body>
+
+  <div class="header-banner">
+    <h1>Metodologi Audit Sampling Chapter 15</h1>
+    <h2>Pengujian Pengendalian &amp; Substantif Transaksi &bull; Siklus Penjualan</h2>
+  </div>
+
+  <div class="instructions">
+    🍧 Orbit: Klik kiri &amp; geser &bull; Zoom: Scroll &bull; Klik objek/pin untuk telaah Ch. 15
+  </div>
+
+  <div class="nav-zones">
+    <button class="nav-btn active" data-zone="overview" onclick="focusZone('overview')">Ikhtisar Chapter 15</button>
+    <button class="nav-btn" data-zone="zone1" onclick="focusZone('zone1')">Zona 1: Data Sheet &amp; 14 Langkah</button>
+    <button class="nav-btn" data-zone="zone2" onclick="focusZone('zone2')">Zona 2: Gudang &amp; Direction of Tests</button>
+    <button class="nav-btn" data-zone="zone3" onclick="focusZone('zone3')">Zona 3: Server ERP &amp; Evaluasi CUER</button>
+    <button class="nav-btn" data-zone="zone4" onclick="focusZone('zone4')">Zona 4: Kasir, Proof of Cash &amp; Lapping</button>
+  </div>
+
+  <!-- Detail Panel Modal -->
+  <div class="detail-card" id="detail-card">
+    <div class="card-header">
+      <span class="card-tag tag-ch15" id="card-tag">CHAPTER 15 FRAMEWORK</span>
+      <button class="close-btn" onclick="closeCard()" title="Tutup Panel">&times;</button>
+    </div>
+    <div class="card-body" id="card-content"></div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <script>
+    // --- Data Lengkap Sesuai Chapter 15 ---
+    const ZONE_DATA = {
+      overview: {
+        tag: 'AUDIT SAMPLING FOR EXCEPTION RATES',
+        tagClass: 'tag-overview',
+        title: 'Kerangka Kerja 14 Langkah Audit Sampling (Chapter 15)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Definisi Audit Sampling (AICPA Professional Standards)</div>
+            <div>Penerapan prosedur audit terhadap <em>kurang dari 100 persen</em> unsur dalam suatu saldo akun atau kelompok transaksi untuk mengevaluasi karakteristik populasi.</div>
+          </div>
+          <div class="info-block step">
+            <div class="label-title">Tiga Fase &amp; 14 Langkah Baku (Figure 15-7)</div>
+            <ul style="margin-left:16px; margin-top:4px;">
+              <li><strong>Fase I (Rencana Sampel):</strong> Langkah 1-9 (Tujuan, Atribut, Populasi, Sampling Unit, TER, ARO, EPER, Initial Sample Size Tabel 15-8).</li>
+              <li><strong>Fase II (Pilih Sampel &amp; Uji):</strong> Langkah 10-11 (Random Number Generation #3689-#9452 &amp; Prosedur Audit).</li>
+              <li><strong>Fase III (Evaluasi Hasil):</strong> Langkah 12-14 (SER, CUER Tabel 15-9, Analisis Deviasi, &amp; Keputusan Akseptabilitas).</li>
+            </ul>
+          </div>
+          <div class="info-block formula">
+            <div class="label-title">Indikator Kuantitatif Kunci</div>
+            <div>&bull; SER = Jumlah Exception / n<br>&bull; Kelonggaran Risiko Sampling Nonstatistik = TER - SER<br>&bull; Kriteria Akseptabilitas Statistik: CUER &le; TER (pada ARO yang sama)</div>
+          </div>
+        `,
+        camPos: { x: 34, y: 32, z: 34 },
+        target: { x: 0, y: 0, z: 0 }
+      },
+      zone1: {
+        tag: 'FASE I & III - PLANNING & EVALUATION',
+        tagClass: 'tag-ch15',
+        title: 'Zona 1: Meja Sampling Data Sheet & Evaluasi (Figure 15-2 & 15-8)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Attributes Sampling Data Sheet (Hillsburg Hardware Framework)</div>
+            <div>Populasi: 5.764 faktur penjualan (#3689 s/d #9452). Sampling Unit: Nomor Sales Invoice sequentially recorded.</div>
+          </div>
+          <div class="info-block formula">
+            <div class="label-title">Parameter Sampling Terencana (Tabel 15-8)</div>
+            <div>&bull; <strong>ARO (Acceptable Risk of Overreliance):</strong> 5% (Risiko menerima kontrol efektif padahal true error > TER)<br>
+            &bull; <strong>TER (Tolerable Exception Rate):</strong> 4% (Atribut 1) s/d 9% (Atribut 8)<br>
+            &bull; <strong>EPER:</strong> 0% s/d 1.5%<br>
+            &bull; <strong>Ukuran Sampel Awal:</strong> 50 s/d 100 sampel faktur</div>
+          </div>
+          <div class="info-block alert">
+            <div class="label-title">Analisis Deviasi (Figure 15-5) &amp; Keputusan Langkah 14</div>
+            <div>Ditemukan <strong>CUER > TER</strong> pada Atribut 2 (CUER 6.2% > TER 5%), Atribut 4 (CUER 16.4% > TER 5%), Atribut 5 (CUER 9.0% > TER 5%), dan Atribut 8 (CUER 31.6% > TER 9%).<br>
+            <strong>Tindakan Auditor:</strong> Naikkan Assessed Control Risk ke High, perluas konfirmasi piutang akhir tahun, dan laporkan defisiensi kontrol ke Manajemen/Komite Audit.</div>
+          </div>
+        `,
+        camPos: { x: 0, y: 9.5, z: 15 },
+        target: { x: 0, y: 2, z: 6 }
+      },
+      zone2: {
+        tag: 'FASE II - DIRECTION OF TESTS & CUTOFF',
+        tagClass: 'tag-stot',
+        title: 'Zona 2: Gudang, Uji Dua Arah & Pisah Batas (Figure 14-4 & Table 15-3)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Arah Pengujian Audit (Direction of Tests - Figure 14-4)</div>
+            <div>&bull; <strong>Tracing (Completeness):</strong> Sampel nomor Bill of Lading (BOL) ditelusuri maju ke jurnal penjualan untuk memastikan tidak ada pengiriman yang belum difakturkan.<br>
+            &bull; <strong>Vouching (Occurrence):</strong> Sampel faktur penjualan di-vouching mundur ke dokumen pengiriman fisik (mendeteksi penjualan fiktif).</div>
+          </div>
+          <div class="info-block alert">
+            <div class="label-title">Deviasi Atribut 5 (Kuantitas BOL vs Faktur Penjualan)</div>
+            <div>Ditemukan 4 exception dari 100 sampel (SER = 4.0%). Mengacu ke <strong>Tabel 15-9 (5% ARO)</strong>, <strong>CUER = 9.0% > TER = 5.0%</strong>. Hasil tidak dapat diterima (Unacceptable).</div>
+          </div>
+          <div class="info-block alert">
+            <div class="label-title">Uji Pisah Batas Penjualan (Sales Cut-off Test)</div>
+            <div>Pengiriman fisik terjadi 28 Desember 2023 (BOL-8846), tetapi faktur baru dicatat pada 2 Januari 2024 (INV-2024-0001 senilai Rp 110 Jt). Pelanggaran tujuan audit Timing.</div>
+          </div>
+        `,
+        camPos: { x: -16, y: 12, z: -3 },
+        target: { x: -9, y: 2.5, z: -8 }
+      },
+      zone3: {
+        tag: 'FASE III - STATISTICAL ATTRIBUTES & ERP',
+        tagClass: 'tag-toc',
+        title: 'Zona 3: Server ERP & Evaluasi Binomial Atribut 8 (Tabel 15-9)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Dasar Teori Distribusi Binomial (Table 15-7)</div>
+            <div>Attributes sampling didasarkan pada distribusi probabilitas binomial diskrit (tiap item bernilai dikotomi: Deviasi / Tanpa Deviasi).</div>
+          </div>
+          <div class="info-block alert">
+            <div class="label-title">Evaluasi Deviasi Atribut 8 (Otorisasi Batas Kredit)</div>
+            <div>&bull; Sampel n = 50, ditemukan <strong>10 exception</strong> (SER = 20.0%).<br>
+            &bull; Berdasarkan Tabel 15-9 pada 5% ARO: <strong>CUER = 31.6%</strong> (jauh melampaui TER = 9.0%).<br>
+            &bull; <strong>Simpulan:</strong> Kegagalan total pada automated credit approval ERP. Control risk untuk Realizable Value piutang direvisi menjadi <em>HIGH</em>.</div>
+          </div>
+          <div class="info-block step">
+            <div class="label-title">Empat Tindakan Auditor saat Hasil Unacceptable</div>
+            <div>1. Merevisi TER atau ARO (jarang)<br>2. Memperluas ukuran sampel<br>3. Merevisi Assessed Control Risk &amp; memperluas uji substantif<br>4. Berkomunikasi dengan Komite Audit / Manajemen</div>
+          </div>
+        `,
+        camPos: { x: 16, y: 12, z: -3 },
+        target: { x: 9, y: 2.5, z: -8 }
+      },
+      zone4: {
+        tag: 'FASE II & III - CASH RECEIPTS & FRAUD RISK',
+        tagClass: 'tag-stot',
+        title: 'Zona 4: Loket Kasir, Proof of Cash & Deteksi Lapping',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Pengujian Penerimaan Kas (Prosedur 15-21)</div>
+            <div>Pemeriksaan sampling atas <em>Remittance Advice</em>, pencocokan tanggal validasi slip setoran bank, dan pembukuan ke subledger piutang pelanggan.</div>
+          </div>
+          <div class="info-block alert">
+            <div class="label-title">Deteksi Skema Lapping Piutang (Fraud Risk)</div>
+            <div>Ditemukan penundaan setoran dan pergeseran posting piutang (koleksi dari CV Bina Mandiri Rp 75 Jt dialihkan menutupi saldo pelanggan lama).</div>
+          </div>
+          <div class="info-block formula">
+            <div class="label-title">Calculated Allowance for Sampling Risk (TER - SER)</div>
+            <div>Pada nonstatistical sampling, auditor mengevaluasi apakah selisih (TER - SER) cukup memadai untuk memitigasi risiko sampling bahwa exception rate populasi sesungguhnya melebihi batas toleransi.</div>
+          </div>
+        `,
+        camPos: { x: 16, y: 11, z: 13 },
+        target: { x: 8.5, y: 1.8, z: 6 }
+      }
+    };
+
+    // --- Palet Warna Es Pisang Ijo (Pink & Hijau Pastel) ---
+    const PALETTE = {
+      bgPastel: 0xf4fbf7,        // Latar krim pandan lembut
+      baseGreen: 0x9ae6b4,       // Hijau adonan pisang ijo pastel
+      baseBorderPink: 0xfbb6ce,  // Pinggiran sirup pink pastel
+      gridGreen: 0x68d391,       // Garis grid hijau lembut
+      gridPink: 0xfed7e2,        // Garis grid pink lembut
+      deskMint: 0xa7f3d0,        // Meja hijau mint pastel
+      deskPink: 0xfbcfe8,        // Meja pink pastel
+      rackSage: 0x86efac,        // Rak gudang hijau sage pastel
+      boxPeachPink: 0xf9a8d4,    // Kardus pink pastel
+      boxBananaCream: 0xfef08a,  // Kuning pisang matang pastel
+      truckPink: 0xf472b6,       // Truk sirup cocopandan
+      serverMint: 0x6ee7b7,      // Server hijau pandan pastel
+      alertRose: 0xfb7185,       // Indikator alert pink rose
+      markerPink: 0xec4899,      // Pin marker pink cerah
+      markerGreen: 0x10b981,     // Pin marker hijau emerald pastel
+      suitGreen: 0x34d399,       // Jas auditor hijau pandan
+      suitPink: 0xf472b6,        // Jas auditor pink pastel
+      suitMintDark: 0x059669,    // Jas hijau tua lembut
+      pantsSage: 0x3b6e52        // Celana hijau daun pisang
+    };
+
+    // --- Inisialisasi Three.js ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(PALETTE.bgPastel);
+    scene.fog = new THREE.FogExp2(PALETTE.bgPastel, 0.0085);
+
+    const aspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 1000);
+    camera.position.set(34, 32, 34);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.1;
+    controls.minDistance = 6;
+    controls.maxDistance = 85;
+
+    // --- Pencahayaan Panggung Pastel Cerah & Lembut ---
+    const ambientLight = new THREE.AmbientLight(0xfff5f7, 0.88);
+    scene.add(ambientLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    sunLight.position.set(28, 48, 25);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 0.5;
+    sunLight.shadow.camera.far = 120;
+    const d = 26;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // Cahaya aksen pink cocopandan & hijau pandan
+    const pinkGlow = new THREE.PointLight(0xf472b6, 1.2, 18);
+    pinkGlow.position.set(9, 5, -8);
+    scene.add(pinkGlow);
+
+    const greenGlow = new THREE.PointLight(0x6ee7b7, 1.1, 22);
+    greenGlow.position.set(-8, 6, 4);
+    scene.add(greenGlow);
+
+    const interactiveObjects = [];
+    const animatedPins = [];
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+
+    // --- Platform Dasar Isometrik (Lapisan Es Pisang Ijo) ---
+    // Lapisan Atas: Hijau Kulit Pisang Ijo Pastel
+    const baseGeo = new THREE.BoxGeometry(32, 1.4, 32);
+    const baseMat = new THREE.MeshStandardMaterial({ color: PALETTE.baseGreen, roughness: 0.65 });
+    const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+    baseMesh.position.y = -0.7;
+    baseMesh.receiveShadow = true;
+    scene.add(baseMesh);
+
+    // Lapisan Bawah: Sirup Pink Cocopandan Pastel
+    const syrupGeo = new THREE.BoxGeometry(32.6, 0.8, 32.6);
+    const syrupMat = new THREE.MeshStandardMaterial({ color: PALETTE.baseBorderPink, roughness: 0.5 });
+    const syrupMesh = new THREE.Mesh(syrupGeo, syrupMat);
+    syrupMesh.position.y = -1.75;
+    syrupMesh.receiveShadow = true;
+    scene.add(syrupMesh);
+
+    // Grid Lantai Pastel
+    const gridHelper = new THREE.GridHelper(30, 30, PALETTE.markerPink, PALETTE.gridPink);
+    gridHelper.position.y = 0.01;
+    scene.add(gridHelper);
+
+    // Marker Pin 3D Interaktif dengan Animasi Mengambang
+    function createAuditMarker(color, pos, zoneKey) {
+      const group = new THREE.Group();
+      group.position.copy(pos);
+
+      const pinGeo = new THREE.SphereGeometry(0.45, 20, 20);
+      const pinMat = new THREE.MeshStandardMaterial({
+        color: color,
+        emissive: color,
+        emissiveIntensity: 0.35,
+        roughness: 0.25
+      });
+      const pin = new THREE.Mesh(pinGeo, pinMat);
+      pin.castShadow = true;
+      pin.userData = { zoneKey: zoneKey };
+      group.add(pin);
+
+      const ringGeo = new THREE.RingGeometry(0.55, 0.78, 28);
+      const ringMat = new THREE.MeshBasicMaterial({ color: color, side: THREE.DoubleSide });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = -0.35;
+      ring.userData = { zoneKey: zoneKey };
+      group.add(ring);
+
+      group.userData = { zoneKey: zoneKey, baseY: pos.y };
+      interactiveObjects.push(pin, ring);
+      animatedPins.push(group);
+      scene.add(group);
+      return group;
+    }
+
+    // Miniatur Karakter Manusia 3D (Palet Pastel)
+    function createFigure({
+      suitColor = PALETTE.suitGreen,
+      shirtColor = 0xffffff,
+      hairColor = 0x4a3531,
+      hasBadge = false,
+      hasVest = false,
+      vestColor = 0xf472b6,
+      hasHardhat = false,
+      hardhatColor = 0xfef08a,
+      zoneKey = 'zone1'
+    }) {
+      const charGroup = new THREE.Group();
+
+      const bodyGeo = new THREE.BoxGeometry(0.65, 1.0, 0.45);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: hasVest ? vestColor : suitColor, roughness: 0.55 });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.position.y = 1.35;
+      body.castShadow = true;
+      charGroup.add(body);
+
+      const shirtGeo = new THREE.BoxGeometry(0.25, 0.35, 0.05);
+      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor });
+      const shirt = new THREE.Mesh(shirtGeo, shirtMat);
+      shirt.position.set(0, 1.65, 0.21);
+      charGroup.add(shirt);
+
+      if (hasVest) {
+        const stripeGeo = new THREE.BoxGeometry(0.67, 0.12, 0.47);
+        const stripeMat = new THREE.MeshStandardMaterial({ color: 0xbbf7d0 });
+        const stripe = new THREE.Mesh(stripeGeo, stripeMat);
+        stripe.position.y = 1.3;
+        charGroup.add(stripe);
+      }
+
+      const headGeo = new THREE.BoxGeometry(0.48, 0.52, 0.48);
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde2c4, roughness: 0.65 });
+      const head = new THREE.Mesh(headGeo, skinMat);
+      head.position.y = 2.15;
+      head.castShadow = true;
+      charGroup.add(head);
+
+      if (hasHardhat) {
+        const hatGeo = new THREE.BoxGeometry(0.62, 0.28, 0.62);
+        const hatMat = new THREE.MeshStandardMaterial({ color: hardhatColor, roughness: 0.3 });
+        const hat = new THREE.Mesh(hatGeo, hatMat);
+        hat.position.y = 2.45;
+        charGroup.add(hat);
+      } else {
+        const hairGeo = new THREE.BoxGeometry(0.52, 0.22, 0.52);
+        const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.85 });
+        const hair = new THREE.Mesh(hairGeo, hairMat);
+        hair.position.y = 2.38;
+        charGroup.add(hair);
+      }
+
+      const legMat = new THREE.MeshStandardMaterial({ color: PALETTE.pantsSage });
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 0.35), legMat);
+      legL.position.set(-0.18, 0.43, 0);
+      legL.castShadow = true;
+      charGroup.add(legL);
+
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 0.35), legMat);
+      legR.position.set(0.18, 0.43, 0);
+      legR.castShadow = true;
+      charGroup.add(legR);
+
+      if (hasBadge) {
+        const badgeGeo = new THREE.BoxGeometry(0.18, 0.24, 0.04);
+        const badgeMat = new THREE.MeshStandardMaterial({ color: 0xfbcfe8, emissive: 0xf472b6, emissiveIntensity: 0.3 });
+        const badge = new THREE.Mesh(badgeGeo, badgeMat);
+        badge.position.set(0.16, 1.45, 0.24);
+        charGroup.add(badge);
+      }
+
+      charGroup.traverse(c => {
+        if (c.isMesh) {
+          c.userData = { zoneKey: zoneKey };
+          interactiveObjects.push(c);
+        }
+      });
+
+      return charGroup;
+    }
+
+    // =========================================================================
+    // --- ZONA 1: MEJA SAMPLING DATA SHEET (Figure 15-2 & 15-8) (0, 0, 6) -----
+    // =========================================================================
+    const z1Group = new THREE.Group();
+    z1Group.position.set(0, 0, 6);
+
+    const mainDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(9.5, 1.5, 4.8),
+      new THREE.MeshStandardMaterial({ color: PALETTE.deskMint, roughness: 0.45 })
+    );
+    mainDesk.position.y = 0.75;
+    mainDesk.castShadow = true;
+    mainDesk.receiveShadow = true;
+    mainDesk.userData = { zoneKey: 'zone1' };
+    interactiveObjects.push(mainDesk);
+    z1Group.add(mainDesk);
+
+    // Aksen tepi meja pink pastel
+    const deskTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(9.6, 0.2, 4.9),
+      new THREE.MeshStandardMaterial({ color: PALETTE.deskPink })
+    );
+    deskTrim.position.y = 1.45;
+    z1Group.add(deskTrim);
+
+    const paperMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
+
+    // Formulir Terbuka: Attributes Sampling Data Sheet
+    const samplingSheet = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 3.2), paperMat);
+    samplingSheet.position.set(-1.8, 1.58, 0.5);
+    z1Group.add(samplingSheet);
+
+    // Kertas Cetakan Generator Bilangan Acak
+    const randomPrintout = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 2.2), paperMat);
+    randomPrintout.position.set(0.8, 1.58, 0.8);
+    randomPrintout.rotation.y = -0.15;
+    z1Group.add(randomPrintout);
+
+    // Lembaran Tabel 15-8 & 15-9 AICPA Statistical Tables (Pink Pastel)
+    const aicpaTableDoc = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 2.4), new THREE.MeshStandardMaterial({ color: 0xfbcfe8 }));
+    aicpaTableDoc.position.set(-0.2, 1.59, -0.6);
+    aicpaTableDoc.rotation.y = 0.1;
+    z1Group.add(aicpaTableDoc);
+
+    // Kaca Pembesar 3D
+    const magRim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.05, 12, 24), new THREE.MeshStandardMaterial({ color: 0xec4899, metalness: 0.4 }));
+    magRim.rotation.x = Math.PI / 2;
+    magRim.position.set(-2.6, 1.65, 0.6);
+    const magHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5), new THREE.MeshStandardMaterial({ color: 0x10b981 }));
+    magHandle.rotation.z = Math.PI / 4;
+    magHandle.position.set(-2.95, 1.65, 0.85);
+    z1Group.add(magRim);
+    z1Group.add(magHandle);
+
+    // Pena Pemeriksa Pink
+    const redPen = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.7), new THREE.MeshStandardMaterial({ color: 0xf43f5e }));
+    redPen.rotation.z = Math.PI / 2.2;
+    redPen.position.set(-0.4, 1.63, 0.7);
+    z1Group.add(redPen);
+
+    // Figur Zona 1
+    const leadAuditor = createFigure({ suitColor: PALETTE.suitMintDark, shirtColor: 0xffffff, hasBadge: true, zoneKey: 'zone1' });
+    leadAuditor.position.set(-1.0, 0, 3.2);
+    leadAuditor.rotation.y = Math.PI;
+    const tabMesh = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.04, 0.65), new THREE.MeshStandardMaterial({ color: 0xfce7f3, emissive: 0xf472b6, emissiveIntensity: 0.35 }));
+    tabMesh.position.set(-0.35, 1.4, 0.3);
+    leadAuditor.add(tabMesh);
+    z1Group.add(leadAuditor);
+
+    const asstAuditor = createFigure({ suitColor: PALETTE.suitPink, shirtColor: 0xffffff, hasBadge: true, zoneKey: 'zone1' });
+    asstAuditor.position.set(-3.2, 0, 3.0);
+    asstAuditor.rotation.y = Math.PI * 0.9;
+    z1Group.add(asstAuditor);
+
+    const finMgr = createFigure({ suitColor: 0x6ee7b7, shirtColor: 0xfce7f3, zoneKey: 'zone1' });
+    finMgr.position.set(-0.8, 0, -3.0);
+    finMgr.rotation.y = 0;
+    z1Group.add(finMgr);
+
+    scene.add(z1Group);
+    createAuditMarker(PALETTE.markerGreen, new THREE.Vector3(0, 3.8, 6), 'zone1');
+
+    // =========================================================================
+    // --- ZONA 2: GUDANG, DIRECTION OF TESTS & ATRIBUT 5 (-9, 0, -8) -----------
+    // =========================================================================
+    const z2Group = new THREE.Group();
+    z2Group.position.set(-9, 0, -8);
+
+    const rack = new THREE.Mesh(
+      new THREE.BoxGeometry(6.5, 6, 2.8),
+      new THREE.MeshStandardMaterial({ color: PALETTE.rackSage, metalness: 0.2, roughness: 0.5 })
+    );
+    rack.position.set(0, 3, 0);
+    rack.castShadow = true;
+    rack.userData = { zoneKey: 'zone2' };
+    interactiveObjects.push(rack);
+    z2Group.add(rack);
+
+    // Sampel Kardus Barang (Kombinasi Pink & Kuning Pisang Pastel)
+    for (let y = 0; y < 3; y++) {
+      for (let x = -1; x <= 1; x++) {
+        const isPinkBox = (x + y) % 2 === 0;
+        const boxMat = new THREE.MeshStandardMaterial({
+          color: isPinkBox ? PALETTE.boxPeachPink : PALETTE.boxBananaCream,
+          roughness: 0.7
+        });
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 1.3), boxMat);
+        box.position.set(x * 1.8, 0.9 + y * 1.7, 0.2);
+        box.castShadow = true;
+        box.userData = { zoneKey: 'zone2' };
+        interactiveObjects.push(box);
+        z2Group.add(box);
+      }
+    }
+
+    // Tagging Exception Atribut 5
+    const attr5Tag = new THREE.Mesh(
+      new THREE.BoxGeometry(2.4, 0.6, 0.1),
+      new THREE.MeshStandardMaterial({ color: PALETTE.alertRose, emissive: 0xf43f5e, emissiveIntensity: 0.35 })
+    );
+    attr5Tag.position.set(0, 4.8, 1.45);
+    z2Group.add(attr5Tag);
+
+    // Truk Pengiriman Pink Cocopandan
+    const truck = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 2.4, 5.4),
+      new THREE.MeshStandardMaterial({ color: PALETTE.truckPink, roughness: 0.45 })
+    );
+    truck.position.set(-4.8, 1.2, 1);
+    truck.castShadow = true;
+    truck.userData = { zoneKey: 'zone2' };
+    interactiveObjects.push(truck);
+    z2Group.add(truck);
+
+    const fieldAuditor = createFigure({
+      hasBadge: true,
+      hasVest: true,
+      vestColor: 0xf9a8d4,
+      shirtColor: 0xffffff,
+      zoneKey: 'zone2'
+    });
+    fieldAuditor.position.set(-1.8, 0, 3.2);
+    fieldAuditor.rotation.y = -0.4;
+    const clipBoard = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.05, 0.55), new THREE.MeshStandardMaterial({ color: 0x34d399 }));
+    const clipPaper = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.06, 0.45), paperMat);
+    clipBoard.add(clipPaper);
+    clipBoard.position.set(0.35, 1.35, 0.3);
+    fieldAuditor.add(clipBoard);
+    z2Group.add(fieldAuditor);
+
+    const whManager = createFigure({
+      suitColor: 0x4d7c61,
+      shirtColor: 0xdcfce7,
+      hasHardhat: true,
+      hardhatColor: 0xfbcfe8,
+      zoneKey: 'zone2'
+    });
+    whManager.position.set(-0.4, 0, 2.6);
+    whManager.rotation.y = Math.PI * 0.8;
+    z2Group.add(whManager);
+
+    scene.add(z2Group);
+    createAuditMarker(PALETTE.markerPink, new THREE.Vector3(-9, 7.2, -8), 'zone2');
+
+    // =========================================================================
+    // --- ZONA 3: SERVER ERP & EVALUASI CUER ATRIBUT 8 (9, 0, -8) -------------
+    // =========================================================================
+    const z3Group = new THREE.Group();
+    z3Group.position.set(9, 0, -8);
+
+    const serverRack = new THREE.Mesh(
+      new THREE.BoxGeometry(4.8, 5.8, 2.5),
+      new THREE.MeshStandardMaterial({ color: PALETTE.serverMint, roughness: 0.35, metalness: 0.25 })
+    );
+    serverRack.position.set(0, 2.9, 0);
+    serverRack.castShadow = true;
+    serverRack.userData = { zoneKey: 'zone3' };
+    interactiveObjects.push(serverRack);
+    z3Group.add(serverRack);
+
+    // Layar Monitor Alert Pink Rose
+    const alertScreen = new THREE.Mesh(
+      new THREE.BoxGeometry(3.6, 1.6, 0.1),
+      new THREE.MeshStandardMaterial({ color: PALETTE.alertRose, emissive: 0xfb7185, emissiveIntensity: 0.6 })
+    );
+    alertScreen.position.set(0, 3.8, 1.3);
+    z3Group.add(alertScreen);
+
+    // Meja Terminal IT Auditor
+    const itConsole = new THREE.Mesh(
+      new THREE.BoxGeometry(4, 1.4, 2),
+      new THREE.MeshStandardMaterial({ color: PALETTE.deskPink })
+    );
+    itConsole.position.set(0, 0.7, 2.8);
+    itConsole.castShadow = true;
+    z3Group.add(itConsole);
+
+    // Monitor Evaluasi Distribusi Binomial
+    for (let i = -1; i <= 1; i += 2) {
+      const mon = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 0.9, 0.1),
+        new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x6ee7b7, emissiveIntensity: 0.4 })
+      );
+      mon.position.set(i * 1.1, 1.85, 2.6);
+      z3Group.add(mon);
+    }
+
+    const itAuditor = createFigure({ suitColor: PALETTE.suitPink, shirtColor: 0xffffff, hasBadge: true, zoneKey: 'zone3' });
+    itAuditor.position.set(-1.0, 0, 4.2);
+    itAuditor.rotation.y = Math.PI;
+    z3Group.add(itAuditor);
+
+    const dbAdmin = createFigure({ suitColor: PALETTE.suitGreen, shirtColor: 0xfce7f3, zoneKey: 'zone3' });
+    dbAdmin.position.set(1.0, 0, 4.2);
+    dbAdmin.rotation.y = Math.PI;
+    z3Group.add(dbAdmin);
+
+    scene.add(z3Group);
+    createAuditMarker(PALETTE.markerGreen, new THREE.Vector3(9, 6.8, -8), 'zone3');
+
+    // =========================================================================
+    // --- ZONA 4: LOKET KASIR, PROOF OF CASH & LAPPING (9, 0, 6) ---------------
+    // =========================================================================
+    const z4Group = new THREE.Group();
+    z4Group.position.set(9, 0, 6);
+
+    const cashierDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(5.2, 1.6, 2.8),
+      new THREE.MeshStandardMaterial({ color: PALETTE.deskPink, roughness: 0.45 })
+    );
+    cashierDesk.position.y = 0.8;
+    cashierDesk.castShadow = true;
+    cashierDesk.userData = { zoneKey: 'zone4' };
+    interactiveObjects.push(cashierDesk);
+    z4Group.add(cashierDesk);
+
+    // Register Kasir POS & Brankas Hijau Mint
+    const posMesh = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 1.2), new THREE.MeshStandardMaterial({ color: 0xa7f3d0 }));
+    posMesh.position.set(-1.2, 1.9, 0);
+    z4Group.add(posMesh);
+
+    const safeBox = new THREE.Mesh(
+      new THREE.BoxGeometry(1.2, 1.4, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x6ee7b7, metalness: 0.3, roughness: 0.4 })
+    );
+    safeBox.position.set(2.0, 0.7, 0);
+    z4Group.add(safeBox);
+
+    // Bukti Slip Setoran
+    const depositSlips = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.15, 1.0), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
+    depositSlips.position.set(0.4, 1.68, 0.2);
+    z4Group.add(depositSlips);
+
+    // Bendera Indikasi Lapping
+    const fraudTag = new THREE.Mesh(
+      new THREE.BoxGeometry(1.8, 0.5, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 0.45 })
+    );
+    fraudTag.position.set(0.4, 2.4, 0.2);
+    z4Group.add(fraudTag);
+
+    const cashAuditor = createFigure({ suitColor: PALETTE.suitMintDark, shirtColor: 0xffffff, hasBadge: true, zoneKey: 'zone4' });
+    cashAuditor.position.set(0.2, 0, 3.2);
+    cashAuditor.rotation.y = Math.PI;
+    const calc = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.04, 0.45), new THREE.MeshStandardMaterial({ color: 0xf9a8d4 }));
+    calc.position.set(-0.3, 1.35, 0.3);
+    cashAuditor.add(calc);
+    z4Group.add(cashAuditor);
+
+    const cashierStaff = createFigure({ suitColor: 0x86efac, shirtColor: 0xffffff, zoneKey: 'zone4' });
+    cashierStaff.position.set(0.2, 0, -2.6);
+    cashierStaff.rotation.y = 0;
+    z4Group.add(cashierStaff);
+
+    scene.add(z4Group);
+    createAuditMarker(PALETTE.markerPink, new THREE.Vector3(9, 3.6, 6), 'zone4');
+
+    // =========================================================================
+    // --- GARIS ALUR AUDIT DOKUMEN & PENGUJIAN (TOC & STOT) -------------------
+    // =========================================================================
+    function createFlowLine(curvePoints, color) {
+      const curve = new THREE.CatmullRomCurve3(curvePoints);
+      const tubeGeo = new THREE.TubeGeometry(curve, 36, 0.09, 10, false);
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: color,
+        emissive: color,
+        emissiveIntensity: 0.25,
+        roughness: 0.4
+      });
+      const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+      scene.add(tubeMesh);
+    }
+
+    // STOT: Vouching / Tracing Meja Auditor <-> Gudang (Pink Cocopandan)
+    createFlowLine([
+      new THREE.Vector3(-1.8, 1.6, 6),
+      new THREE.Vector3(-4.5, 2.8, 2),
+      new THREE.Vector3(-8.5, 2, -5)
+    ], 0xf472b6);
+
+    // TOC: Pengujian Otomatisasi Kredit Meja Auditor <-> Server ERP (Hijau Pandan)
+    createFlowLine([
+      new THREE.Vector3(1.8, 1.6, 6),
+      new THREE.Vector3(5.5, 2.8, 1),
+      new THREE.Vector3(8.5, 2.5, -5)
+    ], 0x34d399);
+
+    // STOT: Uji Kasir & Proof of Cash <-> Meja Auditor (Pink Pastel Lembut)
+    createFlowLine([
+      new THREE.Vector3(7.2, 1.6, 6),
+      new THREE.Vector3(5.0, 2.0, 6),
+      new THREE.Vector3(3.0, 1.6, 6)
+    ], 0xfb7185);
+
+    // =========================================================================
+    // --- TRANSISI KAMERA & INTERAKSI (TWEEN) ---------------------------------
+    // =========================================================================
+    function focusZone(zoneKey) {
+      const data = ZONE_DATA[zoneKey];
+      if (!data) return;
+
+      // Update status tombol aktif secara akurat menggunakan data-zone
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.zone === zoneKey);
+      });
+
+      new TWEEN.Tween(camera.position)
+        .to(data.camPos, 1100)
+        .easing(TWEEN.Easing.Cubic.Out)
+        .start();
+
+      new TWEEN.Tween(controls.target)
+        .to(data.target, 1100)
+        .easing(TWEEN.Easing.Cubic.Out)
+        .start();
+
+      document.getElementById('card-tag').textContent = data.tag;
+      document.getElementById('card-tag').className = 'card-tag ' + data.tagClass;
+      document.getElementById('card-content').innerHTML = `
+        <h3>${data.title}</h3>
+        ${data.content}
+      `;
+      document.getElementById('detail-card').classList.add('open');
+    }
+
+    function closeCard() {
+      document.getElementById('detail-card').classList.remove('open');
+    }
+
+    // Raycasting yang akurat untuk klik objek 3D
+    let pointerDownPos = { x: 0, y: 0 };
+
+    window.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      // Abaikan jika user sedang melakukan drag/orbit kamera
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return;
+
+      if (e.target.closest('.header-banner') || e.target.closest('.nav-zones') || e.target.closest('.detail-card')) {
+        return;
+      }
+
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(interactiveObjects, true);
+
+      if (intersects.length > 0) {
+        let obj = intersects[0].object;
+        while (obj && !obj.userData.zoneKey && obj.parent) {
+          obj = obj.parent;
+        }
+        if (obj && obj.userData.zoneKey) {
+          focusZone(obj.userData.zoneKey);
+        }
+      }
+    });
+
+    // Ubah kursor saat mengarah ke objek yang bisa diklik
+    window.addEventListener('pointermove', (e) => {
+      if (e.target.closest('.header-banner') || e.target.closest('.nav-zones') || e.target.closest('.detail-card')) {
+        container.style.cursor = 'default';
+        return;
+      }
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(interactiveObjects, true);
+      container.style.cursor = intersects.length > 0 ? 'pointer' : 'grab';
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate(time) {
+      requestAnimationFrame(animate);
+
+      // Animasi mengambang halus untuk pin marker 3D
+      const t = (time || 0) * 0.0025;
+      animatedPins.forEach((pinGroup, idx) => {
+        pinGroup.position.y = pinGroup.userData.baseY + Math.sin(t + idx) * 0.18;
+      });
+
+      TWEEN.update(time);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate();
+      setTimeout(() => { focusZone('overview'); }, 350);
+    };
+  </script>
+</body>
+</html>
