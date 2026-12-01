@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diorama 3D: Audit Verifikasi Akun Terpilih Siklus Akuisisi (Chapter 19 - Tema Coklat Susu)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      /* Latar belakang krim susu hangat */
+      background-color: #fbf7f3;
+      color: #3e2723;
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* Header Banner - Nuansa Coklat Susu & Krim Latte */
+    .header-banner {
+      position: absolute;
+      top: 20px;
+      left: 24px;
+      z-index: 10;
+      background: rgba(255, 252, 248, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 15px 22px;
+      border-radius: 18px;
+      border: 2px solid #d7ccc8; /* Coklat Susu Muda */
+      box-shadow: 0 12px 30px rgba(109, 76, 65, 0.14);
+      max-width: 590px;
+      pointer-events: auto;
+    }
+
+    .header-banner h1 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #6d4c41; /* Coklat Susu Utama */
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .header-banner h1::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: linear-gradient(135deg, #bcaaa4, #795548);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(121, 85, 72, 0.55);
+    }
+
+    .header-banner h2 {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #8d6e63; /* Coklat Mocha Lembut */
+      line-height: 1.4;
+    }
+
+    /* Navigation Bar - Kapsul Coklat Susu */
+    .nav-zones {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 253, 250, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 8px 14px;
+      border-radius: 32px;
+      border: 2px solid #d7ccc8;
+      box-shadow: 0 12px 32px rgba(93, 64, 55, 0.16);
+      max-width: 96vw;
+    }
+
+    .nav-btn {
+      background: #f5ebe0;
+      color: #5d4037;
+      border: 1.5px solid #d7ccc8;
+      padding: 8px 15px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 22px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover {
+      background: #ebd8c3;
+      color: #4e342e;
+      border-color: #a1887f;
+      transform: translateY(-2px);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%);
+      color: #ffffff;
+      border-color: #4e342e;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(109, 76, 65, 0.35);
+    }
+
+    /* Detail Modal Card - Nuansa Krim Susu & Coklat Latte */
+    .detail-card {
+      position: absolute;
+      right: 24px;
+      top: 24px;
+      bottom: 88px;
+      width: 450px;
+      max-width: calc(100vw - 48px);
+      background: rgba(255, 253, 250, 0.97);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid #d7ccc8;
+      border-radius: 22px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 12px 40px rgba(78, 52, 46, 0.18);
+      transform: translateX(120%);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+
+    .detail-card.open {
+      transform: translateX(0);
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1.5px solid #efebe9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, #f5ebe0 0%, #efebe9 100%);
+    }
+
+    .card-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .tag-ch19 { background: #efebe9; color: #5d4037; border: 1px solid #bcaaa4; }
+    .tag-ppe { background: #f3e5d8; color: #6d4c41; border: 1px solid #d7b89c; }
+    .tag-prepaid { background: #ede0d4; color: #7f5539; border: 1px solid #ddb892; }
+    .tag-expense { background: #f8edeb; color: #8c2f39; border: 1px solid #e5989b; }
+    .tag-audit { background: #faedcd; color: #7f4f24; border: 1px solid #d4a373; }
+    .tag-overview { background: #e6ccb2; color: #4e342e; border: 1px solid #b08968; }
+
+    .close-btn {
+      background: #f5ebe0;
+      border: 1px solid #d7ccc8;
+      color: #6d4c41;
+      width: 28px;
+      height: 28px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: #6d4c41;
+      color: #ffffff;
+      transform: rotate(90deg);
+    }
+
+    .card-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex-grow: 1;
+      line-height: 1.55;
+    }
+
+    .card-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .card-body::-webkit-scrollbar-thumb {
+      background: #bcaaa4;
+      border-radius: 10px;
+    }
+
+    .card-body h3 {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #3e2723;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .info-block {
+      background: #faf6f2;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border-left: 4px solid #8d6e63;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #3e2723;
+      box-shadow: 0 2px 8px rgba(109, 76, 65, 0.04);
+    }
+
+    .info-block.alert {
+      border-left-color: #a44a3f;
+      background: #fdf3f2;
+      color: #5c231c;
+    }
+
+    .info-block.formula {
+      border-left-color: #b08968;
+      background: #f8f1e7;
+      color: #582f0e;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .info-block.step {
+      border-left-color: #a1887f;
+      background: #f5ebe0;
+      color: #4e342e;
+    }
+
+    .label-title {
+      font-weight: 800;
+      color: #6d4c41;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      letter-spacing: 0.6px;
+    }
+
+    .info-block.alert .label-title {
+      color: #9e2a2b;
+    }
+
+    .info-block.formula .label-title {
+      color: #7f5539;
+    }
+
+    .instructions {
+      position: absolute;
+      top: 106px;
+      left: 24px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #6d4c41;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(8px);
+      padding: 7px 14px;
+      border-radius: 12px;
+      pointer-events: none;
+      z-index: 10;
+      border: 1.5px solid #d7ccc8;
+      box-shadow: 0 4px 12px rgba(109, 76, 65, 0.08);
+    }
+
+    @media (max-width: 768px) {
+      .header-banner {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        padding: 12px 16px;
+      }
+      .instructions {
+        top: auto;
+        bottom: 84px;
+        left: 12px;
+        font-size: 10.5px;
+      }
+      .detail-card {
+        top: 12px;
+        right: 12px;
+        bottom: 80px;
+        width: calc(100vw - 24px);
+      }
+      .nav-zones {
+        bottom: 12px;
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .nav-btn {
+        padding: 6px 11px;
+        font-size: 11px;
+      }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+</head>
+<body>
+
+  <div class="header-banner">
+    <h1>Audit Verifikasi Akun Terpilih Siklus Akuisisi (Chapter 19)</h1>
+    <h2>Property, Plant &amp; Equipment &bull; Prepaid Expenses &bull; Accruals &bull; Expense Analysis</h2>
+  </div>
+
+  <div class="instructions">
+    🤎 Orbit: Klik kiri &amp; geser &bull; Zoom: Scroll &bull; Klik meja/pekerja kantor untuk telaah Ch. 19
+  </div>
+
+  <div class="nav-zones">
+    <button class="nav-btn active" data-zone="overview" onclick="focusZone('overview')">Ikhtisar Ch. 19</button>
+    <button class="nav-btn" data-zone="zone1" onclick="focusZone('zone1')">Zona 1: Aset Tetap &amp; Penilaian</button>
+    <button class="nav-btn" data-zone="zone2" onclick="focusZone('zone2')">Zona 2: Asuransi &amp; Pajak Akrual</button>
+    <button class="nav-btn" data-zone="zone3" onclick="focusZone('zone3')">Zona 3: Analisis Beban &amp; Legal</button>
+    <button class="nav-btn" data-zone="zone4" onclick="focusZone('zone4')">Zona 4: Audit War Room KAP</button>
+  </div>
+
+  <!-- Detail Panel Modal -->
+  <div class="detail-card" id="detail-card">
+    <div class="card-header">
+      <span class="card-tag tag-ch19" id="card-tag">CHAPTER 19 METHODOLOGY</span>
+      <button class="close-btn" onclick="closeCard()">&times;</button>
+    </div>
+    <div class="card-body" id="card-content"></div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <script>
+    // --- Data Lengkap Berdasarkan Chapter 19 ---
+    const ZONE_DATA = {
+      overview: {
+        tag: 'COMPLETING TESTS IN ACQUISITION CYCLE',
+        tagClass: 'tag-overview',
+        title: 'Verifikasi Akun-Akun Terpilih Siklus Akuisisi & Pembayaran',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Fokus Bab 19 (Objective 19-1)</div>
+            <div>Setelah pengujian utang usaha dan transaksi pembelian di Bab 18, Bab 19 berfokus pada <strong>penyelesaian audit akun-akun neraca dan laba rugi terkait</strong> (Table 19-1): Aset Tetap (PPE), Beban Dibayar di Muka (Prepaid Expenses), Kewajiban Akrual (Accrued Liabilities), serta Analisis Akun Beban &amp; Alokasi Biaya.</div>
+          </div>
+          <div class="info-block step">
+            <div class="label-title">4 Zona Kantor Profesional Berdasarkan Bab 19</div>
+            <ul style="margin-left:16px; margin-top:4px;">
+              <li><strong>Zona 1 (Aset Tetap &amp; Penilaian):</strong> Akuntan mengelola Fixed Asset Ledger, batas kapitalisasi, verifikasi penambahan/pelepasan, dan pengujian penurunan nilai (Impairment).</li>
+              <li><strong>Zona 2 (Asuransi &amp; Pajak Akrual):</strong> Staf mengelola Insurance Register, alokasi beban dibayar di muka, serta estimasi kewajiban pajak properti akrual.</li>
+              <li><strong>Zona 3 (Analisis Beban &amp; Legal):</strong> Analisis akun beban kritis (Repairs &amp; Maintenance) dan penelaahan beban hukum (Legal Expense Schedule V-10) untuk kewajiban kontinjensi.</li>
+              <li><strong>Zona 4 (Audit War Room KAP):</strong> Senior Auditor dan staf menguji rasio penyusutan, pencarian pelepasan aset tak tercatat, konfirmasi broker asuransi, dan alokasi biaya.</li>
+            </ul>
+          </div>
+          <div class="info-block alert">
+            <div class="label-title">Pelajaran Kasus Nyata di Bab 19</div>
+            <div>&bull; <strong>Hertz Case:</strong> Salah saji material akibat estimasi masa manfaat dan nilai residu armada sewa yang tidak realistis.<br>
+            &bull; <strong>Lionsgate Case:</strong> Write-down penurunan nilai goodwill sebesar $1,48 miliar akibat perlambatan ekonomi dan restrukturisasi platform streaming.<br>
+            &bull; <strong>Plexus Law Case:</strong> Omitted liabilities senilai jutaan pound dan salah saji beban mitra.</div>
+          </div>
+        `,
+        camPos: { x: 35, y: 34, z: 35 },
+        target: { x: 0, y: 0, z: 0 }
+      },
+      zone1: {
+        tag: 'AUDIT OF PROPERTY, PLANT & EQUIPMENT',
+        tagClass: 'tag-ppe',
+        title: 'Zona 1: Meja Akuntansi Aset Tetap & Spesialis Penilaian (Objective 19-2)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Pekerjaan: Fixed Asset Accountant (Akuntan Aset Tetap)</div>
+            <div>&bull; <strong>Fixed Asset Ledger:</strong> Memelihara database induk tiap aset (deskripsi, tanggal akuisisi, harga perolehan, depresiasi tahunan, dan akumulasi).<br>
+            &bull; <strong>Kebijakan Batas Kapitalisasi:</strong> Menerapkan batas minimal kapitalisasi aset (misal &ge; $1.000) dan memastikan biaya pengiriman serta instalasi ikut dikapitalisasi.<br>
+            &bull; <strong>Skedul Pelepasan (Disposals):</strong> Mencatat penghapusan aset lama, penjualan, tukar-tambah (trade-in), serta menghitung keuntungan/kerugian pelepasan aset.</div>
+          </div>
+          <div class="info-block step">
+            <div class="label-title">Pekerjaan: Independent Valuation Specialist (Penilai Independen)</div>
+            <div>Melakukan uji penurunan nilai (<em>Impairment Test</em>). Jika jumlah tercatat (<em>carrying amount</em>) melebihi nilai wajar (<em>fair value</em>) yang dapat dipulihkan, kerugian penurunan nilai wajib diakui dan diungkapkan dalam catatan atas laporan keuangan.</div>
+          </div>
+          <div class="info-block formula">
+            <div class="label-title">Fokus Prosedur Audit Aset Tetap (Table 19-4)</div>
+            <div>Auditor lebih berfokus pada <strong>penambahan dan pelepasan tahun berjalan</strong> daripada saldo awal yang sudah diverifikasi di audit tahun sebelumnya. Prosedur mencakup: vouching faktur vendor, persetujuan Dewan Direksi (&gt; $50.000), dan inspeksi fisik sampel peralatan baru.</div>
+          </div>
+        `,
+        camPos: { x: -16, y: 12, z: 12.5 },
+        target: { x: -9, y: 2, z: 6 }
+      },
+      zone2: {
+        tag: 'PREPAID EXPENSES & ACCRUED LIABILITIES',
+        tagClass: 'tag-prepaid',
+        title: 'Zona 2: Meja Asuransi Dibayar di Muka & Kewajiban Pajak Akrual (Objective 19-3 & 19-4)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Pekerjaan: Corporate Insurance &amp; Risk Administrator</div>
+            <div>&bull; <strong>Insurance Register:</strong> Memelihara daftar polis aktif, nomor polis, batas pertanggungan (<em>coverage</em>), dan premi tahunan.<br>
+            &bull; <strong>Alokasi Beban Asuransi:</strong> Menghitung amortisasi premi bulanan antara Beban Asuransi (<em>Insurance Expense</em>) dan Asuransi Dibayar di Muka (<em>Prepaid Insurance</em>).<br>
+            &bull; <strong>Deteksi Pledged Assets:</strong> Menelaah klausul penerima manfaat klaim; jika klaim dialihkan ke bank/kreditor, hal ini mengungkap adanya pinjaman atau aset yang dijaminkan.</div>
+          </div>
+          <div class="info-block alert">
+            <div class="label-title">Pekerjaan: Tax Compliance Officer (Staf Kepatuhan Pajak)</div>
+            <div>&bull; <strong>Skedul Pajak Properti:</strong> Mengelola bukti ketetapan pajak (<em>Property Tax Assessment Bills</em>) dari 25 properti perusahaan.<br>
+            &bull; <strong>Kewajiban Akrual (Accrued Taxes):</strong> Menaksir porsi kewajiban pajak yang masih harus dibayar per 31 Desember untuk menjamin asersi kelengkapan (<em>completeness</em>) dan keakuratan (<em>accuracy</em>).</div>
+          </div>
+          <div class="info-block formula">
+            <div class="label-title">Prosedur Konfirmasi Agen Asuransi Independen</div>
+            <div>Auditor mengirimkan surat konfirmasi langsung kepada pialang asuransi independen (<em>independent insurance broker</em>) untuk memverifikasi nilai premi, masa berlaku polis, dan kecukupan proteksi secara efisien.</div>
+          </div>
+        `,
+        camPos: { x: -16, y: 12, z: -3.5 },
+        target: { x: -9, y: 2.2, z: -8 }
+      },
+      zone3: {
+        tag: 'EXPENSE ANALYSIS & LEGAL COUNSEL',
+        tagClass: 'tag-expense',
+        title: 'Zona 3: Meja Analisis Beban & Konsultasi Penasihat Hukum (Objective 19-5)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Pekerjaan: Internal Compliance Accountant (Verifikasi Beban)</div>
+            <div>Melakukan <strong>Expense Account Analysis</strong> atas akun-akun dengan risiko salah saji material tinggi:
+              <ul style="margin-left:18px; margin-top:4px;">
+                <li><strong>Repairs &amp; Maintenance:</strong> Menelaah faktur perbaikan besar untuk memastikan pengeluaran yang memperpanjang masa manfaat aset tidak keliru dibebankan (harus dikapitalisasi ke PPE).</li>
+                <li><strong>Rent &amp; Lease Expense:</strong> Mengevaluasi kontrak sewa guna menentukan klasifikasi sewa pembiayaan (<em>finance lease</em>) vs sewa operasi.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="info-block step">
+            <div class="label-title">Pekerjaan: Corporate Legal Counsel (Penasihat Hukum Perusahaan)</div>
+            <div>&bull; <strong>Analisis Biaya Hukum (Schedule V-10):</strong> Menelaah tagihan retainer bulanan dan rincian perkara sengketa hukum (misal kasus pelanggaran paten ABC v. Carson).<br>
+            &bull; <strong>Surat Konfirmasi Pengacara (Attorney's Inquiry Letter):</strong> Menyiapkan penjelasan resmi kepada auditor independen mengenai status perkara dan estimasi liabilitas kontinjensi.</div>
+          </div>
+          <div class="info-block formula">
+            <div class="label-title">Prinsip Hubungan Ganda (Interrelationship of Tests)</div>
+            <div>Salah saji pada akun beban dalam siklus akuisisi selalu berdampak setara pada akun neraca (<em>matching principle</em>), misalnya salah saji persediaan berdampak langsung ke HPP.</div>
+          </div>
+        `,
+        camPos: { x: 16, y: 12, z: -3.5 },
+        target: { x: 9, y: 2.2, z: -8 }
+      },
+      zone4: {
+        tag: 'CPA AUDIT WAR ROOM: SELECTED ACCOUNTS',
+        tagClass: 'tag-audit',
+        title: 'Zona 4: Ruang Kerja Tim Audit KAP - Verifikasi Akun Terpilih (Objective 19-2 & 19-5)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Pekerjaan: Tim Audit Independen KAP (Senior &amp; Staff Auditor)</div>
+            <div>Melaksanakan pengujian substantif rinci saldo akun-akun modal, aset jangka panjang, alokasi beban, dan kewajiban akrual akhir tahun.</div>
+          </div>
+          <div class="info-block alert">
+            <div class="label-title">Search for Unrecorded Disposals / Retirements</div>
+            <div>1. Menelaah aset baru apakah menggantikan aset lama yang belum dihapus.<br>
+2. Menganalisis akun laba rugi pelepasan aset dan pendapatan rupa-rupa.<br>
+3. Memeriksa polis asuransi dan pajak untuk melihat aset yang dihapus.<br>
+4. Mengajukan wawancara kepada personel pabrik dan manajemen tentang aset mangkrak (<em>idle/retired equipment</em>).</div>
+          </div>
+          <div class="info-block step">
+            <div class="label-title">Substantive Analytical Procedures &amp; Cost Allocations</div>
+            <div>&bull; <strong>Pengujian Rasio Depresiasi:</strong> Membandingkan (Beban Penyusutan / Biaya Perolehan Kotor) dengan tahun lalu untuk mendeteksi kurang saji penyusutan.<br>
+            &bull; <strong>Alokasi Biaya:</strong> Menguji kewajaran alokasi biaya overhead pabrik antara persediaan dan HPP serta amortisasi aset tak berwujud.</div>
+          </div>
+        `,
+        camPos: { x: 16, y: 11.5, z: 12.5 },
+        target: { x: 8, y: 1.8, z: 6 }
+      }
+    };
+
+    // --- Palet Warna Coklat Susu (Milk Chocolate, Latte, Mocha, Caramel & Cream) ---
+    const PALETTE = {
+      bgCreamMilk: 0xfbf7f3,      // Latar belakang krim susu lembut
+      baseMilkChoc: 0xd7b89c,     // Lantai utama coklat susu pastel
+      baseBorderMocha: 0x8d6e63,  // Pinggiran platform coklat mocha
+      gridLatte: 0xbcaaa4,        // Garis grid coklat latte
+      gridCream: 0xf5ebe0,        // Garis grid krem muda
+      deskLatte: 0xe6ccb2,        // Meja kantor coklat susu muda
+      deskTrimCaramel: 0xb08968,  // Aksen tepi meja karamel
+      markerMocha: 0x6d4c41,      // Pin marker coklat tua lembut
+      markerCaramel: 0xb08968,    // Pin marker karamel hangat
+      suitMilkChoc: 0x7f5539,     // Jas coklat susu sedang
+      suitMocha: 0x6d4c41,        // Jas coklat mocha
+      suitLatte: 0x9c6644,        // Jas coklat latte hangat
+      suitEspresso: 0x4e342e,     // Jas coklat espresso
+      pantsCocoa: 0x3e2723        // Celana coklat tua
+    };
+
+    // --- Inisialisasi Three.js ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(PALETTE.bgCreamMilk);
+    scene.fog = new THREE.FogExp2(PALETTE.bgCreamMilk, 0.0085);
+
+    const aspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 1000);
+    camera.position.set(35, 34, 35);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.1;
+    controls.minDistance = 6;
+    controls.maxDistance = 88;
+
+    // --- Pencahayaan Kantor Hangat Coklat Susu ---
+    const ambientLight = new THREE.AmbientLight(0xfffaf5, 0.88);
+    scene.add(ambientLight);
+
+    const officeSun = new THREE.DirectionalLight(0xffffff, 0.88);
+    officeSun.position.set(28, 48, 25);
+    officeSun.castShadow = true;
+    officeSun.shadow.mapSize.width = 2048;
+    officeSun.shadow.mapSize.height = 2048;
+    officeSun.shadow.camera.near = 0.5;
+    officeSun.shadow.camera.far = 120;
+    const d = 26;
+    officeSun.shadow.camera.left = -d;
+    officeSun.shadow.camera.right = d;
+    officeSun.shadow.camera.top = d;
+    officeSun.shadow.camera.bottom = -d;
+    officeSun.shadow.bias = -0.0005;
+    scene.add(officeSun);
+
+    const warmGlow1 = new THREE.PointLight(0xd4a373, 1.15, 22);
+    warmGlow1.position.set(9, 5, -8);
+    scene.add(warmGlow1);
+
+    const warmGlow2 = new THREE.PointLight(0xe6ccb2, 1.1, 22);
+    warmGlow2.position.set(-8, 6, 4);
+    scene.add(warmGlow2);
+
+    const interactiveObjects = [];
+    const animatedPins = [];
+    const animatedWorkers = [];
+    const walkingWorkers = [];
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+
+    // --- Lantai Kantor Eksekutif Korporat (Tema Coklat Susu Berlapis) ---
+    const baseGeo = new THREE.BoxGeometry(32, 1.4, 32);
+    const baseMat = new THREE.MeshStandardMaterial({ color: PALETTE.baseMilkChoc, roughness: 0.7 });
+    const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+    baseMesh.position.y = -0.7;
+    baseMesh.receiveShadow = true;
+    scene.add(baseMesh);
+
+    const subBaseGeo = new THREE.BoxGeometry(32.6, 0.8, 32.6);
+    const subBaseMat = new THREE.MeshStandardMaterial({ color: PALETTE.baseBorderMocha, roughness: 0.5 });
+    const subBaseMesh = new THREE.Mesh(subBaseGeo, subBaseMat);
+    subBaseMesh.position.y = -1.75;
+    subBaseMesh.receiveShadow = true;
+    scene.add(subBaseMesh);
+
+    const gridHelper = new THREE.GridHelper(30, 30, PALETTE.markerMocha, PALETTE.gridCream);
+    gridHelper.position.y = 0.01;
+    scene.add(gridHelper);
+
+    // Partisi Kaca Interior Modern Bernuansa Coklat Karamel Transparan
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xd4a373,
+      transparent: true,
+      opacity: 0.22,
+      roughness: 0.12,
+      metalness: 0.05,
+      transmission: 0.75,
+      ior: 1.5
+    });
+
+    // Dinding Kaca Penyekat Koridor Tengah (dengan celah lorong untuk kurir berjalan)
+    const glassDividerX1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.8, 10), glassMat);
+    glassDividerX1.position.set(0, 1.9, -9);
+    const glassDividerX2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.8, 10), glassMat);
+    glassDividerX2.position.set(0, 1.9, 9);
+    scene.add(glassDividerX1, glassDividerX2);
+
+    const glassDividerZ1 = new THREE.Mesh(new THREE.BoxGeometry(10, 3.8, 0.18), glassMat);
+    glassDividerZ1.position.set(-9, 1.9, 0);
+    const glassDividerZ2 = new THREE.Mesh(new THREE.BoxGeometry(10, 3.8, 0.18), glassMat);
+    glassDividerZ2.position.set(9, 1.9, 0);
+    scene.add(glassDividerZ1, glassDividerZ2);
+
+    // Marker Pin 3D dengan Animasi Mengambang
+    function createAuditMarker(color, pos, zoneKey) {
+      const group = new THREE.Group();
+      group.position.copy(pos);
+
+      const pinGeo = new THREE.SphereGeometry(0.42, 16, 16);
+      const pinMat = new THREE.MeshStandardMaterial({
+        color: color,
+        emissive: color,
+        emissiveIntensity: 0.4,
+        roughness: 0.25
+      });
+      const pin = new THREE.Mesh(pinGeo, pinMat);
+      pin.castShadow = true;
+      pin.userData = { zoneKey: zoneKey };
+      group.add(pin);
+
+      const ringGeo = new THREE.RingGeometry(0.52, 0.72, 24);
+      const ringMat = new THREE.MeshBasicMaterial({ color: color, side: THREE.DoubleSide });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = -0.32;
+      ring.userData = { zoneKey: zoneKey };
+      group.add(ring);
+
+      group.userData = { zoneKey: zoneKey, baseY: pos.y };
+      interactiveObjects.push(pin, ring);
+      animatedPins.push(group);
+      scene.add(group);
+      return group;
+    }
+
+    // Figur Kantor Profesional 3D (Jas Coklat Susu, Mocha, Krim Latte & Kemeja Kantor)
+    function createOfficePersonnel({
+      suitColor = PALETTE.suitMilkChoc,
+      shirtColor = 0xffffff,
+      hairColor = 0x2b1b17,
+      hasBadge = true,
+      hasGlasses = false,
+      tieColor = null,
+      armPose = 'normal', // 'normal', 'hold', 'point', 'type'
+      zoneKey = 'zone1'
+    }) {
+      const charGroup = new THREE.Group();
+
+      const bodyGeo = new THREE.BoxGeometry(0.65, 1.0, 0.45);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.5 });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.position.y = 1.35;
+      body.castShadow = true;
+      charGroup.add(body);
+
+      const shirtGeo = new THREE.BoxGeometry(0.26, 0.38, 0.05);
+      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor });
+      const shirt = new THREE.Mesh(shirtGeo, shirtMat);
+      shirt.position.set(0, 1.65, 0.21);
+      charGroup.add(shirt);
+
+      if (tieColor) {
+        const tieGeo = new THREE.BoxGeometry(0.08, 0.35, 0.04);
+        const tieMat = new THREE.MeshStandardMaterial({ color: tieColor });
+        const tie = new THREE.Mesh(tieGeo, tieMat);
+        tie.position.set(0, 1.58, 0.24);
+        charGroup.add(tie);
+      }
+
+      const headGeo = new THREE.BoxGeometry(0.48, 0.52, 0.48);
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde2c4, roughness: 0.65 });
+      const head = new THREE.Mesh(headGeo, skinMat);
+      head.position.y = 2.15;
+      head.castShadow = true;
+      charGroup.add(head);
+
+      if (hasGlasses) {
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x3e2723, metalness: 0.5 });
+        const glassL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.04), glassMat);
+        glassL.position.set(-0.11, 2.18, 0.25);
+        const glassR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.04), glassMat);
+        glassR.position.set(0.11, 2.18, 0.25);
+        charGroup.add(glassL, glassR);
+      }
+
+      const hairGeo = new THREE.BoxGeometry(0.52, 0.22, 0.52);
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.9 });
+      const hair = new THREE.Mesh(hairGeo, hairMat);
+      hair.position.y = 2.38;
+      charGroup.add(hair);
+
+      // Lengan Kiri & Kanan
+      const armMat = new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.5 });
+      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.72, 0.22), armMat);
+      const armR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.72, 0.22), armMat);
+
+      if (armPose === 'hold') {
+        armL.position.set(-0.42, 1.45, 0.22);
+        armL.rotation.x = -Math.PI / 3;
+        armR.position.set(0.42, 1.45, 0.22);
+        armR.rotation.x = -Math.PI / 3;
+      } else if (armPose === 'point') {
+        armL.position.set(-0.42, 1.35, 0);
+        armR.position.set(0.42, 1.55, 0.3);
+        armR.rotation.x = -Math.PI / 2.2;
+      } else if (armPose === 'type') {
+        armL.position.set(-0.38, 1.42, 0.25);
+        armL.rotation.x = -Math.PI / 2.6;
+        armR.position.set(0.38, 1.42, 0.25);
+        armR.rotation.x = -Math.PI / 2.6;
+      } else {
+        armL.position.set(-0.43, 1.35, 0);
+        armR.position.set(0.43, 1.35, 0);
+      }
+      armL.castShadow = true;
+      armR.castShadow = true;
+      charGroup.add(armL, armR);
+
+      const legMat = new THREE.MeshStandardMaterial({ color: PALETTE.pantsCocoa });
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 0.35), legMat);
+      legL.position.set(-0.18, 0.43, 0);
+      legL.castShadow = true;
+      charGroup.add(legL);
+
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 0.35), legMat);
+      legR.position.set(0.18, 0.43, 0);
+      legR.castShadow = true;
+      charGroup.add(legR);
+
+      if (hasBadge) {
+        const badgeGeo = new THREE.BoxGeometry(0.18, 0.24, 0.04);
+        const badgeMat = new THREE.MeshStandardMaterial({ color: 0xf5ebe0, emissive: 0xb08968, emissiveIntensity: 0.4 });
+        const badge = new THREE.Mesh(badgeGeo, badgeMat);
+        badge.position.set(0.16, 1.45, 0.24);
+        charGroup.add(badge);
+      }
+
+      charGroup.traverse(c => {
+        if (c.isMesh) {
+          c.userData = { zoneKey: zoneKey };
+          interactiveObjects.push(c);
+        }
+      });
+
+      animatedWorkers.push({
+        group: charGroup,
+        head: head,
+        armL: armL,
+        armR: armR,
+        legL: legL,
+        legR: legR,
+        armPose: armPose,
+        phase: Math.random() * Math.PI * 2
+      });
+
+      return charGroup;
+    }
+
+    const paperMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75 });
+    const creamPaperMat = new THREE.MeshStandardMaterial({ color: 0xf5ebe0, roughness: 0.75 });
+
+    // =========================================================================
+    // --- ZONA 1: AKUNTANSI ASET TETAP & SPESIALIS PENILAIAN (-9, 0, 6) -------
+    // =========================================================================
+    const z1Group = new THREE.Group();
+    z1Group.position.set(-9, 0, 6);
+
+    const ppeDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(7.2, 1.5, 3.8),
+      new THREE.MeshStandardMaterial({ color: PALETTE.deskLatte, roughness: 0.4 })
+    );
+    ppeDesk.position.y = 0.75;
+    ppeDesk.castShadow = true;
+    ppeDesk.userData = { zoneKey: 'zone1' };
+    interactiveObjects.push(ppeDesk);
+    z1Group.add(ppeDesk);
+
+    const ppeTrim = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.18, 3.9), new THREE.MeshStandardMaterial({ color: PALETTE.deskTrimCaramel }));
+    ppeTrim.position.y = 1.45;
+    z1Group.add(ppeTrim);
+
+    // Buku Pembantu Aset Tetap (Fixed Asset Master Ledger)
+    const faLedger = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 1.8), new THREE.MeshStandardMaterial({ color: 0x8d6e63 }));
+    faLedger.position.set(-1.6, 1.57, 0.3);
+    z1Group.add(faLedger);
+
+    // Kertas Kerja Skedul Penambahan & Pelepasan Aset (Table 19-4)
+    const addSched = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.06, 2.4), paperMat);
+    addSched.position.set(1.0, 1.57, 0.4);
+    z1Group.add(addSched);
+
+    // Monitor Database Aset: Taksiran Nilai Wajar & Uji Penurunan Nilai (Impairment Model)
+    const ppeMon = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.0, 0.08), new THREE.MeshStandardMaterial({ color: 0xb08968, emissive: 0x9c6644, emissiveIntensity: 0.45 }));
+    ppeMon.position.set(-1.2, 2.0, -0.7);
+    z1Group.add(ppeMon);
+
+    // Model Miniatur Bangunan / Properti Gedung Uji Kapitalisasi
+    const bldgModel = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.4, 1.0), new THREE.MeshStandardMaterial({ color: 0xa1887f, metalness: 0.25 }));
+    bldgModel.position.set(2.5, 1.5, -0.5);
+    bldgModel.castShadow = true;
+    z1Group.add(bldgModel);
+
+    // PEKERJA DI ZONA 1 (3 Orang Aktif Bekerja):
+    // 1. Fixed Asset Accountant (Mengelola Batas Kapitalisasi & Depresiasi)
+    const faAccountant = createOfficePersonnel({ suitColor: PALETTE.suitMocha, shirtColor: 0xffffff, tieColor: 0xd4a373, hasBadge: true, armPose: 'type', zoneKey: 'zone1' });
+    faAccountant.position.set(-1.5, 0, 2.6);
+    faAccountant.rotation.y = Math.PI;
+    z1Group.add(faAccountant);
+
+    // 2. Independent Valuation Specialist (Menilai Fair Value & Uji Impairment)
+    const valSpecialist = createOfficePersonnel({ suitColor: PALETTE.suitLatte, shirtColor: 0xf5ebe0, hasGlasses: true, hasBadge: true, armPose: 'point', zoneKey: 'zone1' });
+    valSpecialist.position.set(0.5, 0, 2.6);
+    valSpecialist.rotation.y = Math.PI;
+    z1Group.add(valSpecialist);
+
+    // 3. Staf Inventarisasi Aset & Pelepasan (Mencatat Fixed Asset Disposals)
+    const disposalClerk = createOfficePersonnel({ suitColor: PALETTE.suitMilkChoc, shirtColor: 0xffffff, hasBadge: true, armPose: 'hold', zoneKey: 'zone1' });
+    disposalClerk.position.set(2.3, 0, 2.2);
+    disposalClerk.rotation.y = Math.PI * 0.85;
+    const dispFolder = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.04, 0.52), creamPaperMat);
+    dispFolder.position.set(0, 1.4, 0.42);
+    disposalClerk.add(dispFolder);
+    z1Group.add(disposalClerk);
+
+    scene.add(z1Group);
+    createAuditMarker(PALETTE.markerMocha, new THREE.Vector3(-9, 3.8, 6), 'zone1');
+
+    // =========================================================================
+    // --- ZONA 2: BEBAN DIBAYAR DI MUKA & PAJAK AKRUAL (-9, 0, -8) -----------
+    // =========================================================================
+    const z2Group = new THREE.Group();
+    z2Group.position.set(-9, 0, -8);
+
+    const prepaidDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(7.2, 1.5, 3.8),
+      new THREE.MeshStandardMaterial({ color: PALETTE.deskLatte, roughness: 0.4 })
+    );
+    prepaidDesk.position.y = 0.75;
+    prepaidDesk.castShadow = true;
+    prepaidDesk.userData = { zoneKey: 'zone2' };
+    interactiveObjects.push(prepaidDesk);
+    z2Group.add(prepaidDesk);
+
+    const prepaidTrim = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.18, 3.9), new THREE.MeshStandardMaterial({ color: PALETTE.deskTrimCaramel }));
+    prepaidTrim.position.y = 1.45;
+    z2Group.add(prepaidTrim);
+
+    // Buku Register Asuransi Aktif (Insurance Register & Policy Schedule)
+    const insRegister = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 1.8), new THREE.MeshStandardMaterial({ color: 0xb08968 }));
+    insRegister.position.set(-1.5, 1.57, 0.2);
+    z2Group.add(insRegister);
+
+    // Berkas Surat Ketetapan Pajak Properti (Property Tax Bills - 25 Properties)
+    const taxBills = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.12, 2.2), new THREE.MeshStandardMaterial({ color: 0xfaedcd }));
+    taxBills.position.set(1.2, 1.59, 0.4);
+    z2Group.add(taxBills);
+
+    // Layar Komputer: Rekalkulasi Alokasi Premi Belum Kedaluwarsa
+    const insScreen = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.0, 0.08), new THREE.MeshStandardMaterial({ color: 0x7f5539, emissive: 0x9c6644, emissiveIntensity: 0.45 }));
+    insScreen.position.set(1.2, 2.0, -0.6);
+    z2Group.add(insScreen);
+
+    // Lemari Arsip Polis Asuransi & Surat Hipotek (Pledged Assets Vault)
+    const policyVault = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.8, 1.4), new THREE.MeshStandardMaterial({ color: 0x8d6e63, metalness: 0.3 }));
+    policyVault.position.set(-2.9, 1.4, -0.5);
+    policyVault.castShadow = true;
+    z2Group.add(policyVault);
+
+    // PEKERJA DI ZONA 2 (3 Orang Aktif Bekerja):
+    // 1. Corporate Insurance Administrator (Memverifikasi Polis & Penerima Manfaat Klaim)
+    const insOfficer = createOfficePersonnel({ suitColor: PALETTE.suitMilkChoc, shirtColor: 0xffffff, tieColor: 0xb08968, hasBadge: true, armPose: 'point', zoneKey: 'zone2' });
+    insOfficer.position.set(-1.5, 0, 2.6);
+    insOfficer.rotation.y = Math.PI;
+    z2Group.add(insOfficer);
+
+    // 2. Tax Compliance Specialist (Menghitung Taksiran Kewajiban Pajak Properti Akrual)
+    const taxOfficer = createOfficePersonnel({ suitColor: PALETTE.suitEspresso, shirtColor: 0xffffff, hasGlasses: true, hasBadge: true, armPose: 'type', zoneKey: 'zone2' });
+    taxOfficer.position.set(0.5, 0, 2.6);
+    taxOfficer.rotation.y = Math.PI;
+    z2Group.add(taxOfficer);
+
+    // 3. Staf Administrasi Polis & Kontrak (Mengecek klausul aset dijaminkan)
+    const policyClerk = createOfficePersonnel({ suitColor: PALETTE.suitLatte, shirtColor: 0xf5ebe0, hasBadge: true, armPose: 'hold', zoneKey: 'zone2' });
+    policyClerk.position.set(2.3, 0, 2.2);
+    policyClerk.rotation.y = Math.PI * 0.85;
+    z2Group.add(policyClerk);
+
+    scene.add(z2Group);
+    createAuditMarker(PALETTE.markerCaramel, new THREE.Vector3(-9, 4.2, -8), 'zone2');
+
+    // =========================================================================
+    // --- ZONA 3: ANALISIS BEBAN & KONSULTASI HUKUM (9, 0, -8) ----------------
+    // =========================================================================
+    const z3Group = new THREE.Group();
+    z3Group.position.set(9, 0, -8);
+
+    const expDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(7.2, 1.5, 3.8),
+      new THREE.MeshStandardMaterial({ color: PALETTE.deskLatte, roughness: 0.35 })
+    );
+    expDesk.position.y = 0.75;
+    expDesk.castShadow = true;
+    expDesk.userData = { zoneKey: 'zone3' };
+    interactiveObjects.push(expDesk);
+    z3Group.add(expDesk);
+
+    const expTrim = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.18, 3.9), new THREE.MeshStandardMaterial({ color: PALETTE.deskTrimCaramel }));
+    expTrim.position.y = 1.45;
+    z3Group.add(expTrim);
+
+    // Kertas Kerja Analisis Beban Hukum (Legal Expense Analysis Schedule V-10)
+    const legalDoc = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1.4), new THREE.MeshStandardMaterial({ color: 0xe5989b }));
+    legalDoc.position.set(-1.5, 1.57, 0.3);
+    z3Group.add(legalDoc);
+
+    // Berkas Tagihan Beban Reparasi & Pemeliharaan (Repairs & Maintenance Invoices)
+    const repairInvoices = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 2.0), paperMat);
+    repairInvoices.position.set(1.2, 1.59, 0.4);
+    z3Group.add(repairInvoices);
+
+    // Whiteboard Analisis Akun Beban & Contingent Liabilities
+    const expBoard = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.1, 0.1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }));
+    expBoard.position.set(0, 3.6, -1.8);
+    z3Group.add(expBoard);
+
+    // PEKERJA DI ZONA 3 (3 Orang Aktif Bekerja):
+    // 1. Internal Compliance Accountant (Menelaah Biaya Reparasi & Sewa)
+    const compAccountant = createOfficePersonnel({ suitColor: PALETTE.suitLatte, shirtColor: 0xffffff, hasBadge: true, armPose: 'type', zoneKey: 'zone3' });
+    compAccountant.position.set(-1.6, 0, 2.6);
+    compAccountant.rotation.y = Math.PI;
+    z3Group.add(compAccountant);
+
+    // 2. Corporate Legal Counsel (Menelaah Surat Konfirmasi Pengacara & Schedule V-10)
+    const attorney = createOfficePersonnel({ suitColor: PALETTE.suitEspresso, shirtColor: 0xffffff, tieColor: 0x9e2a2b, hasGlasses: true, hasBadge: true, armPose: 'point', zoneKey: 'zone3' });
+    attorney.position.set(0.4, 0, 2.6);
+    attorney.rotation.y = Math.PI * 0.92;
+    z3Group.add(attorney);
+
+    // 3. Paralegal / Staf Dokumentasi Kontrak (Menyiapkan berkas perkara sengketa)
+    const paralegal = createOfficePersonnel({ suitColor: PALETTE.suitMocha, shirtColor: 0xf5ebe0, hasBadge: true, armPose: 'hold', zoneKey: 'zone3' });
+    paralegal.position.set(2.2, 0, 2.3);
+    paralegal.rotation.y = Math.PI * 0.8;
+    z3Group.add(paralegal);
+
+    scene.add(z3Group);
+    createAuditMarker(0x9e2a2b, new THREE.Vector3(9, 4.2, -8), 'zone3');
+
+    // =========================================================================
+    // --- ZONA 4: RUANG KERJA AUDIT KAP (VERIFICATION OF SELECTED ACCOUNTS) (9, 0, 6)
+    // =========================================================================
+    const z4Group = new THREE.Group();
+    z4Group.position.set(9, 0, 6);
+
+    const auditDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(7.2, 1.5, 3.8),
+      new THREE.MeshStandardMaterial({ color: PALETTE.deskLatte, roughness: 0.4 })
+    );
+    auditDesk.position.y = 0.75;
+    auditDesk.castShadow = true;
+    auditDesk.userData = { zoneKey: 'zone4' };
+    interactiveObjects.push(auditDesk);
+    z4Group.add(auditDesk);
+
+    const auditTrim = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.18, 3.9), new THREE.MeshStandardMaterial({ color: PALETTE.deskTrimCaramel }));
+    auditTrim.position.y = 1.45;
+    z4Group.add(auditTrim);
+
+    // Kertas Kerja Audit: Analytical Procedures for Depreciation & Unrecorded Disposals
+    const auditWorksheet = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 1.8), new THREE.MeshStandardMaterial({ color: 0xfaedcd }));
+    auditWorksheet.position.set(-1.5, 1.57, 0.3);
+    z4Group.add(auditWorksheet);
+
+    // Berkas Surat Konfirmasi Broker Asuransi & Rekonsiliasi Pajak
+    const brokerConf = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 2.2), paperMat);
+    brokerConf.position.set(1.2, 1.59, 0.4);
+    z4Group.add(brokerConf);
+
+    // Laptop Auditor KAP: Menjalankan Software Audit untuk Uji Anomali Depresiasi
+    const auditLaptop = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 0.08), new THREE.MeshStandardMaterial({ color: 0x6d4c41, emissive: 0x8d6e63, emissiveIntensity: 0.45 }));
+    auditLaptop.position.set(-0.2, 2.0, -0.6);
+    z4Group.add(auditLaptop);
+
+    // Kaca Pembesar Audit
+    const auditMag = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 12, 24), new THREE.MeshStandardMaterial({ color: 0x5d4037, metalness: 0.5 }));
+    auditMag.rotation.x = Math.PI / 2;
+    auditMag.position.set(2.4, 1.62, 0.2);
+    z4Group.add(auditMag);
+
+    // PEKERJA DI ZONA 4 (3 Orang Aktif Bekerja):
+    // 1. Senior Auditor KAP (Memimpin Pengujian Rasio Depresiasi & Pelepasan Aset Tak Tercatat)
+    const auditSenior = createOfficePersonnel({ suitColor: PALETTE.suitEspresso, shirtColor: 0xffffff, tieColor: 0xd4a373, hasGlasses: true, hasBadge: true, armPose: 'point', zoneKey: 'zone4' });
+    auditSenior.position.set(-1.5, 0, 2.6);
+    auditSenior.rotation.y = Math.PI;
+    z4Group.add(auditSenior);
+
+    // 2. Staff Auditor KAP 1 (Vouching Faktur Penambahan Aset & Rekalkulasi Alokasi Biaya)
+    const auditStaff1 = createOfficePersonnel({ suitColor: PALETTE.suitMocha, shirtColor: 0xffffff, hasBadge: true, armPose: 'type', zoneKey: 'zone4' });
+    auditStaff1.position.set(0.4, 0, 2.6);
+    auditStaff1.rotation.y = Math.PI;
+    z4Group.add(auditStaff1);
+
+    // 3. Staff Auditor KAP 2 (Memeriksa Konfirmasi Broker Asuransi & Pajak Properti)
+    const auditStaff2 = createOfficePersonnel({ suitColor: PALETTE.suitMilkChoc, shirtColor: 0xf5ebe0, hasBadge: true, armPose: 'hold', zoneKey: 'zone4' });
+    auditStaff2.position.set(2.1, 0, 2.3);
+    auditStaff2.rotation.y = Math.PI * 0.85;
+    z4Group.add(auditStaff2);
+
+    scene.add(z4Group);
+    createAuditMarker(PALETTE.markerCaramel, new THREE.Vector3(9, 3.8, 6), 'zone4');
+
+    // =========================================================================
+    // --- PEKERJA BERJALAN MENGANTAR BERKAS ANTAR ZONA (2 KURIR INTERNAL) ------
+    // =========================================================================
+    // Kurir 1: Mengantar Skedul Aset & Polis Asuransi antara Zona 1 dan Zona 2
+    const runner1 = createOfficePersonnel({ suitColor: 0x9c6644, shirtColor: 0xffffff, hasBadge: true, armPose: 'hold', zoneKey: 'zone2' });
+    const docWalk1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.55), paperMat);
+    docWalk1.position.set(0, 1.42, 0.42);
+    runner1.add(docWalk1);
+    scene.add(runner1);
+    walkingWorkers.push({
+      mesh: runner1,
+      start: new THREE.Vector3(-4.5, 0, 4.5),
+      end: new THREE.Vector3(-4.5, 0, -5.5),
+      speed: 0.45,
+      offset: 0
+    });
+
+    // Kurir 2: Mengantar Schedule V-10 & Surat Pengacara ke Ruang Audit KAP (Zona 4)
+    const runner2 = createOfficePersonnel({ suitColor: 0x7f5539, shirtColor: 0xffffff, hasBadge: true, armPose: 'hold', zoneKey: 'zone4' });
+    const docWalk2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.55), creamPaperMat);
+    docWalk2.position.set(0, 1.42, 0.42);
+    runner2.add(docWalk2);
+    scene.add(runner2);
+    walkingWorkers.push({
+      mesh: runner2,
+      start: new THREE.Vector3(4.5, 0, -5.0),
+      end: new THREE.Vector3(4.5, 0, 4.5),
+      speed: 0.42,
+      offset: Math.PI
+    });
+
+    // =========================================================================
+    // --- GARIS ALUR BUKTI AKUN TERPILIH CHAPTER 19 ---------------------------
+    // =========================================================================
+    function createFlowLine(curvePoints, color) {
+      const curve = new THREE.CatmullRomCurve3(curvePoints);
+      const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.085, 8, false);
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: color,
+        emissive: color,
+        emissiveIntensity: 0.25,
+        roughness: 0.4
+      });
+      const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+      scene.add(tubeMesh);
+    }
+
+    // Alur 1: Dari Akuntansi Aset Tetap (Zona 1) -> Beban Dibayar di Muka & Pajak (Zona 2)
+    createFlowLine([
+      new THREE.Vector3(-9, 1.8, 4.2),
+      new THREE.Vector3(-9, 2.4, 0),
+      new THREE.Vector3(-9, 1.8, -6)
+    ], 0x8d6e63);
+
+    // Alur 2: Dari Asuransi & Pajak (Zona 2) -> Analisis Beban & Legal (Zona 3)
+    createFlowLine([
+      new THREE.Vector3(-5.2, 1.8, -8),
+      new THREE.Vector3(0, 2.6, -8),
+      new THREE.Vector3(5.2, 1.8, -8)
+    ], 0xb08968);
+
+    // Alur 3: Dari Analisis Beban / Aset Tetap -> Ruang Kerja Tim Audit KAP (Zona 4)
+    createFlowLine([
+      new THREE.Vector3(9, 1.8, -6),
+      new THREE.Vector3(9, 2.4, 0),
+      new THREE.Vector3(9, 1.8, 4.2)
+    ], 0x6d4c41);
+
+    // =========================================================================
+    // --- TRANSISI KAMERA & INTERAKSI (TWEEN) ---------------------------------
+    // =========================================================================
+    function focusZone(zoneKey) {
+      const data = ZONE_DATA[zoneKey];
+      if (!data) return;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.zone === zoneKey);
+      });
+
+      new TWEEN.Tween(camera.position)
+        .to(data.camPos, 1100)
+        .easing(TWEEN.Easing.Cubic.Out)
+        .start();
+
+      new TWEEN.Tween(controls.target)
+        .to(data.target, 1100)
+        .easing(TWEEN.Easing.Cubic.Out)
+        .start();
+
+      document.getElementById('card-tag').textContent = data.tag;
+      document.getElementById('card-tag').className = 'card-tag ' + data.tagClass;
+      document.getElementById('card-content').innerHTML = `
+        <h3>${data.title}</h3>
+        ${data.content}
+      `;
+      document.getElementById('detail-card').classList.add('open');
+    }
+
+    function closeCard() {
+      document.getElementById('detail-card').classList.remove('open');
+    }
+
+    let pointerDownPos = { x: 0, y: 0 };
+
+    window.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return;
+
+      if (e.target.closest('.header-banner') || e.target.closest('.nav-zones') || e.target.closest('.detail-card')) {
+        return;
+      }
+
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(interactiveObjects, true);
+
+      if (intersects.length > 0) {
+        let obj = intersects[0].object;
+        while (obj && !obj.userData.zoneKey && obj.parent) {
+          obj = obj.parent;
+        }
+        if (obj && obj.userData.zoneKey) {
+          focusZone(obj.userData.zoneKey);
+        }
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.target.closest('.header-banner') || e.target.closest('.nav-zones') || e.target.closest('.detail-card')) {
+        container.style.cursor = 'default';
+        return;
+      }
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(interactiveObjects, true);
+      container.style.cursor = intersects.length > 0 ? 'pointer' : 'grab';
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate(time) {
+      requestAnimationFrame(animate);
+
+      const t = (time || 0) * 0.0025;
+
+      // Animasi mengambang halus pada pin marker
+      animatedPins.forEach((pinGroup, idx) => {
+        pinGroup.position.y = pinGroup.userData.baseY + Math.sin(t + idx) * 0.18;
+      });
+
+      // Animasi gerakan kerja aktif pada seluruh pekerja di diorama
+      animatedWorkers.forEach((w) => {
+        w.head.rotation.y = Math.sin(t * 1.4 + w.phase) * 0.25;
+        w.head.rotation.x = Math.sin(t * 1.1 + w.phase) * 0.08;
+
+        if (w.armPose === 'type') {
+          w.armL.rotation.x = -Math.PI / 2.6 + Math.sin(t * 6.0 + w.phase) * 0.14;
+          w.armR.rotation.x = -Math.PI / 2.6 + Math.cos(t * 6.0 + w.phase) * 0.14;
+        } else if (w.armPose === 'point') {
+          w.armR.rotation.x = -Math.PI / 2.2 + Math.sin(t * 2.2 + w.phase) * 0.18;
+        } else {
+          w.armR.rotation.z = Math.sin(t * 2.0 + w.phase) * 0.1;
+          w.armL.rotation.z = -Math.sin(t * 2.0 + w.phase) * 0.1;
+        }
+      });
+
+      // Animasi kurir internal berjalan bolak-balik mengantar dokumen antar zona
+      walkingWorkers.forEach((walker) => {
+        const rawWave = Math.sin(t * walker.speed + walker.offset);
+        const alpha = (rawWave + 1) * 0.5;
+        const dir = Math.cos(t * walker.speed + walker.offset);
+
+        walker.mesh.position.lerpVectors(walker.start, walker.end, alpha);
+        walker.mesh.position.y = Math.abs(Math.sin(t * 5.0 + walker.offset)) * 0.08;
+
+        const targetPt = dir >= 0 ? walker.end : walker.start;
+        walker.mesh.lookAt(targetPt.x, walker.mesh.position.y, targetPt.z);
+
+        const workerRef = animatedWorkers.find(item => item.group === walker.mesh);
+        if (workerRef) {
+          workerRef.legL.rotation.x = Math.sin(t * 5.0 + walker.offset) * 0.45;
+          workerRef.legR.rotation.x = -Math.sin(t * 5.0 + walker.offset) * 0.45;
+        }
+      });
+
+      TWEEN.update(time);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate();
+      setTimeout(() => { focusZone('overview'); }, 350);
+    };
+  </script>
+</body>
+</html>
