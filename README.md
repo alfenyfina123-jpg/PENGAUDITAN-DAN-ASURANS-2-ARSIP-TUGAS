@@ -1,2 +1,4 @@
 # PENGAUDITAN-DAN-ASURANS-2-ARSIP-TUGAS
 Nama: Feny Alfina Damayanti
+NIM : 12030124120027
+Kelas : E
