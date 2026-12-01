@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Living Book: Verifikasi Akun Terpilih Siklus Akuisisi (Arens Bab 19) - PT Nusantara Medika</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Bronze, Burnished Brass & Copper Horology Vault Palette */
+            --slate-dark: #0d1118;
+            --bronze-deep: #291a0f;
+            --brass-glow: #d4a373;
+            --copper-accent: #b87333;
+            --copper-dark: #8c521c;
+            --gear-gold: #e5a93c;
+            --paper-bg: #fdfaf6;
+            --paper-shade: #efe5d6;
+            --border-line: #d6c5b3;
+            --ink-main: #1d1916;
+            --ink-muted: #5a524a;
+            --emerald-audit: #237a4b;
+            --crimson-alert: #c62828;
+            --cyan-tech: #00838f;
+            --postit-amber: #fdf4e3;
+            --postit-sage: #ebf5ee;
+        }
+
+        /* Universal Reset (Fixed from '-' selector) */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 20%, #242b38 0%, #151a24 55%, var(--slate-dark) 100%);
+            color: var(--ink-main);
+            font-family: 'Lora', Georgia, serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 16px 32px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Brass Spotlight */
+        body::before {
+            content: "";
+            position: fixed;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85vw;
+            height: 360px;
+            background: radial-gradient(ellipse at center, rgba(212, 163, 115, 0.14) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Top Bar Navigation */
+        .top-deck {
+            width: 100%;
+            max-width: 1180px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: rgba(16, 21, 30, 0.94);
+            padding: 12px 22px;
+            border-radius: 14px;
+            border: 1.5px solid var(--copper-accent);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 16px rgba(184, 115, 51, 0.25);
+            margin-bottom: 42px;
+            color: #fff;
+            backdrop-filter: blur(10px);
+            z-index: 30;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-badge {
+            background: rgba(212, 163, 115, 0.16);
+            color: var(--brass-glow);
+            border: 1px solid rgba(212, 163, 115, 0.45);
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.6px;
+        }
+
+        .top-deck h1 {
+            font-size: 15px;
+            color: #fdfaf6;
+            letter-spacing: 0.4px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+        }
+
+        .controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .deck-btn {
+            background: #222a38;
+            color: #fdfaf6;
+            border: 1px solid var(--copper-accent);
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.22s ease;
+        }
+
+        .deck-btn:hover:not(:disabled) {
+            background: var(--copper-accent);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(184, 115, 51, 0.48);
+            transform: translateY(-1px);
+        }
+
+        .deck-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .deck-btn.nav-primary {
+            background: #332418;
+            border-color: var(--brass-glow);
+            color: #fff7eb;
+        }
+
+        /* 3D Living Book Rig Stage */
+        .book-rig-3d {
+            perspective: 2000px;
+            width: 100%;
+            max-width: 1180px;
+            height: 690px;
+            position: relative;
+            z-index: 10;
+            transition: all 0.35s ease;
+        }
+
+        /* Top Bookmark Ribbon Tabs */
+        .chapter-tabs-bar {
+            position: absolute;
+            top: -34px;
+            right: 26px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            z-index: 30;
+        }
+
+        .ch-tab {
+            background: #21160e;
+            color: #e6d3be;
+            padding: 7px 14px;
+            font-size: 11.5px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            border: 1.5px solid var(--copper-accent);
+            border-bottom: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .ch-tab:hover {
+            background: #362417;
+            transform: translateY(-2px);
+        }
+
+        .ch-tab.active {
+            background: var(--paper-bg);
+            color: var(--copper-dark);
+            font-weight: 700;
+            border-color: var(--brass-glow);
+            transform: translateY(-3px);
+            box-shadow: 0 -4px 12px rgba(184, 115, 51, 0.32);
+        }
+
+        .book-chasis {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            background: var(--paper-bg);
+            border-radius: 16px;
+            box-shadow:
+                0 30px 75px rgba(0, 0, 0, 0.85),
+                0 0 24px rgba(184, 115, 51, 0.22),
+                inset 0 0 90px rgba(44, 29, 17, 0.08);
+            border: 11px solid var(--bronze-deep);
+            outline: 2px solid var(--brass-glow);
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        /* 3D Animated Flipping Page Overlay */
+        .flipping-leaf {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to left, var(--paper-shade) 0%, var(--paper-bg) 18%);
+            border-left: 1px solid var(--border-line);
+            border-radius: 0 6px 6px 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 25;
+            box-shadow: -10px 0 28px rgba(44, 29, 17, 0.22);
+        }
+
+        .flipping-leaf.animate-next {
+            animation: flipForward 0.55s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+        }
+
+        .flipping-leaf.animate-prev {
+            animation: flipBackward 0.55s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+        }
+
+        @keyframes flipForward {
+            0% { opacity: 0.95; transform: rotateY(0deg); }
+            50% { opacity: 0.98; transform: rotateY(-95deg); box-shadow: -22px 0 38px rgba(44, 29, 17, 0.32); }
+            100% { opacity: 0; transform: rotateY(-180deg); }
+        }
+
+        @keyframes flipBackward {
+            0% { opacity: 0.95; transform: rotateY(-180deg); }
+            50% { opacity: 0.98; transform: rotateY(-85deg); box-shadow: 22px 0 38px rgba(44, 29, 17, 0.32); }
+            100% { opacity: 0; transform: rotateY(0deg); }
+        }
+
+        /* Two Facing Pages */
+        .page-spread {
+            width: 50%;
+            height: 100%;
+            padding: 28px 32px 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--copper-accent) transparent;
+        }
+
+        .page-spread::-webkit-scrollbar {
+            width: 6px;
+        }
+        .page-spread::-webkit-scrollbar-thumb {
+            background-color: var(--copper-accent);
+            border-radius: 999px;
+        }
+
+        .page-spread.left {
+            border-right: 1px solid var(--border-line);
+            background: linear-gradient(to right, var(--paper-shade) 0%, var(--paper-bg) 11%);
+        }
+
+        .page-spread.right {
+            background: linear-gradient(to left, var(--paper-shade) 0%, var(--paper-bg) 11%);
+        }
+
+        /* Central Spine Shadow */
+        .spine-groove {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 34px;
+            transform: translateX(-50%);
+            background: linear-gradient(
+                to right,
+                rgba(44, 29, 17, 0.02) 0%,
+                rgba(44, 29, 17, 0.16) 46%,
+                rgba(44, 29, 17, 0.25) 50%,
+                rgba(44, 29, 17, 0.16) 54%,
+                rgba(44, 29, 17, 0.02) 100%
+            );
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        /* Typography & Header Tags */
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(184, 115, 51, 0.13);
+            color: var(--copper-dark);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 10.5px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+            border: 1px solid rgba(184, 115, 51, 0.3);
+        }
+
+        h2.section-title {
+            font-size: 20px;
+            line-height: 1.3;
+            color: var(--ink-main);
+            margin-bottom: 11px;
+            border-bottom: 2px solid var(--copper-accent);
+            padding-bottom: 7px;
+            font-weight: 700;
+        }
+
+        p.theory-statement {
+            font-size: 13.5px;
+            line-height: 1.62;
+            margin-bottom: 10px;
+            color: var(--ink-main);
+        }
+
+        ul.brass-list {
+            margin: 5px 0 10px 18px;
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--ink-main);
+        }
+
+        ul.brass-list li {
+            margin-bottom: 4px;
+        }
+
+        /* Amber Sticky Note */
+        .amber-note {
+            background: var(--postit-amber);
+            border-left: 4px solid var(--copper-accent);
+            padding: 10px 14px;
+            font-size: 12px;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.55;
+            box-shadow: 0 3px 10px rgba(44, 29, 17, 0.06);
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+            color: var(--bronze-deep);
+        }
+
+        .amber-note.sage {
+            background: var(--postit-sage);
+            border-left-color: var(--emerald-audit);
+            color: #163d28;
+        }
+
+        /* Predict-then-Reveal Pull Flap */
+        .reveal-flap {
+            background: #efe4d5;
+            border: 1.5px dashed var(--copper-accent);
+            border-radius: 10px;
+            padding: 11px 14px;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .reveal-flap:hover {
+            background: #e7d9c6;
+        }
+
+        .flap-trigger {
+            font-size: 12px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            color: var(--copper-dark);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .flap-drawer {
+            display: none;
+            font-size: 12px;
+            margin-top: 8px;
+            color: var(--ink-main);
+            line-height: 1.55;
+            font-family: 'Inter', sans-serif;
+            border-top: 1px solid rgba(184, 115, 51, 0.3);
+            padding-top: 8px;
+        }
+
+        /* Page Footer Folio */
+        .page-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            color: var(--ink-muted);
+            border-top: 1px solid var(--border-line);
+            padding-top: 8px;
+            margin-top: 12px;
+        }
+
+        /* 3D Pop-Up Laboratory Stage */
+        .model-stage-box {
+            width: 100%;
+            background: radial-gradient(circle at 50% 25%, #232d3d 0%, #0d121a 100%);
+            border-radius: 12px;
+            border: 2px solid var(--brass-glow);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.8), 0 10px 24px rgba(44, 29, 17, 0.25);
+            padding: 16px 18px;
+            color: #fff;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .lab-header {
+            color: var(--brass-glow);
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            text-align: center;
+            width: 100%;
+            border-bottom: 1px solid rgba(212, 163, 115, 0.25);
+            padding-bottom: 6px;
+        }
+
+        /* Telemetry Instrument Readout */
+        .telemetry-brass {
+            background: rgba(13, 18, 26, 0.9);
+            border: 1px solid rgba(212, 163, 115, 0.42);
+            padding: 9px 12px;
+            border-radius: 8px;
+            width: 100%;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            margin-top: 9px;
+            text-align: center;
+            line-height: 1.5;
+            color: #fdfaf6;
+        }
+
+        /* Interactive Lab Controls */
+        .lab-select, .lab-btn {
+            font-family: 'Inter', sans-serif;
+            font-size: 11.5px;
+            border-radius: 7px;
+            padding: 7px 10px;
+            border: 1px solid var(--copper-accent);
+            background: #232c3b;
+            color: #fdfaf6;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lab-select {
+            width: 100%;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .lab-btn:hover {
+            background: var(--copper-accent);
+            color: #fff;
+        }
+
+        .lab-btn.selected-pill {
+            background: var(--gear-gold);
+            color: #1d140a;
+            font-weight: 700;
+            border-color: #ffffff;
+        }
+
+        /* Tables */
+        .light-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            font-family: 'Inter', sans-serif;
+            margin: 8px 0;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-line);
+        }
+
+        .light-table th {
+            background: #eedec9;
+            color: var(--bronze-deep);
+            padding: 6px 8px;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        .light-table td {
+            padding: 6px 8px;
+            border-top: 1px solid var(--border-line);
+            color: var(--ink-main);
+        }
+
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            font-family: 'Inter', sans-serif;
+            margin: 5px 0;
+        }
+
+        .mini-table th, .mini-table td {
+            padding: 5px 6px;
+            border-bottom: 1px solid rgba(212, 163, 115, 0.22);
+            text-align: left;
+        }
+
+        .mini-table th {
+            color: var(--brass-glow);
+            font-weight: 700;
+        }
+
+        /* Teacher Mode Fullscreen */
+        .book-rig-3d.fullscreen-instructor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            z-index: 9999;
+            background: #10141c;
+            padding: 46px 26px 24px;
+        }
+
+        .teacher-exit-banner {
+            display: none;
+            position: fixed;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gear-gold);
+            color: #1d140a;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 18px;
+            border-radius: 999px;
+            z-index: 10000;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+        }
+
+        .book-rig-3d.fullscreen-instructor .teacher-exit-banner {
+            display: block;
+        }
+
+        bdi {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--copper-dark);
+            font-size: 0.92em;
+        }
+
+        .model-stage-box bdi {
+            color: var(--gear-gold);
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--gear-gold);
+            margin: 5px 0;
+            cursor: pointer;
+        }
+
+        /* Mechanical Gear Rotation Animation */
+        @keyframes gearSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spinning-gear {
+            transform-origin: 110px 55px;
+            animation: gearSpin 14s linear infinite;
+        }
+
+        /* Toast Notification (Replaces alert) */
+        .brass-toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: #2b1d12;
+            color: #fdfaf6;
+            border: 1.5px solid var(--gear-gold);
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 10001;
+        }
+
+        .brass-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive Mobile & Tablet Adaptation */
+        @media (max-width: 920px) {
+            .top-deck {
+                margin-bottom: 14px;
+            }
+            .chapter-tabs-bar {
+                position: static;
+                margin-bottom: 10px;
+                justify-content: center;
+            }
+            .ch-tab {
+                border-radius: 8px;
+                border-bottom: 1.5px solid var(--copper-accent);
+            }
+            .book-rig-3d {
+                height: auto;
+            }
+            .book-chasis {
+                flex-direction: column;
+                height: auto;
+            }
+            .page-spread {
+                width: 100%;
+                height: auto;
+                padding: 22px 20px;
+            }
+            .page-spread.left {
+                border-right: none;
+                border-bottom: 3px dashed var(--border-line);
+            }
+            .spine-groove, .flipping-leaf {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header Navigation Bar -->
+    <header class="top-deck">
+        <div class="brand-wrap">
+            <span class="brand-badge">ARENS CH. 19</span>
+            <h1>⚙️ 3D Living Book: Verifikasi Akun Terpilih Siklus Akuisisi — PT Nusantara Medika</h1>
+        </div>
+        <div class="controls-group">
+            <button class="deck-btn" id="soundBtn" onclick="toggleSound()">🔊 Suara Lembaran: ON</button>
+            <button class="deck-btn" onclick="toggleTeacherMode()">🎓 Mode Pengajar</button>
+            <button class="deck-btn nav-primary" id="prevBtn" onclick="prevPage()">◀ Bab Sblm</button>
+            <button class="deck-btn nav-primary" id="nextBtn" onclick="nextPage()">Bab Lanjut ▶</button>
+        </div>
+    </header>
+
+    <!-- 3D Living Book Rig Stage -->
+    <main class="book-rig-3d" id="stageRig">
+        <div class="teacher-exit-banner" onclick="toggleTeacherMode()">
+            🎓 Mode Proyektor Pengajar Aktif — Klik di sini untuk keluar
+        </div>
+
+        <!-- Top Bookmark Tabs -->
+        <nav class="chapter-tabs-bar" aria-label="Navigasi Bab">
+            <button class="ch-tab active" onclick="goToChap(1)">⚙️ Bab 1: PP&E Overview</button>
+            <button class="ch-tab" onclick="goToChap(2)">🏗️ Bab 2: Akuisisi & Depresiasi</button>
+            <button class="ch-tab" onclick="goToChap(3)">🛡️ Bab 3: Prepaid & Goodwill</button>
+            <button class="ch-tab" onclick="goToChap(4)">⏱️ Bab 4: Akrual & Hukum</button>
+            <button class="ch-tab" onclick="goToChap(5)">📊 Bab 5: Analisis Beban</button>
+            <button class="ch-tab" onclick="goToChap(6)">🏆 Bab 6: Kuis CPA & OBE</button>
+        </nav>
+
+        <div class="book-chasis">
+            <div class="spine-groove"></div>
+            <div class="flipping-leaf" id="flippingLeaf"></div>
+
+            <!-- Facing Left Page (Theory & Framing) -->
+            <section class="page-spread left" id="leftSpread" aria-live="polite"></section>
+
+            <!-- Facing Right Page (3D Lab & Interactive Model) -->
+            <section class="page-spread right" id="rightSpread" aria-live="polite"></section>
+        </div>
+    </main>
+
+    <div class="brass-toast" id="brassToast"></div>
+
+    <script>
+        let currentChap = 1;
+        const totalChaps = 6;
+        let soundActive = true;
+
+        // Lab 1 Data: 7 Categories of Equipment Audit Tests (Arens Ch. 19, p. 687)
+        const ppeCategories = {
+            "sap": {
+                title: "1. Perform Substantive Analytical Procedures (Tabel 19-3)",
+                detail: "Bandingkan beban penyusutan / biaya perolehan kotor dengan tahun lalu, dan evaluasi beban reparasi untuk mendeteksi belanja modal yang dibebankan."
+            },
+            "additions": {
+                title: "2. Verify Current Year Acquisitions (Tabel 19-4)",
+                detail: "Vouching faktur pemasok & LPB atas penambahan tahun berjalan; pastikan ongkir & biaya instalasi dikapitalisasi sesuai kebijakan."
+            },
+            "disposals": {
+                title: "3. Verify Current Year Disposals",
+                detail: "Periksa pelepasan/tukar tambah aset; telusuri penghasilan lain-lain & wawancara manajer pabrik untuk mendeteksi unrecorded disposals."
+            },
+            "ending": {
+                title: "4. Verify Ending Balance in Asset Account",
+                detail: "Rekonsiliasi Fixed Asset Ledger ke GL, uji keberadaan fisik aset bernilai material, serta evaluasi penurunan nilai (impairment) & aset held-for-sale."
+            },
+            "depreciation": {
+                title: "5. Verify Depreciation Expense",
+                detail: "Uji konsistensi umur ekonomis, metode penyusutan, dan nilai residu; hitung ulang penyusutan atau lakukan uji kewajaran analitis."
+            },
+            "accum_dep": {
+                title: "6. Verify Ending Balance in Accumulated Depreciation",
+                detail: "Pastikan debit akumulasi penyusutan cocok dengan pelepasan aset dan kreditnya cocok dengan beban penyusutan tahun berjalan."
+            },
+            "presentation": {
+                title: "7. Verify Classification & Disclosures",
+                detail: "Pisahkan aset sewa pembiayaan (finance lease) & aset held-for-sale; periksa perjanjian kredit bank untuk mengungkap aset yang dijaminkan (liens)."
+            }
+        };
+
+        // Lab 4 Data: Gilman Company Legal Expense Schedule V-10 (Figure 19-4, p. 701)
+        const gilmanLawyers = [
+            {
+                id: "schweppe",
+                name: "Alexander J. Schweppe ($28,909)",
+                matter: "Retainer bulanan ($12,000) & gugatan pelanggaran paten ABC v. Carson ($16,909).",
+                needsLetter: true,
+                rationale: "WAJIB Surat Permintaan Keterangan Pengacara (Audit Inquiry Letter): Menangani litigasi aktif yang berpotensi memunculkan liabilitas kontinjensi material!"
+            },
+            {
+                id: "smith",
+                name: "Smith, Tom ($1,750)",
+                matter: "Konsultasi terkait penyelidikan Kantor Kejaksaan Agung / Biro Perlindungan Konsumen.",
+                needsLetter: true,
+                rationale: "WAJIB Surat Pengacara: Penyelidikan regulator pemerintah merupakan indikator risiko sanksi hukum atau klaim kontinjensi."
+            },
+            {
+                id: "hall",
+                name: "L. Marvin Hall ($505)",
+                matter: "Bantuan penagihan piutang jatuh tempo dari Star Mfg. (kasus ditutup Oktober 2023).",
+                needsLetter: false,
+                rationale: "TIDAK PERLU Surat Pengacara: Layanan terbatas pada penagihan piutang rutin yang telah selesai dan tidak melibatkan litigasi terhadap klien."
+            }
+        ];
+        let gilmanPicks = {};
+
+        // Lab 5 Data: Vernal Manufacturing Income Statement Variances (Case 19-29, p. 710-711)
+        const vernalVariances = {
+            "returns": {
+                account: "Sales Returns & Allowances: $64,895 → $243,561 (+275,3%)",
+                clientExcuse: "Alasan Klien: 'Retur meningkat karena menjaga hubungan baik dengan 2 pelanggan baru.'",
+                auditCritique: "Penjualan hanya naik +16,3%, tetapi retur melonjak +275,3%! Indikasi kuat channel-stuffing tahun lalu atau penjualan fiktif yang dibalikkan melalui retur di tahun berjalan. Wajib periksa memo kredit & bukti penerimaan barang retur."
+            },
+            "gain_loss": {
+                account: "Gain (Loss) on Sale of Assets: +$43,222 → -$143,200 (-431,3%)",
+                clientExcuse: "Alasan Klien: 'Tukar tambah (trade-in) beberapa mobil penjualan yang perlu diganti.'",
+                auditCritique: "Rugi pelepasan aset sebesar $143,200 sangat material dan tidak wajar jika hanya dari tukar tambah kendaraan operasional! Periksa jadwal pelepasan aset tetap & hitung ulang nilai buku aset yang dilepas."
+            },
+            "stationery": {
+                account: "Stationery & Supplies: $38,221 → $21,554 (-43,6%)",
+                clientExcuse: "Catatan Staf: 'Kemungkinan salah klasifikasi; akan diselidiki.'",
+                auditCritique: "Staf audit tidak boleh membiarkan investigasi tertunda! Penurunan tajam -43,6% di tengah kenaikan volume penjualan bisa berarti beban alat tulis masuk ke akun lain atau persediaan perlengkapan belum disesuaikan."
+            },
+            "other_exp": {
+                account: "Other Expense: $5,455 → $28,762 (+427,3%)",
+                clientExcuse: "Catatan Staf: 'Jumlah tidak material (Amount not material).'",
+                auditCritique: "Kenaikan +427,3% pada akun 'Beban Lain-lain' sering menjadi tempat menyembunyikan pengeluaran ilegal, denda, atau transaksi pihak berelasi. Wajib vouching rincian akun secara kualitatif!"
+            }
+        };
+
+        // Lab 6 Data: CPA & Becker Exam Questions (Arens Ch. 19: 19-15b, 19-16a, 19-17a, 19-18b)
+        const ch19QuizData = [
+            {
+                q: "1. (CPA 19-15b) Pengendalian internal manakah yang paling tepat untuk menurunkan risiko pengendalian pada asersi keberadaan (existence) peralatan?",
+                options: [
+                    "Auditor internal secara berkala memilih item peralatan dari fixed asset ledger dan memeriksa keberadaan fisiknya di lokasi perusahaan",
+                    "Semua kontrak pembelian peralatan ditinjau oleh pengacara untuk memastikan hak milik legal",
+                    "Kepala departemen diminta melaporkan peralatan yang rusak setiap kuartal"
+                ],
+                ans: 0,
+                rationale: "Memilih sampel dari catatan akuntansi (fixed asset ledger) lalu mencocokkannya dengan aset fisik di pabrik (vouching/tracing dari catatan ke fisik) menguji asersi Existence."
+            },
+            {
+                q: "2. (CPA 19-16a) Dalam menguji pelepasan peralatan yang tidak tercatat (unrecorded disposals), prosedur auditor yang paling tepat adalah:",
+                options: [
+                    "Memilih item peralatan dari catatan akuntansi lalu mencarinya selama tur pabrik (plant tour)",
+                    "Memeriksa item peralatan yang terlihat selama tur pabrik lalu menelusurinya ke buku pembantu peralatan",
+                    "Membandingkan jurnal penyusutan dengan tahun lalu untuk mencari aset yang sudah habis disusutkan"
+                ],
+                ans: 0,
+                rationale: "Jika aset tercatat di buku pembantu tetapi sudah tidak ditemukan secara fisik saat plant tour (dari catatan ke fisik), berarti pelepasan aset tersebut belum dicatat klien."
+            },
+            {
+                q: "3. (CPA 19-17a) Auditor dapat mendeteksi bahwa beban penyusutan tahunan terlalu rendah (too low) pada suatu kelas aset apabila menemukan:",
+                options: [
+                    "Nilai pertanggungan asuransi jauh melebihi nilai tercatat aset",
+                    "Kerugian berulang yang besar (excessive recurring losses) setiap kali aset dilepas/pensiun",
+                    "Banyak aset yang sudah disusutkan penuh namun masih aktif digunakan"
+                ],
+                ans: 1,
+                rationale: "Jika penyusutan tahunan terlalu rendah, nilai buku aset tetap terlalu tinggi saat dilepas sehingga menimbulkan kerugian pelepasan aset secara berulang."
+            },
+            {
+                q: "4. (Becker 19-18b) Dalam mencari penghentian aset tetap yang belum dicatat (unrecorded retirements), auditor memilih aset tetap lama dari buku pembantu lalu mencoba menemukan fisiknya. Prosedur ini mendukung asersi:",
+                options: [
+                    "Kelengkapan (Completeness)",
+                    "Keberadaan (Existence)",
+                    "Klasifikasi (Classification)"
+                ],
+                ans: 1,
+                rationale: "Menguji apakah aset yang tercantum dalam catatan pembukuan benar-benar masih ada secara fisik pada tanggal neraca menguji asersi Existence."
+            }
+        ];
+        let ch19Answers = {};
+
+        // Comprehensive 6-Chapter Data Store for Arens Chapter 19
+        const ch19BookData = {
+            1: {
+                tag: "BAB 1 // LO 19-1 & 19-2: ANATOMI AKUN & PERALATAN MEDIS",
+                title: "Mengapa Mengaudit PP&E Berbeda dari Aset Lancar?",
+                leftContent: `
+                    <p class="theory-statement">
+                        Kasus <strong>Plexus Law LLP</strong> (hal. 684) mengungkap salah saji beruntun akibat lemahnya pengawasan akun siklus perolehan: pendapatan lebih saji £1,4 juta, piutang lebih saji £3,8 juta, dan utang kurang saji £3,1 juta. Di samping hutang usaha (Bab 18), siklus ini bermuara pada <strong>Aset Tetap (PP&E)</strong>, <strong>Prepaid Expenses</strong>, <strong>Liabilitas Akrual</strong>, dan <strong>Akun Beban</strong> (Tabel 19-1).
+                    </p>
+                    <p class="theory-statement">
+                        <strong>3 Alasan Audit Peralatan Berbeda dari Aset Lancar (Hal. 686):</strong>
+                    </p>
+                    <ul class="brass-list">
+                        <li>Frekuensi akuisisi peralatan tahun berjalan jauh lebih sedikit dibanding persediaan/piutang.</li>
+                        <li>Nilai setiap transaksi akuisisi aset tetap umumnya sangat material.</li>
+                        <li>Aset tetap bertahan di pembukuan selama bertahun-tahun sehingga fokus audit tertuju pada <strong>mutasi penambahan & pelepasan tahun berjalan</strong>, bukan saldo awal dari audit tahun lalu.</li>
+                    </ul>
+                    <div class="amber-note">
+                        🔍 <strong>Anomali Klien Nyata (PT Nusantara Medika Healthcare):</strong><br>
+                        Akun 105 (Peralatan Medis & Kantor) tercatat di draf Neraca sebesar <bdi>Rp 340.000.000</bdi>, namun Buku Besar Utama (GL 105) hanya mencatat <bdi>Rp 150.000.000</bdi>. Selisih <bdi>Rp 190.000.000</bdi> wajib diverifikasi melalui jadwal penambahan aset tetap & faktur vendor!
+                    </div>
+                `,
+                rightContent: `
+                    <div class="model-stage-box">
+                        <div class="lab-header">⚙️ 3D Pop-Up: Asset Reconciliation & 7 Audit Categories</div>
+                        <svg viewBox="0 0 240 105" width="215">
+                            <!-- Mechanical Gear -->
+                            <g class="spinning-gear">
+                                <circle cx="110" cy="55" r="30" fill="none" stroke="#d4a373" stroke-width="4" stroke-dasharray="7,4"/>
+                                <circle cx="110" cy="55" r="15" fill="#1b2430" stroke="#b87333" stroke-width="3"/>
+                                <circle cx="110" cy="55" r="4.5" fill="#fdfaf6"/>
+                            </g>
+                            <line x1="110" y1="55" x2="136" y2="34" stroke="#e5a93c" stroke-width="3" stroke-linecap="round"/>
+                            <rect x="25" y="90" width="190" height="12" fill="#291a0f" stroke="#d4a373" stroke-width="1.5" rx="3"/>
+                            <text x="120" y="99" text-anchor="middle" fill="#fdfaf6" font-size="8" font-weight="bold">AKUN 105: PERALATAN MEDIS (GL vs NERACA)</text>
+                        </svg>
+
+                        <div style="width:100%; text-align:left; font-size:11px; margin-top:4px;">
+                            <label style="color:#d4a373; font-weight:600; display:block; margin-bottom:4px;">
+                                Eksplorasi 7 Kategori Pengujian Peralatan (Hal. 687):
+                            </label>
+                            <select id="ppeCatSelect" class="lab-select" onchange="inspectPpeCat(this.value)">
+                                <option value="sap">1. Substantive Analytical Procedures (Tabel 19-3)</option>
+                                <option value="additions" selected>2. Verify Current Year Acquisitions (Tabel 19-4)</option>
+                                <option value="disposals">3. Verify Current Year Disposals</option>
+                                <option value="ending">4. Verify Ending Balance & Impairment</option>
+                                <option value="depreciation">5. Verify Depreciation Expense</option>
+                                <option value="accum_dep">6. Verify Accumulated Depreciation</option>
+                                <option value="presentation">7. Verify Classification & Disclosures</option>
+                            </select>
+                        </div>
+
+                        <div class="telemetry-brass" id="ppeCatReadout">
+                            Selisih Akun 105: <bdi>Rp 190.000.000</bdi> (Neraca Rp 340 Jt vs GL Rp 150 Jt)<br>
+                            <span style="font-size:10.5px;">Vouching faktur pemasok & LPB atas penambahan tahun berjalan; pastikan ongkir & biaya instalasi dikapitalisasi sesuai kebijakan.</span>
+                        </div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 684–687",
+                rightPageNum: "Lab 19-1 • PP&E Gear"
+            },
+            2: {
+                tag: "BAB 2 // LO 19-2: AKUISISI, PELEPASAN & PENYUSUTAN",
+                title: "Kapitalisasi vs. Reparasi, Unrecorded Disposals & Depresiasi",
+                leftContent: `
+                    <p class="theory-statement">
+                        Dalam memverifikasi penambahan tahun berjalan (<strong>Tabel 19-4</strong>), auditor melakukan <em>vouching</em> faktur vendor untuk memastikan biaya pengiriman dan instalasi ikut dikapitalisasi, serta menelaah akun <strong>Repairs and Maintenance Expense</strong> untuk mendeteksi belanja modal yang sengaja dibebankan.
+                    </p>
+                    <p class="theory-statement">
+                        <strong>Mendeteksi Unrecorded Disposals (Hal. 690):</strong> Jika mesin rusak/dijual tidak dihapus dari buku, nilai buku aset tetap lebih saji. Auditor memeriksa apakah aset baru menggantikan aset lama, menganalisis <em>miscellaneous income</em>, meninjau modifikasi pabrik, dan bertanya kepada staf produksi.
+                    </p>
+                    <div class="amber-note sage">
+                        📐 <strong>Verifikasi Beban Penyusutan (Hal. 691–692):</strong><br>
+                        Penyusutan adalah alokasi internal (bukan transaksi pertukaran eksternal), sehingga asersi utamanya adalah <strong>Accuracy</strong>. Auditor menguji konsistensi umur manfaat, metode garis lurus, konvensi setengah tahun (<em>half-year convention</em>), dan mengevaluasi risiko <strong>Impairment</strong>.
+                    </div>
+                `,
+                rightContent: `
+                    <div class="model-stage-box">
+                        <div class="lab-header">🏗️ Capitalization & Depreciation Recalculation Lab</div>
+                        <div style="width:100%; font-size:11px; text-align:left;">
+                            <label style="display:flex; justify-content:space-between; color:#e6d3be;">
+                                <span>Kebijakan Ambang Kapitalisasi Klien:</span>
+                                <span id="vCap">Rp 10.000.000</span>
+                            </label>
+                            <input type="range" id="capSlider" min="5" max="100" step="5" value="10" oninput="calcCapAndDep()">
+
+                            <label style="display:flex; justify-content:space-between; color:#e6d3be; margin-top:4px;">
+                                <span>Estimasi Umur Manfaat Mesin USG (Nilai Residua Rp 0):</span>
+                                <span id="vLife">5 Tahun (Half-Year Convention)</span>
+                            </label>
+                            <input type="range" id="lifeSlider" min="4" max="10" step="1" value="5" oninput="calcCapAndDep()">
+                        </div>
+
+                        <svg viewBox="0 0 230 85" width="215" style="margin-top:4px;">
+                            <polygon points="55,10 175,10 135,50 95,50" fill="rgba(212,163,115,0.12)" stroke="#d4a373" stroke-width="2"/>
+                            <text x="115" y="34" text-anchor="middle" fill="#fdfaf6" font-size="8.5" font-weight="bold">FAKTUR USG: Rp 85.000.000</text>
+                            <line x1="95" y1="50" x2="60" y2="70" stroke="#00cec9" stroke-width="2"/>
+                            <text x="55" y="81" text-anchor="middle" fill="#00cec9" font-size="8.5" font-weight="bold">KAPITALISASI PP&E</text>
+                            <line x1="135" y1="50" x2="170" y2="70" stroke="#ff8c82" stroke-width="2"/>
+                            <text x="175" y="81" text-anchor="middle" fill="#ff8c82" font-size="8.5" font-weight="bold">BEBAN REPARASI</text>
+                        </svg>
+
+                        <div class="telemetry-brass" id="capResult">
+                            Status: <bdi>Rp 85,0 Jt &ge; Ambang Rp 10,0 Jt</bdi> &rarr; <strong>KAPITALISASI ASET</strong><br>
+                            Penyusutan Thn-1 (Half-Year): <bdi>Rp 8.500.000</bdi> (Rp 85 Jt / 5 thn × 0,5)
+                        </div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 688–693",
+                rightPageNum: "Lab 19-2 • Depresiasi"
+            },
+            3: {
+                tag: "BAB 3 // LO 19-3: BEBAN DIBAYAR DIMUKA & ASET TAK BERWUJUD",
+                title: "Audit Prepaid Insurance, Polis Asuransi & Goodwill Impairment",
+                leftContent: `
+                    <p class="theory-statement">
+                        Beban dibayar dimuka (<em>prepaid rent, prepaid taxes, prepaid insurance</em>) dan aset tak berwujud (<em>patents, trademarks, goodwill</em>) memiliki masa manfaat bervariasi. Pada kasus <strong>Lionsgate / Starz</strong> (hal. 694), penurunan kinerja pasar memaksa pencatatan beban penurunan nilai <em>goodwill</em> sebesar <strong>$1,48 miliar</strong> yang diaudit dengan bantuan spesialis valuasi bisnis.
+                    </p>
+                    <p class="theory-statement">
+                        <strong>Audit Prepaid Insurance (Gambar 19-2):</strong> Karena beban asuransi adalah angka residu (<bdi>Saldo Awal + Premi Dibayar - Saldo Akhir</bdi>), pengujian rinci difokuskan pada <strong>Daftar Polis Asuransi (Insurance Register)</strong>:
+                    </p>
+                    <ul class="brass-list">
+                        <li><strong>Existence & Completeness:</strong> Konfirmasi informasi polis langsung ke agen asuransi independen.</li>
+                        <li><strong>Rights (Hak & Jaminan Kreditur):</strong> Periksa pihak penerima klaim (<em>beneficiary</em>) pada polis; jika tertuju kepada bank/kreditur, aset tersebut dijaminkan atas pinjaman!</li>
+                        <li><strong>Accuracy & Detail Tie-in:</strong> Hitung ulang porsi premi belum jatuh tempo (<em>unexpired</em>) dan cocokkan ke Buku Besar.</li>
+                    </ul>
+                `,
+                rightContent: `
+                    <div class="model-stage-box">
+                        <div class="lab-header">🛡️ Prepaid Insurance Amortization & Lien Detector</div>
+                        <div style="width:100%; font-size:11px; text-align:left;">
+                            <div style="display:flex; justify-content:space-between; color:#e6d3be; margin-bottom:4px;">
+                                <span>Polis #INS-2026-99 (Premi Tahunan): <bdi>Rp 24.000.000</bdi></span>
+                                <span>Beneficiary: <bdi>Bank Mandiri (Kreditur)</bdi></span>
+                            </div>
+                            <label style="display:flex; justify-content:space-between; color:#fdfaf6;">
+                                <span>Bulan Berlaku Tahun Berjalan (Expired Months):</span>
+                                <span id="vExpMonths">9 Bulan (April – Desember)</span>
+                            </label>
+                            <input type="range" id="expSlider" min="1" max="12" step="1" value="9" oninput="calcPrepaid()">
+                        </div>
+
+                        <svg viewBox="0 0 220 92" width="205">
+                            <path d="M 110,8 L 156,25 L 156,58 C 156,77 110,87 110,87 C 110,87 64,77 64,58 L 64,25 Z" fill="rgba(0,131,143,0.18)" stroke="#00cec9" stroke-width="2"/>
+                            <text x="110" y="45" text-anchor="middle" fill="#fdfaf6" font-size="9" font-weight="bold">POLIS ASURANSI</text>
+                            <text id="shieldRatioText" x="110" y="60" text-anchor="middle" fill="#e5a93c" font-size="8.5" font-weight="bold">75% EXP / 25% PREPAID</text>
+                        </svg>
+
+                        <div class="telemetry-brass" id="prepaidReadout">
+                            Insurance Expense: <bdi>Rp 18.000.000</bdi> | Prepaid Ending: <bdi>Rp 6.000.000</bdi><br>
+                            ⚠️ <strong>Temuan Rights:</strong> Beneficiary = Bank Mandiri (Cek pengungkapan agunan utang!).
+                        </div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 693–697",
+                rightPageNum: "Lab 19-3 • Insurance"
+            },
+            4: {
+                tag: "BAB 4 // LO 19-4: LIABILITAS AKRUAL & ANALISIS BEBAN HUKUM",
+                title: "Verifikasi Accrued Property Taxes & Legal Expense (Schedule V-10)",
+                leftContent: `
+                    <p class="theory-statement">
+                        <strong>Liabilitas Akrual (Accrued Liabilities)</strong> adalah estimasi kewajiban atas jasa atau manfaat yang sudah diterima sebelum tanggal neraca namun belum dibayar (seperti <em>accrued payroll, accrued rent, accrued property taxes,</em> dan <em>accrued warranty</em>).
+                    </p>
+                    <p class="theory-statement">
+                        Pada audit <strong>Accrued Property Taxes (Gambar 19-3)</strong>, dua sasaran terpenting adalah: (1) <strong>Completeness</strong>—memastikan seluruh properti kena pajak (termasuk akuisisi baru) masuk jadwal akrual, dan (2) <strong>Accuracy</strong>—menghitung ulang porsi pajak periode berjalan berdasarkan tagihan otoritas pajak (<em>tax assessment bills</em>) secara konsisten.
+                    </p>
+                    <div class="amber-note">
+                        ⚖️ <strong>Analisis Beban Hukum (Gilman Company - Gambar 19-4):</strong><br>
+                        Auditor memeriksa jadwal rincian <em>Legal Expense</em> untuk mengidentifikasi pengacara yang menangani perkara litigasi atau penyelidikan regulator, lalu mengirimkan <strong>Surat Permintaan Keterangan Pengacara (Audit Inquiry Letter)</strong> guna mengungkap kewajiban kontinjensi.
+                    </div>
+                `,
+                rightContent: `
+                    <div class="model-stage-box">
+                        <div class="lab-header">⏱️ Gilman Company Legal Expense Analyzer (Fig. 19-4)</div>
+                        <p style="font-size:11px; color:#e6d3be; text-align:center; margin-bottom:6px;">
+                            Tentukan firma hukum mana yang wajib dikirimi <strong>Audit Inquiry Letter</strong> berdasarkan jadwal beban hukum ($31,164):
+                        </p>
+                        <div id="gilmanContainer" style="width:100%; max-height:215px; overflow-y:auto; display:flex; flex-direction:column; gap:7px;"></div>
+                        <div class="telemetry-brass" id="gilmanReadout">
+                            Evaluasi Kepatuhan Surat Pengacara: <bdi>0 / 3</bdi> Item Dianalisis
+                        </div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 697–701",
+                rightPageNum: "Lab 19-4 • Legal V-10"
+            },
+            5: {
+                tag: "BAB 5 // LO 19-5: AUDIT AKUN PENDAPATAN & BEBAN",
+                title: "Analisis Akun Beban, Alokasi & Kasus Vernal Manufacturing",
+                leftContent: `
+                    <p class="theory-statement">
+                        Investor dan kreditur sangat mengandalkan laporan laba rugi untuk menilai kemampuan perusahaan menghasilkan laba. Audit akun pendapatan dan beban bertumpu pada prinsip <strong>Matching</strong> dan <strong>Konsistensi</strong> melalui empat jalur terintegrasi:
+                    </p>
+                    <ul class="brass-list">
+                        <li><strong>Substantive Analytical Procedures (Tabel 19-5):</strong> Membandingkan beban tahun berjalan dengan tahun lalu & anggaran, serta rasio margin kotor dan perputaran persediaan.</li>
+                        <li><strong>TOC & STOT:</strong> Pengujian transaksi akuisisi & penjualan secara otomatis memverifikasi akun beban/pendapatan terkait.</li>
+                        <li><strong>Expense Account Analysis:</strong> Pemeriksaan dokumen pendukung untuk akun berisiko tinggi (<em>Repairs & Maintenance, Rent/Lease, Legal Expense</em>).</li>
+                        <li><strong>Tests of Allocations:</strong> Menguji kewajaran & konsistensi alokasi depresiasi, amortisasi, dan overhead pabrik.</li>
+                    </ul>
+                `,
+                rightContent: `
+                    <div class="model-stage-box">
+                        <div class="lab-header">📊 Vernal Manufacturing Variance Diagnostic (Case 19-29)</div>
+                        <div style="width:100%; text-align:left; font-size:11px;">
+                            <label style="color:#d4a373; font-weight:600; display:block; margin-bottom:4px;">
+                                Pilih Varians Laporan Laba Rugi Vernal Manufacturing:
+                            </label>
+                            <select id="vernalSelect" class="lab-select" onchange="inspectVernalVariance(this.value)">
+                                <option value="returns">1. Sales Returns & Allowances (+275,3%)</option>
+                                <option value="gain_loss">2. Gain / Loss on Sale of Assets (-431,3%)</option>
+                                <option value="stationery">3. Stationery & Supplies (-43,6%)</option>
+                                <option value="other_exp">4. Other Expense (+427,3%)</option>
+                            </select>
+                        </div>
+
+                        <div id="vernalCard" style="width:100%; background:rgba(255,255,255,0.06); border:1px solid rgba(212,163,115,0.35); border-radius:8px; padding:10px; font-size:11px; text-align:left; line-height:1.6;"></div>
+
+                        <div class="telemetry-brass" id="vernalTelemetry"></div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 698–702",
+                rightPageNum: "Lab 19-5 • Vernal Case"
+            },
+            6: {
+                tag: "BAB 6 // HARNESS SHOCK LAYER & UJIAN CPA BAB 19",
+                title: "Simulasi Bencana Arsip Fisik & Evaluasi CPA Mastery",
+                leftContent: `
+                    <p class="theory-statement">
+                        <strong>Harness Shock Layer (Insiden Kebakaran Ruang Arsip):</strong> Kebakaran di ruang penyimpanan dokumen fisik PT Nusantara Medika memusnahkan seluruh faktur asli pembelian peralatan medis USG dan X-Ray senilai <bdi>Rp 190.000.000</bdi>.
+                    </p>
+                    <p class="theory-statement">
+                        <strong>Prosedur Pemulihan Bukti Audit:</strong> Auditor menjalankan rekonstruksi bukti independen: (1) mengirim konfirmasi rincian transaksi ke distributor resmi (<bdi>PT Global Surgico</bdi>), (2) melakukan inspeksi fisik langsung atas pelat nomor seri mesin di ruang radiologi rumah sakit, dan (3) memverifikasi sertifikat garansi serta rekening koran pembayaran bank.
+                    </p>
+                    <div class="amber-note sage">
+                        🏆 <strong>Evaluasi Akhir Bab 19:</strong> Selesaikan keempat soal standar CPA & Becker Exam di sebelah kanan untuk memperoleh predikat <strong>Certified Fixed Assets & Accruals Specialist</strong>!
+                    </div>
+                `,
+                rightContent: `
+                    <div class="model-stage-box">
+                        <div class="lab-header">🏆 Kuis Evaluasi CPA & OBE Mastery (Arens Bab 19)</div>
+                        <div id="ch19QuizContainer" style="width:100%; max-height:230px; overflow-y:auto; padding-right:4px;"></div>
+                        <div class="telemetry-brass" id="ch19Score">
+                            Jawab keempat soal CPA Bab 19 di atas untuk melihat skor dan predikat Anda!
+                        </div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 703–711",
+                rightPageNum: "Lab 19-6 • Final CPA"
+            }
+        };
+
+        // Render Current Chapter Spread
+        function renderChapterSpread(chapNum, direction = null) {
+            if (direction) {
+                playRuffleSound();
+                animateLeafFlip(direction);
+            }
+
+            const data = ch19BookData[chapNum];
+            document.getElementById('leftSpread').innerHTML = `
+                <div>
+                    <div class="section-tag">${data.tag}</div>
+                    <h2 class="section-title">${data.title}</h2>
+                    ${data.leftContent}
+                </div>
+                <div class="page-footer">
+                    <span>Arens, Elder, Beasley & Hogan (Ed. 18) — Bab 19</span>
+                    <span>${data.leftPageNum}</span>
+                </div>
+            `;
+
+            document.getElementById('rightSpread').innerHTML = `
+                <div>
+                    ${data.rightContent}
+                </div>
+                <div class="page-footer">
+                    <span>3D Horology Audit Vault • PT Nusantara Medika</span>
+                    <span>${data.rightPageNum}</span>
+                </div>
+            `;
+
+            // Update Bookmark Tab Highlight
+            document.querySelectorAll('.ch-tab').forEach((tab, idx) => {
+                tab.classList.toggle('active', idx + 1 === chapNum);
+            });
+
+            // Update Prev/Next Buttons
+            document.getElementById('prevBtn').disabled = (chapNum === 1);
+            document.getElementById('nextBtn').disabled = (chapNum === totalChaps);
+
+            // Hydrate Interactive Labs per Chapter
+            if (chapNum === 1) inspectPpeCat('additions');
+            if (chapNum === 2) calcCapAndDep();
+            if (chapNum === 3) calcPrepaid();
+            if (chapNum === 4) renderGilmanLawyers();
+            if (chapNum === 5) inspectVernalVariance('returns');
+            if (chapNum === 6) renderCh19Quiz();
+        }
+
+        function animateLeafFlip(dir) {
+            const leaf = document.getElementById('flippingLeaf');
+            leaf.classList.remove('animate-next', 'animate-prev');
+            void leaf.offsetWidth;
+            leaf.classList.add(dir === 'next' ? 'animate-next' : 'animate-prev');
+        }
+
+        function nextPage() {
+            if (currentChap < totalChaps) {
+                currentChap++;
+                renderChapterSpread(currentChap, 'next');
+            }
+        }
+
+        function prevPage() {
+            if (currentChap > 1) {
+                currentChap--;
+                renderChapterSpread(currentChap, 'prev');
+            }
+        }
+
+        function goToChap(target) {
+            if (target === currentChap) return;
+            const dir = target > currentChap ? 'next' : 'prev';
+            currentChap = target;
+            renderChapterSpread(currentChap, dir);
+        }
+
+        function toggleTeacherMode() {
+            const rig = document.getElementById('stageRig');
+            rig.classList.toggle('fullscreen-instructor');
+            const active = rig.classList.contains('fullscreen-instructor');
+            showBrassToast(active ? "🎓 Mode Proyektor Pengajar Aktif" : "⚙️ Kembali ke Tampilan Meja Belajar");
+        }
+
+        function toggleSound() {
+            soundActive = !soundActive;
+            document.getElementById('soundBtn').innerText = soundActive ? "🔊 Suara Lembaran: ON" : "🔇 Suara Lembaran: OFF";
+            showBrassToast(soundActive ? "Efek Suara Lembaran: Aktif 🔊" : "Efek Suara Dimatikan 🔇");
+        }
+
+        function showBrassToast(msg) {
+            const t = document.getElementById('brassToast');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        // --- LAB 1: 7 Categories of Equipment Tests ---
+        function inspectPpeCat(key) {
+            const c = ppeCategories[key];
+            if (!c) return;
+            document.getElementById('ppeCatReadout').innerHTML = `
+                Selisih Akun 105: <bdi>Rp 190.000.000</bdi> (Neraca Rp 340 Jt vs GL Rp 150 Jt)<br>
+                <span style="font-size:10.5px;">${c.detail}</span>
+            `;
+        }
+
+        // --- LAB 2: Capitalization & Half-Year Depreciation ---
+        function calcCapAndDep() {
+            const threshold = parseInt(document.getElementById('capSlider').value, 10);
+            const life = parseInt(document.getElementById('lifeSlider').value, 10);
+            const cost = 85.0; // Rp 85,000,000 USG Medika
+
+            document.getElementById('vCap').innerText = `Rp ${threshold}.000.000`;
+            document.getElementById('vLife').innerText = `${life} Tahun (Half-Year Convention)`;
+
+            const isCap = cost >= threshold;
+            const annualDep = cost / life;
+            const halfYearDep = annualDep * 0.5;
+
+            const box = document.getElementById('capResult');
+            if (isCap) {
+                box.innerHTML = `
+                    Status: <bdi>Rp 85,0 Jt &ge; Ambang Rp ${threshold},0 Jt</bdi> &rarr; <strong style="color:#00cec9;">KAPITALISASI PP&E</strong><br>
+                    Penyusutan Thn-1 (Half-Year): <bdi>Rp ${halfYearDep.toFixed(2)} Juta</bdi> (Tahunan penuh: Rp ${annualDep.toFixed(2)} Jt)
+                `;
+            } else {
+                box.innerHTML = `
+                    Status: <bdi>Rp 85,0 Jt &lt; Ambang Rp ${threshold},0 Jt</bdi> &rarr; <strong style="color:#ff8c82;">BEBAN REPARASI</strong><br>
+                    Dibebankan langsung pada tahun berjalan tanpa jadwal depresiasi.
+                `;
+            }
+        }
+
+        // --- LAB 3: Prepaid Insurance Amortization ---
+        function calcPrepaid() {
+            const months = parseInt(document.getElementById('expSlider').value, 10);
+            const totalPremium = 24.0; // Rp 24,000,000
+            const expiredAmt = (months / 12) * totalPremium;
+            const prepaidEnd = totalPremium - expiredAmt;
+            const pctExp = Math.round((months / 12) * 100);
+
+            document.getElementById('vExpMonths').innerText = `${months} Bulan Terpakai`;
+            document.getElementById('shieldRatioText').textContent = `${pctExp}% EXP / ${100 - pctExp}% PREPAID`;
+            document.getElementById('prepaidReadout').innerHTML = `
+                Insurance Expense: <bdi>Rp ${expiredAmt.toFixed(1)} Juta</bdi> | Prepaid Ending: <bdi>Rp ${prepaidEnd.toFixed(1)} Juta</bdi><br>
+                ⚠️ <strong>Temuan Rights:</strong> Beneficiary = Bank Mandiri (Cek pengungkapan agunan utang!).
+            `;
+        }
+
+        // --- LAB 4: Gilman Company Legal Expense Schedule V-10 ---
+        function renderGilmanLawyers() {
+            const container = document.getElementById('gilmanContainer');
+            if (!container) return;
+            container.innerHTML = gilmanLawyers.map(law => {
+                const picked = gilmanPicks[law.id];
+                const isDone = picked !== undefined;
+                const isRight = picked === law.needsLetter;
+                return `
+                    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(212,163,115,0.28); border-radius:8px; padding:8px 10px; font-size:11px;">
+                        <div style="font-weight:700; color:#e5a93c; margin-bottom:2px;">${law.name}</div>
+                        <div style="color:#fdfaf6; margin-bottom:6px;">${law.matter}</div>
+                        <div style="display:flex; gap:6px;">
+                            <button class="lab-btn ${picked===true?'selected-pill':''}" style="flex:1; padding:4px 8px;" onclick="pickGilman('${law.id}', true)">✉️ Kirim Audit Inquiry Letter</button>
+                            <button class="lab-btn ${picked===false?'selected-pill':''}" style="flex:1; padding:4px 8px;" onclick="pickGilman('${law.id}', false)">🚫 Tidak Perlu Surat Pengacara</button>
+                        </div>
+                        ${isDone ? `
+                            <div style="margin-top:6px; padding-top:5px; border-top:1px dashed rgba(255,255,255,0.2); color:${isRight ? '#00cec9' : '#ff9f9e'}; font-size:10.5px;">
+                                <strong>${isRight ? '✅ Tepat!' : '❌ Kurang Tepat:'}</strong> ${law.rationale}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+            updateGilmanScore();
+        }
+
+        function pickGilman(id, val) {
+            gilmanPicks[id] = val;
+            renderGilmanLawyers();
+        }
+
+        function updateGilmanScore() {
+            let correct = 0;
+            gilmanLawyers.forEach(l => {
+                if (gilmanPicks[l.id] === l.needsLetter) correct++;
+            });
+            const box = document.getElementById('gilmanReadout');
+            if (box) {
+                box.innerHTML = `Evaluasi Kepatuhan Surat Pengacara (Fig. 19-4): <bdi>${correct} / ${gilmanLawyers.length}</bdi> Tepat`;
+            }
+        }
+
+        // --- LAB 5: Vernal Manufacturing Variance Diagnostic ---
+        function inspectVernalVariance(key) {
+            const v = vernalVariances[key];
+            if (!v) return;
+            document.getElementById('vernalCard').innerHTML = `
+                <div style="color:#e5a93c; font-weight:700; margin-bottom:3px;">${v.account}</div>
+                <div style="color:#d4a373; font-style:italic; margin-bottom:5px;">${v.clientExcuse}</div>
+                <div style="color:#fdfaf6;">${v.auditCritique}</div>
+            `;
+            document.getElementById('vernalTelemetry').innerHTML = `
+                Status Evaluasi: <bdi>SKEPTISISME PROFESIONAL WAJIB DITERAPKAN</bdi>
+            `;
+        }
+
+        // --- LAB 6: Ch 19 CPA & OBE Quiz ---
+        function renderCh19Quiz() {
+            const container = document.getElementById('ch19QuizContainer');
+            if (!container) return;
+            container.innerHTML = ch19QuizData.map((item, qIdx) => {
+                const picked = ch19Answers[qIdx];
+                return `
+                    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(212,163,115,0.28); border-radius:8px; padding:9px 11px; margin-bottom:8px; font-size:11px;">
+                        <div style="font-weight:600; color:#fdfaf6; margin-bottom:6px;">${item.q}</div>
+                        <div style="display:flex; flex-direction:column; gap:4px;">
+                            ${item.options.map((opt, oIdx) => `
+                                <button class="lab-btn ${picked===oIdx?'selected-pill':''}" style="text-align:left; padding:5px 8px;" onclick="pickCh19Quiz(${qIdx}, ${oIdx})">
+                                    ${String.fromCharCode(65 + oIdx)}. ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                        ${picked !== undefined ? `
+                            <div style="margin-top:6px; padding-top:5px; border-top:1px dashed rgba(255,255,255,0.2); color:${picked===item.ans ? '#00cec9' : '#ff9f9e'}; font-size:10.5px;">
+                                <strong>${picked===item.ans ? '✅ BENAR!' : '❌ KURANG TEPAT:'}</strong> ${item.rationale}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+            updateCh19Score();
+        }
+
+        function pickCh19Quiz(qIdx, oIdx) {
+            ch19Answers[qIdx] = oIdx;
+            renderCh19Quiz();
+        }
+
+        function updateCh19Score() {
+            let correct = 0;
+            let answered = 0;
+            ch19QuizData.forEach((q, i) => {
+                if (ch19Answers[i] !== undefined) {
+                    answered++;
+                    if (ch19Answers[i] === q.ans) correct++;
+                }
+            });
+            const box = document.getElementById('ch19Score');
+            if (!box) return;
+            if (answered === ch19QuizData.length) {
+                const pct = Math.round((correct / ch19QuizData.length) * 100);
+                const rank = pct === 100 ? "🌟🌟🌟 CERTIFIED FIXED ASSETS & ACCRUALS SPECIALIST" : pct >= 75 ? "🌟🌟 SENIOR AUDIT ASSOCIATE" : "🌟 AUDIT TRAINEE";
+                box.innerHTML = `SKOR AKHIR: <bdi>${pct}% (${correct}/${ch19QuizData.length})</bdi> // <strong>${rank}</strong>`;
+                if (pct === 100) showBrassToast("🏆 Selamat! Anda meraih predikat Certified Fixed Assets & Accruals Specialist!");
+            } else {
+                box.innerHTML = `Progres Kuis: <bdi>${answered}/${ch19QuizData.length}</bdi> terjawab | Skor sementara: <bdi>${correct * 25}</bdi>`;
+            }
+        }
+
+        // Web Audio API Paper Ruffling Synthesizer
+        function playRuffleSound() {
+            if (!soundActive) return;
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const actx = new AudioContext();
+                const bufferLen = Math.floor(actx.sampleRate * 0.14);
+                const noiseBuffer = actx.createBuffer(1, bufferLen, actx.sampleRate);
+                const out = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferLen; i++) {
+                    const env = Math.sin((i / bufferLen) * Math.PI) * Math.exp(-i / (bufferLen * 0.32));
+                    out[i] = (Math.random() * 2 - 1) * env;
+                }
+                const noiseSrc = actx.createBufferSource();
+                noiseSrc.buffer = noiseBuffer;
+                const bandFilter = actx.createBiquadFilter();
+                bandFilter.type = 'bandpass';
+                bandFilter.frequency.value = 1140;
+                bandFilter.Q.value = 1.9;
+                const gainNode = actx.createGain();
+                gainNode.gain.value = 0.24;
+                noiseSrc.connect(bandFilter);
+                bandFilter.connect(gainNode);
+                gainNode.connect(actx.destination);
+                noiseSrc.start();
+            } catch (e) {}
+        }
+
+        // Keyboard Shortcut Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextPage();
+            if (e.key === 'ArrowLeft') prevPage();
+        });
+
+        // Initialize Chapter 1 on DOM Ready
+        window.addEventListener('DOMContentLoaded', () => {
+            renderChapterSpread(1);
+        });
+    </script>
+</body>
+</html>
