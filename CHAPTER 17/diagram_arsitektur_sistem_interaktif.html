@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagram Arsitektur Sistem Interaktif & Dinamis</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              500: '#22c55e',
+              600: '#16a34a',
+            },
+            surface: {
+              base: '#0b0f17',
+              card: '#111827',
+              cardHover: '#1f293d',
+              border: '#1f2937',
+              accent: '#374151'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2d3748;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4a5568;
+    }
+
+    /* Animated Flow Connection Lines */
+    @keyframes dashMove {
+      to {
+        stroke-dashoffset: -40;
+      }
+    }
+    .flow-active {
+      stroke-dasharray: 6 4;
+      animation: dashMove 1.2s linear infinite;
+    }
+    .flow-warning {
+      stroke-dasharray: 6 4;
+      animation: dashMove 0.7s linear infinite;
+    }
+    .flow-error {
+      stroke-dasharray: 4 4;
+      animation: dashMove 0.4s linear infinite;
+    }
+
+    /* Pulse effects */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.04); }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 2.5s ease-in-out infinite;
+    }
+
+    /* Grid background */
+    .bg-grid-pattern {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="bg-surface-base text-slate-100 font-sans antialiased min-h-screen flex flex-col select-none overflow-x-hidden">
+
+  <!-- ================= TOP NAVIGATION HUD ================= -->
+  <header class="h-16 border-b border-surface-border bg-surface-card/90 backdrop-blur-md sticky top-0 z-40 px-4 lg:px-6 flex items-center justify-between">
+    <!-- Brand / System Title -->
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 text-white font-bold">
+        <i data-lucide="network" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-bold text-white tracking-wide">ArchPulse™ Distributed Engine</h1>
+          <span class="px-2 py-0.5 text-[10px] font-mono font-semibold rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> LIVE SIMULATOR
+          </span>
+        </div>
+        <p class="text-xs text-slate-400 hidden sm:block">Topologi Mikroservis Berskala Cloud-Native (Event-Driven)</p>
+      </div>
+    </div>
+
+    <!-- Live Telemetry Counters -->
+    <div class="hidden md:flex items-center gap-6 px-4 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800 font-mono text-xs">
+      <div class="flex items-center gap-2">
+        <span class="text-slate-400">STATUS:</span>
+        <span id="hud-system-status" class="font-bold text-emerald-400 flex items-center gap-1">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> SEHAT (OPTIMAL)
+        </span>
+      </div>
+      <div class="h-4 w-px bg-slate-800"></div>
+      <div class="flex items-center gap-2">
+        <span class="text-slate-400">TOTAL RPS:</span>
+        <span id="hud-rps" class="font-bold text-cyan-400">1,420 rps</span>
+      </div>
+      <div class="h-4 w-px bg-slate-800"></div>
+      <div class="flex items-center gap-2">
+        <span class="text-slate-400">P99 LATENCY:</span>
+        <span id="hud-latency" class="font-bold text-amber-400">24 ms</span>
+      </div>
+      <div class="h-4 w-px bg-slate-800"></div>
+      <div class="flex items-center gap-2">
+        <span class="text-slate-400">ERROR RATE:</span>
+        <span id="hud-errors" class="font-bold text-emerald-400">0.01%</span>
+      </div>
+    </div>
+
+    <!-- Global Controls -->
+    <div class="flex items-center gap-2">
+      <!-- Trace Simulator Button -->
+      <button onclick="triggerTransactionSimulation()" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/30 transition-all flex items-center gap-1.5 active:scale-95">
+        <i data-lucide="zap" class="w-4 h-4"></i>
+        <span>Simulasikan Transaksi</span>
+      </button>
+
+      <!-- Chaos Button -->
+      <button onclick="toggleChaosMenu()" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-400 border border-rose-500/30 transition-all flex items-center gap-1.5">
+        <i data-lucide="flame" class="w-4 h-4"></i>
+        <span class="hidden sm:inline">Uji Kegagalan (Chaos)</span>
+      </button>
+
+      <!-- Mermaid Code Exporter -->
+      <button onclick="openMermaidModal()" title="Lihat Kode Diagram Mermaid.js" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+        <i data-lucide="code-2" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Fullscreen / Reset View -->
+      <button onclick="resetSystemState()" title="Reset Sistem ke Normal" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= SUB-HEADER TOOLBAR ================= -->
+  <div class="bg-surface-card/60 border-b border-surface-border px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <!-- View Filters -->
+    <div class="flex items-center gap-1.5 overflow-x-auto">
+      <span class="text-slate-400 font-medium mr-1 flex items-center gap-1">
+        <i data-lucide="filter" class="w-3.5 h-3.5"></i> Filter Jalur:
+      </span>
+      <button onclick="filterPath('all')" id="filter-btn-all" class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-medium">Semua Komponen</button>
+      <button onclick="filterPath('order')" id="filter-btn-order" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-700 font-medium">Jalur Order & Checkout</button>
+      <button onclick="filterPath('data')" id="filter-btn-data" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-700 font-medium">Data & Event Bus (Kafka)</button>
+      <button onclick="filterPath('observability')" id="filter-btn-observability" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-700 font-medium">Observabilitas & Mesh</button>
+    </div>
+
+    <!-- Traffic Load Simulator Slider -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 font-mono">
+        <span class="text-slate-400">Intensitas Beban:</span>
+        <span id="load-intensity-label" class="font-bold text-cyan-400">Normal (1x)</span>
+      </div>
+      <input type="range" id="load-slider" min="1" max="4" step="1" value="2" oninput="changeLoadIntensity(this.value)" class="w-24 accent-emerald-500 cursor-pointer">
+      
+      <!-- Packet Flow Toggle -->
+      <label class="flex items-center gap-1.5 cursor-pointer ml-2 text-slate-300 hover:text-white">
+        <input type="checkbox" id="toggle-particles" checked onchange="toggleParticles(this.checked)" class="rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-0">
+        <span>Animasi Paket</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- ================= MAIN ARCHITECTURE CANVAS ================= -->
+  <main class="flex-1 relative overflow-auto bg-surface-base bg-grid-pattern p-6 flex items-center justify-center min-w-[1240px]">
+
+    <!-- SVG Layer for Cables & Connecting Bus Lines -->
+    <svg id="architecture-svg-wires" class="absolute inset-0 w-full h-full pointer-events-none z-10" style="min-width: 1240px; min-height: 840px;">
+      <defs>
+        <!-- Gradients for wires -->
+        <linearGradient id="grad-active" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#22c55e" stop-opacity="0.8"/>
+          <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#22c55e" stop-opacity="0.8"/>
+        </linearGradient>
+        <linearGradient id="grad-kafka" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#a855f7" stop-opacity="0.8"/>
+          <stop offset="100%" stop-color="#ec4899" stop-opacity="0.8"/>
+        </linearGradient>
+        <linearGradient id="grad-fail" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.9"/>
+        </linearGradient>
+
+        <!-- Glow filter -->
+        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3" result="blur" />
+          <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+        </filter>
+      </defs>
+
+      <!-- SVG Path Wires (Connected to Node coordinates dynamically) -->
+      <g id="wires-group"></g>
+    </svg>
+
+    <!-- Canvas for Floating Particle Packets -->
+    <canvas id="particles-canvas" class="absolute inset-0 pointer-events-none z-20" style="min-width: 1240px; min-height: 840px;"></canvas>
+
+    <!-- ================= NODE GRAPH CONTAINER ================= -->
+    <div id="graph-container" class="relative z-30 w-[1200px] h-[780px] grid grid-cols-12 grid-rows-12 gap-4 pointer-events-auto">
+
+      <!-- ================= LAYER 1: CLIENT ACCESS TIER (Col 1-2) ================= -->
+      <div class="col-span-2 row-span-12 flex flex-col justify-around p-3 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-sm relative">
+        <div class="absolute -top-3 left-4 px-2.5 py-0.5 bg-slate-800 text-[10px] font-mono font-bold tracking-wider text-slate-300 rounded border border-slate-700">
+          TIER 1: CLIENTS & APPS
+        </div>
+
+        <!-- Node: Web App (Next.js) -->
+        <div id="node-web-client" onclick="selectNode('web-client')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-emerald-400 transition-all shadow-md hover:shadow-emerald-500/10">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="globe" class="w-4 h-4 text-cyan-400"></i> Web SPA (Next.js)
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 flex items-center justify-between font-mono">
+            <span>React 18 / SSR</span>
+            <span class="text-emerald-400">99.98%</span>
+          </div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between">
+            <span>RPS: <strong class="text-slate-300 node-rps">540</strong></span>
+            <span>Lat: <strong class="text-slate-300">12ms</strong></span>
+          </div>
+        </div>
+
+        <!-- Node: Mobile App (iOS / Android) -->
+        <div id="node-mobile-client" onclick="selectNode('mobile-client')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-emerald-400 transition-all shadow-md hover:shadow-emerald-500/10">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i> Mobile (Flutter)
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 flex items-center justify-between font-mono">
+            <span>iOS & Android</span>
+            <span class="text-emerald-400">100%</span>
+          </div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between">
+            <span>RPS: <strong class="text-slate-300 node-rps">680</strong></span>
+            <span>Lat: <strong class="text-slate-300">18ms</strong></span>
+          </div>
+        </div>
+
+        <!-- Node: Partner / IoT Ingest -->
+        <div id="node-iot-client" onclick="selectNode('iot-client')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-emerald-400 transition-all shadow-md hover:shadow-emerald-500/10">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="terminal" class="w-4 h-4 text-violet-400"></i> Partner & B2B API
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 flex items-center justify-between font-mono">
+            <span>mTLS / REST</span>
+            <span class="text-emerald-400">99.9%</span>
+          </div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between">
+            <span>RPS: <strong class="text-slate-300 node-rps">200</strong></span>
+            <span>Lat: <strong class="text-slate-300">9ms</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LAYER 2: EDGE PERIMETER & GATEWAY (Col 3-4) ================= -->
+      <div class="col-span-2 row-span-12 flex flex-col justify-around p-3 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-sm relative">
+        <div class="absolute -top-3 left-4 px-2.5 py-0.5 bg-slate-800 text-[10px] font-mono font-bold tracking-wider text-slate-300 rounded border border-slate-700">
+          TIER 2: EDGE & SECURITY
+        </div>
+
+        <!-- Node: Cloudflare CDN & WAF -->
+        <div id="node-cdn-edge" onclick="selectNode('cdn-edge')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-amber-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i> Cloudflare Edge
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">WAF / DDoS / Anycast DNS</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between">
+            <span>Cache: <strong class="text-emerald-400">84.2%</strong></span>
+            <span>Blocked: <strong class="text-rose-400">12 rps</strong></span>
+          </div>
+        </div>
+
+        <!-- Node: API Gateway & Envoy -->
+        <div id="node-api-gateway" onclick="selectNode('api-gateway')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-cyan-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="route" class="w-4 h-4 text-cyan-400"></i> Kong / Envoy GW
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">Rate Limiting / Routing</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between">
+            <span>Tokens: <strong class="text-slate-300">10k/min</strong></span>
+            <span>SSL: <strong class="text-emerald-400">TLS 1.3</strong></span>
+          </div>
+        </div>
+
+        <!-- Node: Auth & Identity (OAuth2 / OIDC) -->
+        <div id="node-auth-service" onclick="selectNode('auth-service')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-indigo-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="key" class="w-4 h-4 text-indigo-400"></i> Auth & Identity
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">OAuth2 / JWT Verifier</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between">
+            <span>Active Tokens: <strong class="text-slate-300">42k</strong></span>
+            <span>JWKS: <strong class="text-emerald-400">Cached</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LAYER 3: CORE MICROSERVICES TIER (Col 5-7) ================= -->
+      <div class="col-span-3 row-span-12 flex flex-col justify-around p-3 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-sm relative">
+        <div class="absolute -top-3 left-4 px-2.5 py-0.5 bg-slate-800 text-[10px] font-mono font-bold tracking-wider text-slate-300 rounded border border-slate-700">
+          TIER 3: CORE SERVICES (K8S PODS)
+        </div>
+
+        <!-- Node: Order Service (Go) -->
+        <div id="node-order-service" onclick="selectNode('order-service')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-emerald-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="shopping-cart" class="w-4 h-4 text-emerald-400"></i> Order Service (Go)
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">gRPC & REST / Saga Pattern</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 grid grid-cols-3 gap-1">
+            <span>Pods: <strong class="text-slate-200">8</strong></span>
+            <span>CPU: <strong class="text-emerald-400 node-cpu">34%</strong></span>
+            <span>RAM: <strong class="text-slate-200">1.2G</strong></span>
+          </div>
+        </div>
+
+        <!-- Node: Payment Orchestrator (Rust) -->
+        <div id="node-payment-service" onclick="selectNode('payment-service')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-rose-400 transition-all shadow-md relative">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="credit-card" class="w-4 h-4 text-cyan-400"></i> Payment Gateway (Rust)
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">PCI-DSS / Idempotency</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 grid grid-cols-3 gap-1">
+            <span>Pods: <strong class="text-slate-200">6</strong></span>
+            <span>CPU: <strong class="text-emerald-400 node-cpu">28%</strong></span>
+            <span>Succ: <strong class="text-emerald-400">99.9%</strong></span>
+          </div>
+        </div>
+
+        <!-- Node: Catalog & Inventory (Node.js) -->
+        <div id="node-inventory-service" onclick="selectNode('inventory-service')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-amber-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="boxes" class="w-4 h-4 text-amber-400"></i> Inventory Service
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">Stock Locks / Realtime sync</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 grid grid-cols-3 gap-1">
+            <span>Pods: <strong class="text-slate-200">5</strong></span>
+            <span>CPU: <strong class="text-emerald-400 node-cpu">41%</strong></span>
+            <span>Locks: <strong class="text-cyan-400">12</strong></span>
+          </div>
+        </div>
+
+        <!-- Node: Notification & WebSockets -->
+        <div id="node-notification-service" onclick="selectNode('notification-service')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-purple-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="bell-ring" class="w-4 h-4 text-purple-400"></i> Notification Hub
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">WebSockets & Push API</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 grid grid-cols-3 gap-1">
+            <span>WS: <strong class="text-slate-200">18.4k</strong></span>
+            <span>CPU: <strong class="text-emerald-400 node-cpu">22%</strong></span>
+            <span>Queue: <strong class="text-slate-200">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LAYER 4: ASYNC EVENT BUS & QUEUES (Col 8-9) ================= -->
+      <div class="col-span-2 row-span-12 flex flex-col justify-around p-3 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-sm relative">
+        <div class="absolute -top-3 left-4 px-2.5 py-0.5 bg-slate-800 text-[10px] font-mono font-bold tracking-wider text-slate-300 rounded border border-slate-700">
+          TIER 4: EVENT STREAMING
+        </div>
+
+        <!-- Node: Kafka Cluster -->
+        <div id="node-kafka-cluster" onclick="selectNode('kafka-cluster')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-purple-500/60 hover:border-purple-400 transition-all shadow-lg shadow-purple-500/10">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-purple-300 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-purple-400"></i> Apache Kafka
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">3 Brokers / KRaft Mode</div>
+          <div class="mt-2 text-[10px] text-slate-400 border-t border-slate-800 pt-1 space-y-1">
+            <div class="flex justify-between">
+              <span>Topic: orders</span>
+              <span class="text-purple-300 font-mono">480 msg/s</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Topic: payments</span>
+              <span class="text-purple-300 font-mono">310 msg/s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Node: Redis PubSub & Cache -->
+        <div id="node-redis-cluster" onclick="selectNode('redis-cluster')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-rose-500/50 hover:border-rose-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-rose-300 flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-4 h-4 text-rose-400"></i> Redis Cluster
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">Distributed In-Memory</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between font-mono">
+            <span>Hit Ratio: <strong class="text-emerald-400">96.8%</strong></span>
+            <span>Mem: <strong class="text-slate-300">6.4GB</strong></span>
+          </div>
+        </div>
+
+        <!-- Node: Async Background Workers -->
+        <div id="node-async-workers" onclick="selectNode('async-workers')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-cyan-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i> Worker Pool
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">Celery / Go Consumers</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between font-mono">
+            <span>Concurrency: <strong class="text-slate-300">64</strong></span>
+            <span>Lag: <strong class="text-emerald-400">0 ms</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= LAYER 5: PERSISTENCE & STORAGE (Col 10-12) ================= -->
+      <div class="col-span-3 row-span-12 flex flex-col justify-around p-3 rounded-2xl bg-slate-900/40 border border-slate-800/80 backdrop-blur-sm relative">
+        <div class="absolute -top-3 left-4 px-2.5 py-0.5 bg-slate-800 text-[10px] font-mono font-bold tracking-wider text-slate-300 rounded border border-slate-700">
+          TIER 5: STORAGE & OBSERVABILITY
+        </div>
+
+        <!-- Node: PostgreSQL Cluster -->
+        <div id="node-postgres-db" onclick="selectNode('postgres-db')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-blue-500/60 hover:border-blue-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-blue-300 flex items-center gap-1.5">
+              <i data-lucide="database" class="w-4 h-4 text-blue-400"></i> PostgreSQL Primary
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">Patroni HA / WAL Replica</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between font-mono">
+            <span>Active Conn: <strong class="text-slate-300">184/300</strong></span>
+            <span>Replica Lag: <strong class="text-emerald-400">2ms</strong></span>
+          </div>
+        </div>
+
+        <!-- Node: Elasticsearch / Search Engine -->
+        <div id="node-search-db" onclick="selectNode('search-db')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-emerald-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="search" class="w-4 h-4 text-emerald-400"></i> OpenSearch Cluster
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">Catalog Fulltext & Logs</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between font-mono">
+            <span>Docs: <strong class="text-slate-300">4.8M</strong></span>
+            <span>Query: <strong class="text-emerald-400">8ms</strong></span>
+          </div>
+        </div>
+
+        <!-- Node: S3 Object Storage -->
+        <div id="node-s3-storage" onclick="selectNode('s3-storage')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-amber-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="hard-drive" class="w-4 h-4 text-amber-400"></i> AWS S3 Storage
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">Invoices, Assets & Backups</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between font-mono">
+            <span>Size: <strong class="text-slate-300">14.2 TB</strong></span>
+            <span>Uptime: <strong class="text-emerald-400">99.99%</strong></span>
+          </div>
+        </div>
+
+        <!-- Node: Telemetry & Monitoring (Prometheus/Jaeger) -->
+        <div id="node-telemetry" onclick="selectNode('telemetry')" class="arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-cyan-500/40 hover:border-cyan-400 transition-all shadow-md">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+              <i data-lucide="activity" class="w-4 h-4 text-cyan-400"></i> Prometheus & Jaeger
+            </span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator"></span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-mono">OTel Tracing & Metrics</div>
+          <div class="mt-2 text-[10px] text-slate-500 border-t border-slate-800 pt-1 flex justify-between font-mono">
+            <span>Traces/s: <strong class="text-cyan-300">1.2k</strong></span>
+            <span>Alerts: <strong class="text-emerald-400">0 Active</strong></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ================= FLOATING ACTION & LIVE CONSOLE DOCK ================= -->
+  <div class="h-44 border-t border-surface-border bg-surface-card/95 backdrop-blur-md px-6 py-3 flex flex-col md:flex-row gap-4 z-40">
+    
+    <!-- Left: Distributed Trace Live Waterfall -->
+    <div class="flex-1 flex flex-col bg-slate-950/80 rounded-xl border border-slate-800 p-3 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="git-commit" class="w-4 h-4 text-cyan-400"></i>
+          <span class="text-xs font-bold text-slate-200">Distributed Trace Timeline (OpenTelemetry Span)</span>
+          <span id="trace-id-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">Trace: idle</span>
+        </div>
+        <span class="text-[10px] text-slate-400 font-mono">Total Latency: <strong id="trace-total-latency" class="text-emerald-400">-- ms</strong></span>
+      </div>
+
+      <!-- Spans Container -->
+      <div id="spans-container" class="flex-1 overflow-y-auto space-y-1 font-mono text-[11px]">
+        <div class="text-slate-500 italic py-2 text-center text-xs">Klik tombol "Simulasikan Transaksi" untuk merekam jejak panggilan microservices end-to-end...</div>
+      </div>
+    </div>
+
+    <!-- Right: Real-time Incident & Operational Log -->
+    <div class="w-full md:w-96 flex flex-col bg-slate-950/80 rounded-xl border border-slate-800 p-3 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+          <span class="text-xs font-bold text-slate-200">System Event Stream</span>
+        </div>
+        <button onclick="clearEventLogs()" class="text-[10px] text-slate-400 hover:text-slate-200">Bersihkan</button>
+      </div>
+      <div id="event-logs" class="flex-1 overflow-y-auto space-y-1 font-mono text-[11px] text-slate-300">
+        <div class="text-slate-500">[00:00:01] System topology initialized with 14 active nodes.</div>
+        <div class="text-slate-500">[00:00:02] Ingress WAF and Kong Gateway routing healthy.</div>
+        <div class="text-emerald-400/90">[00:00:03] Service mesh mutual TLS handshake verified.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= COMPONENT INSPECTOR DRAWER (OFF-CANVAS) ================= -->
+  <aside id="inspector-drawer" class="fixed top-0 right-0 bottom-0 w-96 bg-surface-card border-l border-surface-border shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="p-5 border-b border-surface-border flex items-center justify-between bg-slate-900/60">
+      <div class="flex items-center gap-2.5">
+        <div id="drawer-icon" class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+          <i data-lucide="server" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h3 id="drawer-title" class="text-sm font-bold text-white">Component Name</h3>
+          <p id="drawer-category" class="text-[10px] text-slate-400 font-mono">Microservice • Tier 3</p>
+        </div>
+      </div>
+      <button onclick="closeInspector()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-6 text-xs">
+      
+      <!-- Operational Actions: Kill / Recover Node -->
+      <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2.5">
+        <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider block">Kontrol Kegagalan (Chaos Testing)</span>
+        <div class="flex gap-2">
+          <button id="drawer-btn-crash" onclick="toggleNodeCrashState()" class="flex-1 py-2 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-medium transition-colors flex items-center justify-center gap-1.5">
+            <i data-lucide="power-off" class="w-3.5 h-3.5"></i>
+            <span>Matikan Node</span>
+          </button>
+          <button id="drawer-btn-recover" onclick="recoverCurrentNode()" class="flex-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors flex items-center justify-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Pulihkan</span>
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-400 leading-relaxed">
+          Menguji toleransi kegagalan (*fault tolerance*), *circuit breaker*, dan *graceful degradation* pada komponen terkait.
+        </p>
+      </div>
+
+      <!-- Realtime Telemetry Stats -->
+      <div>
+        <h4 class="font-bold text-slate-300 mb-2 flex items-center justify-between">
+          <span>Telemetri & Metrik Komponen</span>
+          <span id="drawer-health-tag" class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300">HEALTHY</span>
+        </h4>
+        <div class="grid grid-cols-2 gap-2 text-mono">
+          <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800">
+            <span class="text-slate-400 text-[10px] block">CPU UTILIZATION</span>
+            <span id="drawer-cpu" class="text-sm font-bold text-white">34%</span>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
+              <div id="drawer-cpu-bar" class="bg-emerald-500 h-full" style="width: 34%"></div>
+            </div>
+          </div>
+          <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800">
+            <span class="text-slate-400 text-[10px] block">MEMORY USAGE</span>
+            <span id="drawer-mem" class="text-sm font-bold text-white">1.2 GB / 2GB</span>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-1.5 overflow-hidden">
+              <div id="drawer-mem-bar" class="bg-cyan-500 h-full" style="width: 60%"></div>
+            </div>
+          </div>
+          <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800">
+            <span class="text-slate-400 text-[10px] block">CURRENT LOAD</span>
+            <span id="drawer-rps" class="text-sm font-bold text-cyan-400">540 req/s</span>
+          </div>
+          <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-800">
+            <span class="text-slate-400 text-[10px] block">REPLICA PODS</span>
+            <span id="drawer-replicas" class="text-sm font-bold text-slate-200">8 Pods</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tech Specifications -->
+      <div>
+        <h4 class="font-bold text-slate-300 mb-2">Spesifikasi Teknologi</h4>
+        <div class="p-3 bg-slate-900 rounded-lg border border-slate-800 space-y-2 text-[11px]">
+          <div class="flex justify-between border-b border-slate-800/80 pb-1">
+            <span class="text-slate-400">Runtime / Bahasa:</span>
+            <span id="drawer-tech-runtime" class="font-mono text-slate-200">Go 1.22 (Gin / gRPC)</span>
+          </div>
+          <div class="flex justify-between border-b border-slate-800/80 pb-1">
+            <span class="text-slate-400">Protokol Komunikasi:</span>
+            <span id="drawer-tech-protocol" class="font-mono text-slate-200">HTTP/2, gRPC, Protobuf</span>
+          </div>
+          <div class="flex justify-between border-b border-slate-800/80 pb-1">
+            <span class="text-slate-400">Orkestrasi:</span>
+            <span id="drawer-tech-deploy" class="font-mono text-slate-200">Kubernetes HPA, Istio Mesh</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Ketergantungan:</span>
+            <span id="drawer-tech-deps" class="font-mono text-cyan-400">Postgres, Redis, Kafka</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description / Role -->
+      <div>
+        <h4 class="font-bold text-slate-300 mb-1">Peran dalam Arsitektur</h4>
+        <p id="drawer-desc" class="text-slate-400 leading-relaxed text-[11px] bg-slate-900/50 p-3 rounded-lg border border-slate-800/60">
+          Mengelola pembuatan pesanan, verifikasi ketersediaan stok produk, dan mempublikasikan event pesanan ke Apache Kafka.
+        </p>
+      </div>
+
+      <!-- Live Stream Logs from this node -->
+      <div>
+        <h4 class="font-bold text-slate-300 mb-2 flex items-center justify-between">
+          <span>Log Konsol Komponen</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </h4>
+        <div id="drawer-live-logs" class="bg-black/90 p-3 rounded-lg font-mono text-[10px] text-emerald-400 h-28 overflow-y-auto space-y-1">
+          <!-- Logs inserted dynamically -->
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ================= CHAOS EXPERIMENTS MODAL ================= -->
+  <div id="chaos-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-surface-card border border-rose-500/40 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+        <div class="flex items-center gap-2">
+          <div class="p-2 rounded-lg bg-rose-500/20 text-rose-400">
+            <i data-lucide="bomb" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Pusat Rekayasa Kegagalan (Chaos Testing)</h3>
+            <p class="text-xs text-slate-400">Simulasikan insiden produksi untuk memvalidasi resiliensi arsitektur</p>
+          </div>
+        </div>
+        <button onclick="toggleChaosMenu()" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <!-- Scenario 1: Kill Payment Gateway -->
+        <div class="p-3 bg-slate-900 rounded-xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-white flex items-center gap-1.5">
+              <span>Skenario A: Putuskan Payment Gateway</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] bg-rose-500/20 text-rose-300">Paling Kritis</span>
+            </div>
+            <p class="text-slate-400 text-[11px] mt-0.5">Mematikan Pod Payment untuk melihat mekanisme antrean Kafka & circuit breaker.</p>
+          </div>
+          <button onclick="executeChaosScenario('payment')" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white font-medium rounded-lg shrink-0">
+            Jalankan
+          </button>
+        </div>
+
+        <!-- Scenario 2: Redis Cache Eviction / Outage -->
+        <div class="p-3 bg-slate-900 rounded-xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-white flex items-center gap-1.5">
+              <span>Skenario B: Redis Cache Outage</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] bg-amber-500/20 text-amber-300">Cache Stampede</span>
+            </div>
+            <p class="text-slate-400 text-[11px] mt-0.5">Semua request langsung menghantam PostgreSQL DB utama.</p>
+          </div>
+          <button onclick="executeChaosScenario('redis')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white font-medium rounded-lg shrink-0">
+            Jalankan
+          </button>
+        </div>
+
+        <!-- Scenario 3: DDoS Traffic Surge -->
+        <div class="p-3 bg-slate-900 rounded-xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-white flex items-center gap-1.5">
+              <span>Skenario C: 10x DDoS Traffic Spike</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] bg-cyan-500/20 text-cyan-300">Rate Limiter</span>
+            </div>
+            <p class="text-slate-400 text-[11px] mt-0.5">Banjir trafik 15,000 req/s untuk menguji mitigasi Cloudflare & Gateway.</p>
+          </div>
+          <button onclick="executeChaosScenario('ddos')" class="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white font-medium rounded-lg shrink-0">
+            Jalankan
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 pt-3 border-t border-slate-800 flex justify-end">
+        <button onclick="resetSystemState(); toggleChaosMenu()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium">
+          Pulihkan Semua ke Kondisi Normal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MERMAID.JS EXPORT MODAL ================= -->
+  <div id="mermaid-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-surface-card border border-surface-border rounded-2xl max-w-2xl w-full p-6 shadow-2xl relative">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="file-code" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="text-base font-bold text-white">Ekspor Kode Diagram (Mermaid.js)</h3>
+        </div>
+        <button onclick="closeMermaidModal()" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400 mb-3">
+        Kode di bawah ini kompatibel untuk disalin ke GitHub Markdown, Notion, Obsidian, atau Mermaid Live Editor.
+      </p>
+
+      <div class="relative">
+        <textarea id="mermaid-code-textarea" readonly class="w-full h-64 bg-slate-950 text-emerald-400 font-mono text-xs p-4 rounded-xl border border-slate-800 resize-none focus:outline-none"></textarea>
+        <button onclick="copyMermaidCode()" class="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs flex items-center gap-1.5 shadow">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span id="copy-btn-label">Salin Kode</span>
+        </button>
+      </div>
+
+      <div class="mt-4 flex justify-end">
+        <button onclick="closeMermaidModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-medium">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION CONTAINER ================= -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ================= SYSTEM ARCHITECTURE SCRIPT ================= -->
+  <script>
+    /* =========================================================
+       1. DATA DEFINITIONS & TOPOLOGY CONFIGURATION
+       ========================================================= */
+    const systemNodes = {
+      'web-client': {
+        name: 'Web SPA (Next.js)',
+        tier: 'Tier 1 • Client',
+        icon: 'globe',
+        status: 'healthy',
+        runtime: 'React 18 / Node.js SSR',
+        protocol: 'HTTPS, WebSocket WSS',
+        deploy: 'Vercel Global Edge CDN',
+        deps: 'Cloudflare WAF',
+        cpu: 18,
+        mem: '512 MB',
+        rps: 540,
+        replicas: 12,
+        desc: 'Aplikasi frontend pengguna berbasis browser yang memfasilitasi penelusuran katalog produk, keranjang belanja, dan pembayaran instan.'
+      },
+      'mobile-client': {
+        name: 'Mobile App (Flutter)',
+        tier: 'Tier 1 • Client',
+        icon: 'smartphone',
+        status: 'healthy',
+        runtime: 'Dart / Flutter Engine',
+        protocol: 'HTTP/2, gRPC-Web',
+        deploy: 'Apple App Store / Google Play',
+        deps: 'Cloudflare WAF',
+        cpu: 14,
+        mem: '320 MB',
+        rps: 680,
+        replicas: 1,
+        desc: 'Aplikasi mobile native yang berkomunikasi secara terenkripsi menggunakan token autentikasi biometrik dan push notifications.'
+      },
+      'iot-client': {
+        name: 'Partner & B2B API',
+        tier: 'Tier 1 • Ingest',
+        icon: 'terminal',
+        status: 'healthy',
+        runtime: 'External B2B Systems',
+        protocol: 'mTLS, Webhooks, REST',
+        deploy: 'Whitelisted External CIDR',
+        deps: 'API Gateway',
+        cpu: 24,
+        mem: '256 MB',
+        rps: 200,
+        replicas: 1,
+        desc: 'Integrasi sistem pihak ketiga dan terminal POS toko fisik untuk sinkronisasi inventaris dan pemrosesan pesanan grosir.'
+      },
+      'cdn-edge': {
+        name: 'Cloudflare CDN & WAF',
+        tier: 'Tier 2 • Edge Security',
+        icon: 'shield-check',
+        status: 'healthy',
+        runtime: 'Cloudflare Workers (V8)',
+        protocol: 'QUIC / HTTP/3, TLS 1.3',
+        deploy: '310+ Global PoPs (Anycast)',
+        deps: 'Kong / Envoy Gateway',
+        cpu: 12,
+        mem: 'Distributed',
+        rps: 1420,
+        replicas: 'Global',
+        desc: 'Garis pertahanan pertama terhadap serangan DDoS, inspeksi botnet berbahaya, mitigasi injeksi SQL/XSS, dan caching aset statis.'
+      },
+      'api-gateway': {
+        name: 'Kong / Envoy API Gateway',
+        tier: 'Tier 2 • Ingress Control',
+        icon: 'route',
+        status: 'healthy',
+        runtime: 'Envoy Proxy / Lua C-Modules',
+        protocol: 'HTTP/2 to gRPC Transcoding',
+        deploy: 'Kubernetes Ingress (DaemonSet)',
+        deps: 'Auth Service, Core Services',
+        cpu: 31,
+        mem: '1.8 GB',
+        rps: 1420,
+        replicas: 6,
+        desc: 'Mengatur orkestrasi perutean request, pembatasan kuota (*rate limiting*), terminasi SSL sertifikat, dan pelacakan jejak terdistribusi.'
+      },
+      'auth-service': {
+        name: 'Auth & Identity Service',
+        tier: 'Tier 2 • Security',
+        icon: 'key',
+        status: 'healthy',
+        runtime: 'Go 1.22 (OAuth2 / OIDC)',
+        protocol: 'gRPC Internal, JSON Web Tokens',
+        deploy: 'K8s Deployment (3 AZs)',
+        deps: 'Redis Cluster',
+        cpu: 22,
+        mem: '768 MB',
+        rps: 410,
+        replicas: 4,
+        desc: 'Menerbitkan dan memvalidasi JSON Web Tokens (JWT), manajemen sesi login SSO, verifikasi hak akses role-based access control (RBAC).'
+      },
+      'order-service': {
+        name: 'Order Service',
+        tier: 'Tier 3 • Core Business',
+        icon: 'shopping-cart',
+        status: 'healthy',
+        runtime: 'Go 1.22 (Gin Framework)',
+        protocol: 'gRPC Internal, REST API',
+        deploy: 'Kubernetes Cluster (HPA 8-24 pods)',
+        deps: 'PostgreSQL, Kafka, Redis',
+        cpu: 34,
+        mem: '1.2 GB',
+        rps: 480,
+        replicas: 8,
+        desc: 'Mengatur alur transaksi checkout, validasi aturan bisnis belanja, dan mengoordinasikan pola terdistribusi Saga.'
+      },
+      'payment-service': {
+        name: 'Payment Gateway Service',
+        tier: 'Tier 3 • Core Business',
+        icon: 'credit-card',
+        status: 'healthy',
+        runtime: 'Rust (Tokio Async Runtime)',
+        protocol: 'gRPC, TLS mTLS External Bank API',
+        deploy: 'Isolated PCI-DSS Compliant Cluster',
+        deps: 'Postgres, Kafka, Stripe/Bank',
+        cpu: 28,
+        mem: '650 MB',
+        rps: 310,
+        replicas: 6,
+        desc: 'Memproses transaksi perbankan dan kartu kredit secara aman dengan kunci idempoten (*idempotency key*) untuk mencegah tagihan ganda.'
+      },
+      'inventory-service': {
+        name: 'Catalog & Inventory Service',
+        tier: 'Tier 3 • Core Business',
+        icon: 'boxes',
+        status: 'healthy',
+        runtime: 'Node.js 20 (Fastify)',
+        protocol: 'REST, gRPC, Redis Pub/Sub',
+        deploy: 'Kubernetes (HPA 5 pods)',
+        deps: 'Redis Cluster, PostgreSQL, OpenSearch',
+        cpu: 41,
+        mem: '1.4 GB',
+        rps: 620,
+        replicas: 5,
+        desc: 'Menyimpan dan mengelola stok fisik produk, penguncian kuota barang saat checkout, dan sinkronisasi indeks katalog belanja.'
+      },
+      'notification-service': {
+        name: 'Notification Hub',
+        tier: 'Tier 3 • Core Business',
+        icon: 'bell-ring',
+        status: 'healthy',
+        runtime: 'Python 3.12 (FastAPI / Celery)',
+        protocol: 'WebSockets, FCM, SendGrid SMTP',
+        deploy: 'Kubernetes Workers',
+        deps: 'Kafka Consumer, Redis',
+        cpu: 22,
+        mem: '980 MB',
+        rps: 190,
+        replicas: 4,
+        desc: 'Mengirimkan notifikasi push real-time ke aplikasi ponsel, konfirmasi email receipt, dan update status pesanan via WebSocket.'
+      },
+      'kafka-cluster': {
+        name: 'Apache Kafka Event Bus',
+        tier: 'Tier 4 • Streaming Infrastructure',
+        icon: 'layers',
+        status: 'healthy',
+        runtime: 'Kafka 3.7 (KRaft Quorum)',
+        protocol: 'Kafka Binary Protocol',
+        deploy: 'StatefulSet with NVMe SSD (3 Brokers)',
+        deps: 'Consumers & Producers',
+        cpu: 48,
+        mem: '8.0 GB',
+        rps: 1100,
+        replicas: 3,
+        desc: 'Tulang punggung event-driven messaging berkecepatan tinggi yang memisahkan dependensi langsung antar layanan mikro.'
+      },
+      'redis-cluster': {
+        name: 'Redis Distributed Cache',
+        tier: 'Tier 4 • Caching & PubSub',
+        icon: 'zap',
+        status: 'healthy',
+        runtime: 'Redis 7.2 Cluster Mode',
+        protocol: 'RESP Protocol',
+        deploy: '6 Nodes (3 Master, 3 Replica)',
+        deps: 'All Microservices',
+        cpu: 25,
+        mem: '6.4 GB',
+        rps: 3200,
+        replicas: 6,
+        desc: 'Menyimpan sesi pengguna, data stok katalog yang sering diakses, dan menyediakan kunci mutex terdistribusi (*Redlock*).'
+      },
+      'async-workers': {
+        name: 'Async Background Workers',
+        tier: 'Tier 4 • Background Tasks',
+        icon: 'cpu',
+        status: 'healthy',
+        runtime: 'Go / Python Celery Workers',
+        protocol: 'Kafka Consumer Groups',
+        deploy: 'Kubernetes Autoscaling Workers',
+        deps: 'Kafka, S3, PostgreSQL',
+        cpu: 38,
+        mem: '2.1 GB',
+        rps: 240,
+        replicas: 10,
+        desc: 'Memproses laporan faktur PDF, kompresi gambar aset, audit log berkala, dan rekonsiliasi data perbankan di luar antrean utama.'
+      },
+      'postgres-db': {
+        name: 'PostgreSQL Relational DB',
+        tier: 'Tier 5 • Relational Store',
+        icon: 'database',
+        status: 'healthy',
+        runtime: 'PostgreSQL 16 (Patroni HA)',
+        protocol: 'PostgreSQL Wire Protocol',
+        deploy: 'Primary + 2 Read Replicas (NVMe)',
+        deps: 'PgBouncer Connection Pooler',
+        cpu: 52,
+        mem: '16.0 GB',
+        rps: 820,
+        replicas: 3,
+        desc: 'Penyimpanan data relasional berintegritas tinggi (ACID) untuk akun pelanggan, ledger transaksi keuangan, dan arsip pesanan.'
+      },
+      'search-db': {
+        name: 'OpenSearch Search Engine',
+        tier: 'Tier 5 • Text & Analytics',
+        icon: 'search',
+        status: 'healthy',
+        runtime: 'OpenSearch 2.12',
+        protocol: 'REST / JSON HTTP/2',
+        deploy: '3 Node Cluster',
+        deps: 'Inventory Service, Logstash',
+        cpu: 44,
+        mem: '12.0 GB',
+        rps: 310,
+        replicas: 3,
+        desc: 'Mesin pencarian katalog dengan filter multi-kategori instan serta agregasi penelusuran log aplikasi terpusat.'
+      },
+      's3-storage': {
+        name: 'AWS S3 Object Store',
+        tier: 'Tier 5 • Unstructured Assets',
+        icon: 'hard-drive',
+        status: 'healthy',
+        runtime: 'Amazon S3 Standard / MinIO',
+        protocol: 'HTTPS REST S3 API',
+        deploy: 'Multi-Region High Durability (99.999999999%)',
+        deps: 'Worker Pool, Web Clients',
+        cpu: 8,
+        mem: 'Cloud Native',
+        rps: 180,
+        replicas: 'Managed',
+        desc: 'Penyimpanan objek tanpa batas untuk bukti bayar, foto produk resolusi tinggi, dan cadangan basis data otomatis harian.'
+      },
+      'telemetry': {
+        name: 'Prometheus & Jaeger APM',
+        tier: 'Tier 5 • Observability Mesh',
+        icon: 'activity',
+        status: 'healthy',
+        runtime: 'Prometheus, Grafana, Jaeger OTel',
+        protocol: 'OTLP gRPC, Pull Scrape Metrics',
+        deploy: 'Dedicated Monitoring Pods',
+        deps: 'All Microservices Daemon',
+        cpu: 32,
+        mem: '6.0 GB',
+        rps: 1200,
+        replicas: 2,
+        desc: 'Memantau metrik performa sistem secara live, mengumpulkan jejak span distributed tracing, dan memicu peringatan otomatis saat insiden.'
+      }
+    };
+
+    // Connections between nodes (From -> To with path categories)
+    const connections = [
+      // Client to Edge
+      { from: 'web-client', to: 'cdn-edge', type: 'order' },
+      { from: 'mobile-client', to: 'cdn-edge', type: 'order' },
+      { from: 'iot-client', to: 'api-gateway', type: 'order' },
+
+      // Edge to Gateway & Auth
+      { from: 'cdn-edge', to: 'api-gateway', type: 'order' },
+      { from: 'api-gateway', to: 'auth-service', type: 'order' },
+
+      // Gateway to Core Services
+      { from: 'api-gateway', to: 'order-service', type: 'order' },
+      { from: 'api-gateway', to: 'inventory-service', type: 'data' },
+      { from: 'api-gateway', to: 'notification-service', type: 'order' },
+
+      // Core Services Inter-Communication & Storage
+      { from: 'order-service', to: 'payment-service', type: 'order' },
+      { from: 'order-service', to: 'inventory-service', type: 'order' },
+      { from: 'order-service', to: 'kafka-cluster', type: 'data' },
+      { from: 'payment-service', to: 'kafka-cluster', type: 'data' },
+      
+      // Cache connections
+      { from: 'auth-service', to: 'redis-cluster', type: 'data' },
+      { from: 'inventory-service', to: 'redis-cluster', type: 'data' },
+      { from: 'order-service', to: 'redis-cluster', type: 'data' },
+
+      // Async event bus to consumers
+      { from: 'kafka-cluster', to: 'notification-service', type: 'data' },
+      { from: 'kafka-cluster', to: 'async-workers', type: 'data' },
+
+      // Persistence Tier
+      { from: 'order-service', to: 'postgres-db', type: 'order' },
+      { from: 'payment-service', to: 'postgres-db', type: 'order' },
+      { from: 'inventory-service', to: 'postgres-db', type: 'data' },
+      { from: 'inventory-service', to: 'search-db', type: 'data' },
+      { from: 'async-workers', to: 's3-storage', type: 'data' },
+
+      // Observability Mesh
+      { from: 'api-gateway', to: 'telemetry', type: 'observability' },
+      { from: 'order-service', to: 'telemetry', type: 'observability' },
+      { from: 'payment-service', to: 'telemetry', type: 'observability' },
+      { from: 'kafka-cluster', to: 'telemetry', type: 'observability' }
+    ];
+
+    let currentNodeSelected = 'order-service';
+    let currentFilter = 'all';
+    let loadMultiplier = 1;
+    let particlesEnabled = true;
+    let particleList = [];
+    let animationFrameId = null;
+
+    /* =========================================================
+       2. DRAWING SVG WIRES & CONNECTORS
+       ========================================================= */
+    function renderWires() {
+      const wiresGroup = document.getElementById('wires-group');
+      if (!wiresGroup) return;
+      wiresGroup.innerHTML = '';
+
+      const svgRect = document.getElementById('architecture-svg-wires').getBoundingClientRect();
+
+      connections.forEach((conn, index) => {
+        const fromEl = document.getElementById(`node-${conn.from}`);
+        const toEl = document.getElementById(`node-${conn.to}`);
+
+        if (!fromEl || !toEl) return;
+
+        const fromRect = fromEl.getBoundingClientRect();
+        const toRect = toEl.getBoundingClientRect();
+
+        // Calculate connection coordinates relative to SVG
+        const x1 = (fromRect.left + fromRect.width) - svgRect.left;
+        const y1 = (fromRect.top + fromRect.height / 2) - svgRect.top;
+        const x2 = toRect.left - svgRect.left;
+        const y2 = (toRect.top + toRect.height / 2) - svgRect.top;
+
+        // Cubic Bezier curve control points
+        const dx = Math.abs(x2 - x1) * 0.55;
+        const cx1 = x1 + dx;
+        const cy1 = y1;
+        const cx2 = x2 - dx;
+        const cy2 = y2;
+
+        const pathD = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
+
+        // Node health status check
+        const fromNode = systemNodes[conn.from];
+        const toNode = systemNodes[conn.to];
+        const hasFailure = (fromNode && fromNode.status === 'crashed') || (toNode && toNode.status === 'crashed');
+
+        // Check path filter visibility
+        let isFilteredOut = false;
+        if (currentFilter !== 'all') {
+          if (conn.type !== currentFilter) {
+            isFilteredOut = true;
+          }
+        }
+
+        const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        pathEl.setAttribute('d', pathD);
+        pathEl.setAttribute('id', `wire-${conn.from}-${conn.to}`);
+        
+        // Base wire style
+        if (isFilteredOut) {
+          pathEl.setAttribute('stroke', '#1e293b');
+          pathEl.setAttribute('stroke-width', '1.5');
+          pathEl.setAttribute('stroke-opacity', '0.2');
+          pathEl.setAttribute('fill', 'none');
+        } else if (hasFailure) {
+          pathEl.setAttribute('stroke', '#f43f5e');
+          pathEl.setAttribute('stroke-width', '2.5');
+          pathEl.setAttribute('fill', 'none');
+          pathEl.setAttribute('class', 'flow-error');
+          pathEl.setAttribute('filter', 'url(#glow)');
+        } else {
+          pathEl.setAttribute('stroke', conn.type === 'data' ? 'url(#grad-kafka)' : 'url(#grad-active)');
+          pathEl.setAttribute('stroke-width', '2');
+          pathEl.setAttribute('fill', 'none');
+          pathEl.setAttribute('class', 'flow-active');
+          pathEl.setAttribute('stroke-opacity', '0.85');
+        }
+
+        wiresGroup.appendChild(pathEl);
+      });
+    }
+
+    /* =========================================================
+       3. REALTIME PACKET PARTICLES SIMULATION
+       ========================================================= */
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const container = document.querySelector('main');
+      if (!canvas || !container) return;
+      canvas.width = Math.max(container.scrollWidth, 1240);
+      canvas.height = Math.max(container.scrollHeight, 840);
+    }
+
+    class Particle {
+      constructor(conn) {
+        this.conn = conn;
+        this.progress = Math.random(); // 0 to 1
+        this.speed = (0.003 + Math.random() * 0.003) * loadMultiplier;
+        this.size = 2.5 + Math.random() * 2;
+        this.color = conn.type === 'data' ? '#c084fc' : '#38bdf8';
+      }
+
+      update() {
+        this.progress += this.speed;
+        if (this.progress > 1) {
+          this.progress = 0;
+        }
+      }
+
+      draw(svgRect) {
+        const fromEl = document.getElementById(`node-${this.conn.from}`);
+        const toEl = document.getElementById(`node-${this.conn.to}`);
+        if (!fromEl || !toEl) return;
+
+        const fromNode = systemNodes[this.conn.from];
+        const toNode = systemNodes[this.conn.to];
+        const isCrashed = (fromNode && fromNode.status === 'crashed') || (toNode && toNode.status === 'crashed');
+
+        const fromRect = fromEl.getBoundingClientRect();
+        const toRect = toEl.getBoundingClientRect();
+
+        const x1 = (fromRect.left + fromRect.width) - svgRect.left;
+        const y1 = (fromRect.top + fromRect.height / 2) - svgRect.top;
+        const x2 = toRect.left - svgRect.left;
+        const y2 = (toRect.top + toRect.height / 2) - svgRect.top;
+
+        const dx = Math.abs(x2 - x1) * 0.55;
+        const cx1 = x1 + dx;
+        const cy1 = y1;
+        const cx2 = x2 - dx;
+        const cy2 = y2;
+
+        // Bezier formula at t = this.progress
+        const t = this.progress;
+        const invT = 1 - t;
+        const px = (invT ** 3) * x1 + 3 * (invT ** 2) * t * cx1 + 3 * invT * (t ** 2) * cx2 + (t ** 3) * x2;
+        const py = (invT ** 3) * y1 + 3 * (invT ** 2) * t * cy1 + 3 * invT * (t ** 2) * cy2 + (t ** 3) * y2;
+
+        ctx.beginPath();
+        ctx.arc(px, py, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = isCrashed ? '#f43f5e' : this.color;
+        ctx.shadowColor = isCrashed ? '#f43f5e' : this.color;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    function initParticles() {
+      particleList = [];
+      const particleCountPerConnection = 3;
+      connections.forEach(conn => {
+        for (let i = 0; i < particleCountPerConnection; i++) {
+          particleList.push(new Particle(conn));
+        }
+      });
+    }
+
+    function animateParticles() {
+      if (!ctx || !canvas) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (particlesEnabled) {
+        const svgRect = document.getElementById('architecture-svg-wires').getBoundingClientRect();
+        particleList.forEach(p => {
+          if (currentFilter === 'all' || p.conn.type === currentFilter) {
+            p.update();
+            p.draw(svgRect);
+          }
+        });
+      }
+
+      animationFrameId = requestAnimationFrame(animateParticles);
+    }
+
+    /* =========================================================
+       4. NODE SELECTION & INSPECTOR DRAWER
+       ========================================================= */
+    function selectNode(nodeId) {
+      currentNodeSelected = nodeId;
+      const node = systemNodes[nodeId];
+      if (!node) return;
+
+      // Update node border highlight
+      document.querySelectorAll('.arch-node').forEach(el => {
+        el.classList.remove('ring-2', 'ring-emerald-400', 'ring-offset-2', 'ring-offset-slate-900');
+      });
+      const activeEl = document.getElementById(`node-${nodeId}`);
+      if (activeEl) {
+        activeEl.classList.add('ring-2', 'ring-emerald-400', 'ring-offset-2', 'ring-offset-slate-900');
+      }
+
+      // Populate Drawer Details
+      document.getElementById('drawer-title').textContent = node.name;
+      document.getElementById('drawer-category').textContent = `${node.tier} • Protocol: ${node.protocol.split(',')[0]}`;
+      document.getElementById('drawer-desc').textContent = node.desc;
+      document.getElementById('drawer-tech-runtime').textContent = node.runtime;
+      document.getElementById('drawer-tech-protocol').textContent = node.protocol;
+      document.getElementById('drawer-tech-deploy').textContent = node.deploy;
+      document.getElementById('drawer-tech-deps').textContent = node.deps;
+      document.getElementById('drawer-cpu').textContent = `${node.cpu}%`;
+      document.getElementById('drawer-cpu-bar').style.width = `${Math.min(100, node.cpu)}%`;
+      document.getElementById('drawer-mem').textContent = node.mem;
+      document.getElementById('drawer-rps').textContent = `${Math.round(node.rps * loadMultiplier)} req/s`;
+      document.getElementById('drawer-replicas').textContent = typeof node.replicas === 'number' ? `${node.replicas} Pods` : node.replicas;
+
+      // Status tag & button states
+      const healthTag = document.getElementById('drawer-health-tag');
+      const btnCrash = document.getElementById('drawer-btn-crash');
+      const btnRecover = document.getElementById('drawer-btn-recover');
+
+      if (node.status === 'crashed') {
+        healthTag.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-rose-500/20 text-rose-300 font-bold';
+        healthTag.textContent = 'CRASHED (DOWN)';
+        btnCrash.disabled = true;
+        btnCrash.classList.add('opacity-40', 'cursor-not-allowed');
+        btnRecover.disabled = false;
+        btnRecover.classList.remove('opacity-40', 'cursor-not-allowed');
+      } else {
+        healthTag.className = 'px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 font-bold';
+        healthTag.textContent = 'HEALTHY (ACTIVE)';
+        btnCrash.disabled = false;
+        btnCrash.classList.remove('opacity-40', 'cursor-not-allowed');
+        btnRecover.disabled = true;
+        btnRecover.classList.add('opacity-40', 'cursor-not-allowed');
+      }
+
+      // Generate Node-specific live mock logs
+      populateNodeLogs(node);
+
+      // Open drawer
+      const drawer = document.getElementById('inspector-drawer');
+      drawer.classList.remove('translate-x-full');
+      lucide.createIcons();
+    }
+
+    function closeInspector() {
+      const drawer = document.getElementById('inspector-drawer');
+      drawer.classList.add('translate-x-full');
+      document.querySelectorAll('.arch-node').forEach(el => {
+        el.classList.remove('ring-2', 'ring-emerald-400', 'ring-offset-2', 'ring-offset-slate-900');
+      });
+    }
+
+    function populateNodeLogs(node) {
+      const container = document.getElementById('drawer-live-logs');
+      if (!container) return;
+      const timeStr = new Date().toTimeString().split(' ')[0];
+      container.innerHTML = `
+        <div class="text-slate-400">[${timeStr}] Container spawned under k8s pod namespace.</div>
+        <div class="text-emerald-400">[${timeStr}] TLS handshake established via Istio sidecar proxy.</div>
+        <div class="text-slate-300">[${timeStr}] Inbound gRPC channel ready, P99 latency stable.</div>
+        <div class="text-cyan-400">[${timeStr}] Health probe /ready responding with HTTP 200 OK.</div>
+      `;
+    }
+
+    /* =========================================================
+       5. CHAOS ENGINEERING & FAULT SIMULATION
+       ========================================================= */
+    function toggleNodeCrashState() {
+      const node = systemNodes[currentNodeSelected];
+      if (!node) return;
+
+      node.status = 'crashed';
+      const nodeEl = document.getElementById(`node-${currentNodeSelected}`);
+      if (nodeEl) {
+        nodeEl.classList.remove('border-slate-700', 'hover:border-emerald-400');
+        nodeEl.classList.add('border-rose-500', 'bg-rose-950/40');
+        const indicator = nodeEl.querySelector('.status-indicator');
+        if (indicator) {
+          indicator.classList.remove('bg-emerald-400');
+          indicator.classList.add('bg-rose-500', 'animate-ping');
+        }
+      }
+
+      showToast(`⚠️ Node [${node.name}] dimatikan secara paksa (Chaos Injected)`, 'error');
+      addEventLog(`[CHAOS ALERT] ${node.name} failed! Circuit breaker tripped, rerouting traffic.`, 'rose');
+      updateGlobalHUD();
+      selectNode(currentNodeSelected);
+      renderWires();
+    }
+
+    function recoverCurrentNode() {
+      const node = systemNodes[currentNodeSelected];
+      if (!node) return;
+
+      node.status = 'healthy';
+      const nodeEl = document.getElementById(`node-${currentNodeSelected}`);
+      if (nodeEl) {
+        nodeEl.classList.remove('border-rose-500', 'bg-rose-950/40');
+        nodeEl.classList.add('border-slate-700');
+        const indicator = nodeEl.querySelector('.status-indicator');
+        if (indicator) {
+          indicator.classList.remove('bg-rose-500', 'animate-ping');
+          indicator.classList.add('bg-emerald-400');
+        }
+      }
+
+      showToast(`✅ Node [${node.name}] berhasil dipulihkan & pod kembali sehat`, 'success');
+      addEventLog(`[HEAL] ${node.name} successfully recovered. Ingress proxy synced.`, 'emerald');
+      updateGlobalHUD();
+      selectNode(currentNodeSelected);
+      renderWires();
+    }
+
+    function executeChaosScenario(type) {
+      if (type === 'payment') {
+        selectNode('payment-service');
+        toggleNodeCrashState();
+        toggleChaosMenu();
+      } else if (type === 'redis') {
+        selectNode('redis-cluster');
+        toggleNodeCrashState();
+        toggleChaosMenu();
+      } else if (type === 'ddos') {
+        changeLoadIntensity(4);
+        document.getElementById('load-slider').value = 4;
+        showToast('🔥 Lonjakan Trafik DDoS Diaktifkan! 15,000 rps disimulasikan', 'warning');
+        addEventLog('[ALERT] Rate Limiter WAF triggered: 4,200 suspicious IPs throttled with HTTP 429.', 'amber');
+        toggleChaosMenu();
+      }
+    }
+
+    function toggleChaosMenu() {
+      const modal = document.getElementById('chaos-modal');
+      modal.classList.toggle('hidden');
+    }
+
+    function resetSystemState() {
+      // Recover all nodes
+      Object.keys(systemNodes).forEach(id => {
+        const node = systemNodes[id];
+        node.status = 'healthy';
+        const nodeEl = document.getElementById(`node-${id}`);
+        if (nodeEl) {
+          nodeEl.className = 'arch-node group cursor-pointer p-3.5 rounded-xl bg-slate-900/90 border-2 border-slate-700 hover:border-emerald-400 transition-all shadow-md';
+          const indicator = nodeEl.querySelector('.status-indicator');
+          if (indicator) {
+            indicator.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 status-indicator';
+          }
+        }
+      });
+
+      // Reset load
+      loadMultiplier = 1;
+      document.getElementById('load-slider').value = 2;
+      document.getElementById('load-intensity-label').textContent = 'Normal (1x)';
+
+      updateGlobalHUD();
+      renderWires();
+      initParticles();
+      showToast('🔄 Semua komponen arsitektur berhasil di-reset ke kondisi optimal', 'info');
+      addEventLog('[RESET] System restored to clean baseline state. Zero failed nodes.', 'cyan');
+    }
+
+    function updateGlobalHUD() {
+      const crashedCount = Object.values(systemNodes).filter(n => n.status === 'crashed').length;
+      const statusEl = document.getElementById('hud-system-status');
+      const errEl = document.getElementById('hud-errors');
+      const rpsEl = document.getElementById('hud-rps');
+      const latEl = document.getElementById('hud-latency');
+
+      const baseRps = Math.round(1420 * loadMultiplier);
+      rpsEl.textContent = `${baseRps.toLocaleString()} rps`;
+
+      if (crashedCount > 0) {
+        statusEl.className = 'font-bold text-rose-400 flex items-center gap-1';
+        statusEl.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> DEGRADASI (${crashedCount} GAGAL)`;
+        errEl.textContent = `${(crashedCount * 4.2).toFixed(2)}%`;
+        errEl.className = 'font-bold text-rose-400';
+        latEl.textContent = `${24 + crashedCount * 38} ms`;
+      } else {
+        statusEl.className = 'font-bold text-emerald-400 flex items-center gap-1';
+        statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> SEHAT (OPTIMAL)`;
+        errEl.textContent = '0.01%';
+        errEl.className = 'font-bold text-emerald-400';
+        latEl.textContent = `${Math.round(24 * (loadMultiplier >= 3 ? 1.8 : 1))} ms`;
+      }
+      lucide.createIcons();
+    }
+
+    /* =========================================================
+       6. DISTRIBUTED TRACING & TRANSACTION SIMULATION
+       ========================================================= */
+    function triggerTransactionSimulation() {
+      const traceId = 'trace-' + Math.random().toString(36).substring(2, 9);
+      document.getElementById('trace-id-badge').textContent = `Trace: ${traceId}`;
+      document.getElementById('trace-total-latency').textContent = 'Mengukur...';
+
+      const spansContainer = document.getElementById('spans-container');
+      spansContainer.innerHTML = '';
+
+      const traceSteps = [
+        { service: 'Web App', span: 'POST /api/v1/orders/checkout', duration: 18, delay: 0, color: 'bg-cyan-500' },
+        { service: 'Cloudflare WAF', span: 'TLS Term + DDoS Inspection', duration: 8, delay: 18, color: 'bg-amber-500' },
+        { service: 'Envoy Gateway', span: 'JWT Bearer Validate & Rate Limit', duration: 12, delay: 26, color: 'bg-indigo-500' },
+        { service: 'Auth Service', span: 'OAuth2 Scope Validation', duration: 15, delay: 38, color: 'bg-blue-500' },
+        { service: 'Order Service', span: 'Saga Orchestration & Order Persist', duration: 32, delay: 53, color: 'bg-emerald-500' },
+        { service: 'Payment Service', span: 'mTLS Bank Idempotent Charge', duration: 45, delay: 85, color: 'bg-purple-500' },
+        { service: 'PostgreSQL DB', span: 'COMMIT Transaction (Write WAL)', duration: 14, delay: 130, color: 'bg-rose-500' },
+        { service: 'Apache Kafka', span: 'PRODUCE topic: orders.placed', duration: 6, delay: 144, color: 'bg-cyan-400' },
+        { service: 'Notification', span: 'Send Webhook & Customer Push', duration: 22, delay: 150, color: 'bg-violet-400' }
+      ];
+
+      let accumulatedTime = 0;
+      traceSteps.forEach((step, idx) => {
+        setTimeout(() => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2 text-[10px] animate-fadeIn';
+          row.innerHTML = `
+            <span class="w-28 text-slate-400 truncate">${step.service}</span>
+            <div class="flex-1 bg-slate-900 h-4 rounded overflow-hidden relative border border-slate-800">
+              <div class="${step.color} h-full rounded transition-all duration-300" style="width: ${Math.min(100, step.duration * 2)}%; margin-left: ${Math.min(70, step.delay * 0.4)}%;"></div>
+            </div>
+            <span class="w-16 text-right font-mono text-slate-300">${step.duration}ms</span>
+          `;
+          spansContainer.appendChild(row);
+
+          // Scroll to bottom
+          spansContainer.scrollTop = spansContainer.scrollHeight;
+
+          // If last step, calculate total
+          if (idx === traceSteps.length - 1) {
+            const total = step.delay + step.duration;
+            document.getElementById('trace-total-latency').textContent = `${total} ms`;
+            addEventLog(`[TRACE COMPLETE] ID ${traceId} successfully finished in ${total}ms with 9 nested spans.`, 'emerald');
+            showToast(`🚀 Transaksi berhasil dieksekusi dalam ${total}ms (Trace ID: ${traceId})`, 'success');
+          }
+        }, idx * 120);
+      });
+    }
+
+    /* =========================================================
+       7. UI INTERACTION HELPERS (FILTERS, LOAD, LOGS, TOAST)
+       ========================================================= */
+    function filterPath(type) {
+      currentFilter = type;
+      ['all', 'order', 'data', 'observability'].forEach(t => {
+        const btn = document.getElementById(`filter-btn-${t}`);
+        if (!btn) return;
+        if (t === type) {
+          btn.className = 'px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-medium';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-md bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-700 font-medium';
+        }
+      });
+      renderWires();
+    }
+
+    function changeLoadIntensity(val) {
+      const labels = {
+        '1': 'Rendah (0.5x)',
+        '2': 'Normal (1x)',
+        '3': 'Puncak / Flash Sale (3x)',
+        '4': 'DDoS Spike (10x)'
+      };
+      const multipliers = { '1': 0.5, '2': 1, '3': 3, '4': 10 };
+      loadMultiplier = multipliers[val] || 1;
+      document.getElementById('load-intensity-label').textContent = labels[val];
+      updateGlobalHUD();
+      initParticles();
+    }
+
+    function toggleParticles(enabled) {
+      particlesEnabled = enabled;
+      if (!enabled && ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function addEventLog(message, color = 'slate') {
+      const container = document.getElementById('event-logs');
+      if (!container) return;
+      const timeStr = new Date().toTimeString().split(' ')[0];
+      const logItem = document.createElement('div');
+      
+      const colors = {
+        'slate': 'text-slate-400',
+        'emerald': 'text-emerald-400',
+        'rose': 'text-rose-400 font-semibold',
+        'amber': 'text-amber-400',
+        'cyan': 'text-cyan-400'
+      };
+
+      logItem.className = `${colors[color] || 'text-slate-300'} animate-fadeIn text-[11px]`;
+      logItem.textContent = `[${timeStr}] ${message}`;
+      container.appendChild(logItem);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function clearEventLogs() {
+      const container = document.getElementById('event-logs');
+      if (container) container.innerHTML = '';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      const bgColors = {
+        'info': 'bg-slate-900 border-slate-700 text-slate-100',
+        'success': 'bg-emerald-950 border-emerald-500/60 text-emerald-200',
+        'warning': 'bg-amber-950 border-amber-500/60 text-amber-200',
+        'error': 'bg-rose-950 border-rose-500/60 text-rose-200'
+      };
+
+      toast.className = `p-3.5 rounded-xl border shadow-xl text-xs max-w-sm flex items-center gap-2.5 backdrop-blur-md pointer-events-auto transition-all transform duration-200 ${bgColors[type] || bgColors.info}`;
+      toast.innerHTML = `
+        <span class="flex-1">${message}</span>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    /* =========================================================
+       8. MERMAID.JS CODE GENERATOR
+       ========================================================= */
+    function openMermaidModal() {
+      const textarea = document.getElementById('mermaid-code-textarea');
+      const modal = document.getElementById('mermaid-modal');
+
+      const mermaidCode = `graph LR
+  %% ==========================================
+  %% ARSITEKTUR SISTEM MIKROSERVIS DISTRIBUSI
+  %% ==========================================
+
+  subgraph T1["Tier 1: Client & Apps"]
+    Web["Web SPA (Next.js)"]
+    Mobile["Mobile App (Flutter)"]
+    IoT["Partner B2B API"]
+  end
+
+  subgraph T2["Tier 2: Edge & Security"]
+    WAF["Cloudflare Edge / WAF"]
+    GW["Kong / Envoy API Gateway"]
+    Auth["Auth & Identity (OAuth2)"]
+  end
+
+  subgraph T3["Tier 3: Core Microservices (K8s)"]
+    Order["Order Service (Go)"]
+    Payment["Payment Gateway (Rust)"]
+    Inventory["Catalog & Inventory"]
+    Notif["Notification Hub"]
+  end
+
+  subgraph T4["Tier 4: Event Bus & Cache"]
+    Kafka{{"Apache Kafka Event Bus"}}
+    Redis[("Redis Cluster Cache")]
+    Workers["Background Worker Pool"]
+  end
+
+  subgraph T5["Tier 5: Storage & Observability"]
+    Postgres[("PostgreSQL DB (Patroni)")]
+    Search[("OpenSearch Engine")]
+    S3[("AWS S3 Object Store")]
+    Telemetry["Prometheus / Jaeger APM"]
+  end
+
+  %% Flow Connections
+  Web --> WAF
+  Mobile --> WAF
+  IoT --> GW
+  WAF --> GW
+  GW --> Auth
+  GW --> Order
+  GW --> Inventory
+  GW --> Notif
+
+  Order --> Payment
+  Order --> Inventory
+  Order --> Kafka
+  Payment --> Kafka
+
+  Auth --> Redis
+  Order --> Redis
+  Inventory --> Redis
+
+  Kafka --> Notif
+  Kafka --> Workers
+
+  Order --> Postgres
+  Payment --> Postgres
+  Inventory --> Postgres
+  Inventory --> Search
+  Workers --> S3
+
+  GW -.-> Telemetry
+  Order -.-> Telemetry
+  Payment -.-> Telemetry
+  Kafka -.-> Telemetry
+
+  %% Styling
+  classDef client fill:#0f172a,stroke:#38bdf8,stroke-width:2px,color:#fff;
+  classDef edge fill:#1e1b4b,stroke:#a855f7,stroke-width:2px,color:#fff;
+  classDef service fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#fff;
+  classDef queue fill:#4c1d95,stroke:#c084fc,stroke-width:2px,color:#fff;
+  classDef store fill:#1e293b,stroke:#f59e0b,stroke-width:2px,color:#fff;
+
+  class Web,Mobile,IoT client;
+  class WAF,GW,Auth edge;
+  class Order,Payment,Inventory,Notif,Workers service;
+  class Kafka,Redis queue;
+  class Postgres,Search,S3,Telemetry store;`;
+
+      textarea.value = mermaidCode;
+      modal.classList.remove('hidden');
+    }
+
+    function closeMermaidModal() {
+      document.getElementById('mermaid-modal').classList.add('hidden');
+    }
+
+    function copyMermaidCode() {
+      const textarea = document.getElementById('mermaid-code-textarea');
+      textarea.select();
+      document.execCommand('copy');
+      const label = document.getElementById('copy-btn-label');
+      label.textContent = 'Tersalin!';
+      setTimeout(() => label.textContent = 'Salin Kode', 2000);
+      showToast('📋 Kode diagram Mermaid.js berhasil disalin ke clipboard', 'success');
+    }
+
+    /* =========================================================
+       9. INITIALIZATION ON PAGE LOAD
+       ========================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      resizeCanvas();
+      renderWires();
+      initParticles();
+      animateParticles();
+      selectNode('order-service');
+
+      // Window resize listener
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        renderWires();
+      });
+    });
+  </script>
+</body>
+</html>

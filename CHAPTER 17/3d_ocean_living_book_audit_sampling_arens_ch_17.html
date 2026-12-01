@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Ocean Living Book: Audit Sampling Rinci Saldo (Arens Bab 17) & Si Paus Biru</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Deep Ocean & Cute Blue Whale Palette */
+            --ocean-abyss: #06111f;
+            --ocean-deep: #0b1e36;
+            --ocean-mid: #102d52;
+            --sea-foam: #eaf4fb;
+            --page-tint: #f3f9fe;
+            --page-edge: #dcebf8;
+            --page-border: #bfd8ee;
+            --text-navy: #0c2340;
+            --text-slate: #436080;
+            --whale-blue: #1b85db;
+            --whale-dark: #115896;
+            --whale-belly: #e1effa;
+            --whale-cyan: #00cec9;
+            --ocean-coral: #e86867;
+            --gold-anchor: #e59417;
+            --postit-sea: #dff6fb;
+            --postit-sand: #fdf5dc;
+        }
+
+        /* Universal Reset (Fixed from '-' typo) */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 20%, #133863 0%, var(--ocean-deep) 55%, var(--ocean-abyss) 100%);
+            color: var(--text-navy);
+            font-family: 'Lora', Georgia, serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 16px 32px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Background Ocean Glow */
+        body::before {
+            content: "";
+            position: fixed;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85vw;
+            height: 360px;
+            background: radial-gradient(ellipse at center, rgba(0, 206, 201, 0.14) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Top Interface Bar with Whale Theme */
+        .ocean-bar {
+            width: 100%;
+            max-width: 1180px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: rgba(11, 30, 54, 0.92);
+            padding: 12px 22px;
+            border-radius: 14px;
+            border: 1.5px solid #1f4878;
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45), 0 0 18px rgba(0, 206, 201, 0.16);
+            margin-bottom: 42px;
+            color: #fff;
+            backdrop-filter: blur(10px);
+            z-index: 30;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-badge {
+            background: rgba(0, 206, 201, 0.16);
+            color: var(--whale-cyan);
+            border: 1px solid rgba(0, 206, 201, 0.45);
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.6px;
+        }
+
+        .ocean-bar h1 {
+            font-size: 15px;
+            color: #eaf6ff;
+            letter-spacing: 0.4px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+        }
+
+        .bar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .ocean-btn {
+            background: #13355e;
+            color: #eaf4fb;
+            border: 1px solid #285b96;
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.22s ease;
+        }
+
+        .ocean-btn:hover:not(:disabled) {
+            background: var(--whale-blue);
+            color: #fff;
+            border-color: var(--whale-cyan);
+            box-shadow: 0 0 14px rgba(0, 206, 201, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .ocean-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .ocean-btn.nav-primary {
+            background: #184478;
+            border-color: #3676bf;
+        }
+
+        /* 3D Book Container */
+        .book-ocean-stage {
+            perspective: 2000px;
+            width: 100%;
+            max-width: 1180px;
+            height: 690px;
+            position: relative;
+            z-index: 10;
+            transition: all 0.35s ease;
+        }
+
+        /* Bookmark Ribbon Tabs */
+        .sea-bookmarks {
+            position: absolute;
+            top: -34px;
+            right: 26px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            z-index: 30;
+        }
+
+        .sea-tab {
+            background: #0e2849;
+            color: #c5e2ff;
+            padding: 7px 14px;
+            font-size: 11.5px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            border: 1.5px solid #23538a;
+            border-bottom: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .sea-tab:hover {
+            background: #163b69;
+            transform: translateY(-2px);
+        }
+
+        .sea-tab.active {
+            background: var(--page-tint);
+            color: var(--whale-dark);
+            font-weight: 700;
+            border-color: var(--whale-cyan);
+            transform: translateY(-3px);
+            box-shadow: 0 -4px 12px rgba(0, 206, 201, 0.28);
+        }
+
+        .living-book {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            background: var(--page-tint);
+            border-radius: 16px;
+            box-shadow:
+                0 30px 70px rgba(0, 0, 0, 0.78),
+                0 0 25px rgba(27, 133, 219, 0.22),
+                inset 0 0 90px rgba(11, 30, 54, 0.06);
+            border: 11px solid #091b31;
+            outline: 2px solid #24578f;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        /* 3D Animated Flipping Leaf Overlay */
+        .flipping-leaf {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to left, var(--page-edge) 0%, var(--page-tint) 18%);
+            border-left: 1px solid var(--page-border);
+            border-radius: 0 6px 6px 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 25;
+            box-shadow: -10px 0 28px rgba(7, 19, 34, 0.22);
+        }
+
+        .flipping-leaf.animate-next {
+            animation: flipForward 0.55s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+        }
+
+        .flipping-leaf.animate-prev {
+            animation: flipBackward 0.55s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+        }
+
+        @keyframes flipForward {
+            0% { opacity: 0.95; transform: rotateY(0deg); }
+            50% { opacity: 0.98; transform: rotateY(-95deg); box-shadow: -22px 0 38px rgba(7, 19, 34, 0.32); }
+            100% { opacity: 0; transform: rotateY(-180deg); }
+        }
+
+        @keyframes flipBackward {
+            0% { opacity: 0.95; transform: rotateY(-180deg); }
+            50% { opacity: 0.98; transform: rotateY(-85deg); box-shadow: 22px 0 38px rgba(7, 19, 34, 0.32); }
+            100% { opacity: 0; transform: rotateY(0deg); }
+        }
+
+        /* Two Facing Pages */
+        .book-page {
+            width: 50%;
+            height: 100%;
+            padding: 28px 32px 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--whale-blue) transparent;
+        }
+
+        .book-page::-webkit-scrollbar {
+            width: 6px;
+        }
+        .book-page::-webkit-scrollbar-thumb {
+            background-color: var(--whale-blue);
+            border-radius: 999px;
+        }
+
+        .page-left {
+            border-right: 1px solid var(--page-border);
+            background: linear-gradient(to right, var(--page-edge) 0%, var(--page-tint) 11%);
+        }
+
+        .page-right {
+            background: linear-gradient(to left, var(--page-edge) 0%, var(--page-tint) 11%);
+        }
+
+        /* Ocean Book Spine Crease */
+        .ocean-spine {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 34px;
+            transform: translateX(-50%);
+            background: linear-gradient(
+                to right,
+                rgba(7, 19, 34, 0.02) 0%,
+                rgba(7, 19, 34, 0.16) 46%,
+                rgba(7, 19, 34, 0.25) 50%,
+                rgba(7, 19, 34, 0.16) 54%,
+                rgba(7, 19, 34, 0.02) 100%
+            );
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        /* Typography & Pedagogical Framing */
+        .chapter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(27, 133, 219, 0.12);
+            color: var(--whale-dark);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 10.5px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+            border: 1px solid rgba(27, 133, 219, 0.25);
+        }
+
+        h2.story-title {
+            font-size: 20px;
+            line-height: 1.3;
+            color: var(--text-navy);
+            margin-bottom: 11px;
+            border-bottom: 2px solid var(--whale-blue);
+            padding-bottom: 7px;
+            font-weight: 700;
+        }
+
+        p.theory-paragraph {
+            font-size: 13.5px;
+            line-height: 1.62;
+            margin-bottom: 10px;
+            color: var(--text-navy);
+        }
+
+        ul.ocean-list {
+            margin: 5px 0 10px 18px;
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--text-navy);
+        }
+
+        ul.ocean-list li {
+            margin-bottom: 4px;
+        }
+
+        /* Sea Sticky Note */
+        .sea-note {
+            background: var(--postit-sea);
+            border-left: 4px solid var(--whale-cyan);
+            padding: 10px 14px;
+            font-size: 12px;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.55;
+            box-shadow: 0 3px 10px rgba(12, 35, 64, 0.06);
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+            color: var(--text-navy);
+        }
+
+        .sea-note.sand {
+            background: var(--postit-sand);
+            border-left-color: var(--gold-anchor);
+        }
+
+        /* Predict-then-Reveal Pull Flap */
+        .whale-flap {
+            background: #e2effa;
+            border: 1.5px dashed var(--whale-blue);
+            border-radius: 10px;
+            padding: 11px 14px;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .whale-flap:hover {
+            background: #d7e9f8;
+        }
+
+        .flap-toggle {
+            font-size: 12px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            color: var(--whale-dark);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .flap-inside {
+            display: none;
+            font-size: 12px;
+            margin-top: 8px;
+            color: var(--text-navy);
+            line-height: 1.55;
+            font-family: 'Inter', sans-serif;
+            border-top: 1px solid rgba(27, 133, 219, 0.25);
+            padding-top: 8px;
+        }
+
+        /* Page Footer Folio */
+        .page-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            color: var(--text-slate);
+            border-top: 1px solid var(--page-border);
+            padding-top: 8px;
+            margin-top: 12px;
+        }
+
+        /* 3D Pop-Up Model Stage (Right Page) */
+        .whale-lab-stage {
+            width: 100%;
+            background: radial-gradient(circle at 50% 25%, #163b66 0%, #08172b 100%);
+            border-radius: 12px;
+            border: 2px solid var(--whale-cyan);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.75), 0 10px 24px rgba(7, 19, 34, 0.22);
+            padding: 16px 18px;
+            color: #fff;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .lab-header {
+            color: var(--whale-cyan);
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            text-align: center;
+            width: 100%;
+            border-bottom: 1px solid rgba(0, 206, 201, 0.25);
+            padding-bottom: 6px;
+        }
+
+        /* Water Bubbles Animation */
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: riseUp 5s infinite ease-in;
+        }
+
+        @keyframes riseUp {
+            0% { transform: translateY(180px) scale(0.6); opacity: 0; }
+            50% { opacity: 0.65; }
+            100% { transform: translateY(-160px) scale(1.2); opacity: 0; }
+        }
+
+        /* Cute Whale Swimming Idle */
+        .whale-avatar {
+            animation: whaleFloat 3.4s ease-in-out infinite alternate;
+            filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+        }
+
+        @keyframes whaleFloat {
+            0% { transform: translateY(-4px) rotate(-1.2deg); }
+            100% { transform: translateY(6px) rotate(1.8deg); }
+        }
+
+        /* Telemetry Ocean Display */
+        .ocean-telemetry {
+            background: rgba(6, 20, 39, 0.88);
+            border: 1px solid rgba(0, 206, 201, 0.42);
+            padding: 9px 12px;
+            border-radius: 8px;
+            width: 100%;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            margin-top: 9px;
+            text-align: center;
+            line-height: 1.5;
+            color: #eaf4fb;
+        }
+
+        /* Interactive Lab Controls */
+        .lab-select, .lab-btn {
+            font-family: 'Inter', sans-serif;
+            font-size: 11.5px;
+            border-radius: 7px;
+            padding: 7px 10px;
+            border: 1px solid #2b67a8;
+            background: #123359;
+            color: #eaf4fb;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lab-select {
+            width: 100%;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .lab-btn:hover {
+            background: var(--whale-blue);
+            border-color: var(--whale-cyan);
+            color: #fff;
+        }
+
+        .lab-btn.selected-pill {
+            background: var(--whale-cyan);
+            color: #061526;
+            font-weight: 700;
+            border-color: #ffffff;
+        }
+
+        /* Data Tables */
+        .light-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            font-family: 'Inter', sans-serif;
+            margin: 8px 0;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--page-border);
+        }
+
+        .light-table th {
+            background: #dcebf8;
+            color: var(--whale-dark);
+            padding: 6px 8px;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        .light-table td {
+            padding: 6px 8px;
+            border-top: 1px solid var(--page-border);
+            color: var(--text-navy);
+        }
+
+        .mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            font-family: 'Inter', sans-serif;
+            margin: 5px 0;
+        }
+
+        .mini-table th, .mini-table td {
+            padding: 5px 6px;
+            border-bottom: 1px solid rgba(0, 206, 201, 0.2);
+            text-align: left;
+        }
+
+        .mini-table th {
+            color: var(--whale-cyan);
+            font-weight: 700;
+        }
+
+        /* Teacher Mode Fullscreen */
+        .book-ocean-stage.fullscreen-whale {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            z-index: 9999;
+            background: #071526;
+            padding: 46px 26px 24px;
+        }
+
+        .teacher-exit-banner {
+            display: none;
+            position: fixed;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--whale-blue);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 18px;
+            border-radius: 999px;
+            border: 1px solid var(--whale-cyan);
+            z-index: 10000;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+        }
+
+        .book-ocean-stage.fullscreen-whale .teacher-exit-banner {
+            display: block;
+        }
+
+        bdi {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--whale-dark);
+            font-size: 0.92em;
+        }
+
+        .whale-lab-stage bdi {
+            color: var(--whale-cyan);
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--whale-cyan);
+            margin: 5px 0;
+            cursor: pointer;
+        }
+
+        /* Toast Notification (Replaces forbidden alert) */
+        .ocean-toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: #0f2c4f;
+            color: #eaf6ff;
+            border: 1.5px solid var(--whale-cyan);
+            font-family: 'Inter', sans-serif;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 10001;
+        }
+
+        .ocean-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive Mobile & Tablet Adaptation */
+        @media (max-width: 920px) {
+            .ocean-bar {
+                margin-bottom: 14px;
+            }
+            .sea-bookmarks {
+                position: static;
+                margin-bottom: 10px;
+                justify-content: center;
+            }
+            .sea-tab {
+                border-radius: 8px;
+                border-bottom: 1.5px solid #23538a;
+            }
+            .book-ocean-stage {
+                height: auto;
+            }
+            .living-book {
+                flex-direction: column;
+                height: auto;
+            }
+            .book-page {
+                width: 100%;
+                height: auto;
+                padding: 22px 20px;
+            }
+            .page-left {
+                border-right: none;
+                border-bottom: 3px dashed var(--page-border);
+            }
+            .ocean-spine, .flipping-leaf {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Interface -->
+    <header class="ocean-bar">
+        <div class="brand-wrap">
+            <span class="brand-badge">ARENS CH. 17</span>
+            <h1>🐳 3D Ocean Living Book: Audit Sampling Rinci Saldo & Si Paus Biru</h1>
+        </div>
+        <div class="bar-actions">
+            <button class="ocean-btn" id="audioBtn" onclick="toggleWaveAudio()">🔊 Suara Ombak: ON</button>
+            <button class="ocean-btn" onclick="toggleWhaleTeacher()">🎓 Mode Pengajar</button>
+            <button class="ocean-btn nav-primary" id="prevBtn" onclick="prevWhaleChapter()">◀ Bab Sblm</button>
+            <button class="ocean-btn nav-primary" id="nextBtn" onclick="nextWhaleChapter()">Bab Lanjut ▶</button>
+        </div>
+    </header>
+
+    <!-- 3D Living Book Container -->
+    <main class="book-ocean-stage" id="oceanStage">
+        <div class="teacher-exit-banner" onclick="toggleWhaleTeacher()">
+            🎓 Mode Proyektor Pengajar Aktif — Klik di sini untuk keluar
+        </div>
+
+        <!-- Sea Bookmark Tabs -->
+        <nav class="sea-bookmarks" aria-label="Navigasi Bab">
+            <button class="sea-tab active" onclick="jumpWhale(1)">🐳 Bab 1: TDB vs Atribut</button>
+            <button class="sea-tab" onclick="jumpWhale(2)">⚓ Bab 2: Non-Statistik</button>
+            <button class="sea-tab" onclick="jumpWhale(3)">⚖️ Bab 3: Stratifikasi</button>
+            <button class="sea-tab" onclick="jumpWhale(4)">🐋 Bab 4: MUS / PPS</button>
+            <button class="sea-tab" onclick="jumpWhale(5)">🌊 Bab 5: Tainting & UMB</button>
+            <button class="sea-tab" onclick="jumpWhale(6)">⭐ Bab 6: Variables & CPA</button>
+        </nav>
+
+        <div class="living-book">
+            <div class="ocean-spine"></div>
+            <div class="flipping-leaf" id="flippingLeaf"></div>
+
+            <!-- Facing Left Page (Theory, Formulations & Cognitive Framing) -->
+            <section class="book-page page-left" id="whaleLeftPage" aria-live="polite"></section>
+
+            <!-- Facing Right Page (Interactive 3D Whale Lab & Pop-Up Model) -->
+            <section class="book-page page-right" id="whaleRightPage" aria-live="polite"></section>
+        </div>
+    </main>
+
+    <div class="ocean-toast" id="oceanToast"></div>
+
+    <script>
+        let whaleChap = 1;
+        const totalWhaleChaps = 6;
+        let isAudioEnabled = true;
+
+        // Data for 6 Rejection Courses of Action (Arens Ch. 17 - LO 17-2)
+        const rejectionActions = [
+            {
+                id: 1,
+                title: "1. Tunda Tindakan Hingga Area Audit Lain Selesai",
+                detail: "Auditor mengevaluasi apakah salah saji di akun lain saling mengimbangi (offsetting misstatements) pada laporan keuangan secara keseluruhan sebelum menyimpulkan."
+            },
+            {
+                id: 2,
+                title: "2. Perluas Pengujian pada Area Spesifik",
+                detail: "Jika kesalahan terkonsentrasi pada jenis transaksi atau pelanggan tertentu (misal: faktur ekspor), isolasi dan uji sub-populasi bermasalah tersebut."
+            },
+            {
+                id: 3,
+                title: "3. Perbesar Ukuran Sampel (Increase Sample Size)",
+                detail: "Menambah sampel menurunkan Allowance for Sampling Risk sehingga batas atas salah saji berpotensi turun di bawah Tolerable Misstatement (TM)."
+            },
+            {
+                id: 4,
+                title: "4. Usulkan Jurnal Penyesuaian Saldo Akun",
+                detail: "Jika salah saji faktual diketahui dan terukur, minta klien mencatat jurnal koreksi sehingga sisa salah saji tak tertangani berada di bawah TM."
+            },
+            {
+                id: 5,
+                title: "5. Minta Klien Mengoreksi Ulang Populasi",
+                detail: "Jika kesalahan tersebar luas akibat salah program atau kesalahan sistematis, minta klien memperbaiki catatan pembukuan lalu auditor menguji ulang populasi baru."
+            },
+            {
+                id: 6,
+                title: "6. Modifikasi Opini Audit (Qualified / Adverse)",
+                detail: "Jika klien menolak menyesuaikan salah saji yang material dan tidak ada alternatif lain, auditor wajib menolak memberi opini Wajar Tanpa Pengecualian."
+            }
+        ];
+
+        // CPA & OBE Questions for Arens Chapter 17
+        const ch17QuizData = [
+            {
+                q: "1. (Arens Ch. 17 - LO 17-1) Perbedaan utama antara audit sampling pada Pengujian Pengendalian (Bab 15) dan Pengujian Rinci Saldo (Bab 17) terletak pada:",
+                options: [
+                    "Bab 15 mengukur jumlah salah saji rupiah, sedangkan Bab 17 mengukur tingkat deviasi prosedur",
+                    "Bab 15 mengukur tingkat pengecualian pengendalian (exception rate), sedangkan Bab 17 mengukur jumlah salah saji moneter (rupiah/dolar)",
+                    "Bab 17 tidak memerlukan pertimbangan risiko sampling"
+                ],
+                ans: 1,
+                rationale: "Pengujian Rinci Saldo (TDB) berfokus pada kewajaran angka moneter di neraca, sehingga output sampling adalah estimasi salah saji dalam satuan mata uang."
+            },
+            {
+                q: "2. (Arens Ch. 17 - LO 17-2) Risiko bahwa auditor menyimpulkan saldo akun TIDAK salah saji secara material padahal sebenarnya salah saji material disebut:",
+                options: [
+                    "Acceptable Risk of Incorrect Rejection (ARIR) — risiko efisiensi",
+                    "Acceptable Risk of Incorrect Acceptance (ARIA) — risiko efektivitas audit",
+                    "Inherent Risk (IR)"
+                ],
+                ans: 1,
+                rationale: "ARIA berhubungan langsung dengan efektivitas audit (risiko deteksi terencana). Jika ARIA diturunkan (auditor ingin lebih yakin), ukuran sampel harus diperbesar."
+            },
+            {
+                q: "3. (Arens Ch. 17 - LO 17-3) Dalam Monetary Unit Sampling (MUS), akun piutang tercatat Rp 15.000.000 memiliki nilai audit Rp 12.000.000. Jika Interval Sampling (SI) adalah Rp 20.000.000, berapa Projected Misstatement-nya?",
+                options: [
+                    "Rp 3.000.000 (karena langsung memakai selisih aktual)",
+                    "Rp 4.000.000 (Tainting 20% × Interval Sampling Rp 20.000.000)",
+                    "Rp 15.000.000"
+                ],
+                ans: 1,
+                rationale: "Karena nilai tercatat (Rp 15M) < Interval Sampling (Rp 20M), hitung Tainting = (15M - 12M) / 15M = 20%. Lalu Projected Misstatement = 20% × Rp 20M = Rp 4.000.000."
+            },
+            {
+                q: "4. (Arens Ch. 17 - LO 17-4) Metode Variables Sampling mana yang paling tepat ketika klien TIDAK memiliki nilai buku individual (misalnya penghitungan fisik persediaan tanpa catatan perpetual)?",
+                options: [
+                    "Difference Estimation",
+                    "Ratio Estimation",
+                    "Mean-per-Unit (MPU) Estimation"
+                ],
+                ans: 2,
+                rationale: "Mean-per-Unit (MPU) mengestimasi total populasi dari rata-rata nilai audit per unit sampel dikalikan jumlah unit populasi (N), sehingga tidak bergantung pada nilai buku per item."
+            }
+        ];
+        let ch17Answers = {};
+
+        // Comprehensive Data Store for Chapter 17 (Arens 18th Edition) with Ocean & Cute Whale Theme
+        const oceanBookData = {
+            1: {
+                pill: "BAB 1 // LO 17-1: MENYELAM KE SAMUDRA RINCI SALDO",
+                title: "Sampling Saldo Moneter vs. Sampling Atribut",
+                leftHTML: `
+                    <p class="theory-paragraph">
+                        Di Bab 15, kita menguji <em>Tingkat Pengecualian</em> (<bdi>Exception Rate</bdi>) pada pengendalian intern. Namun saat menyelam ke perairan <strong>Bab 17: Pengujian Terperinci atas Saldo (TDB)</strong>, fokus auditor berubah total: kita mengukur <strong>jumlah salah saji dalam satuan mata uang (rupiah/dolar)</strong> pada saldo akun!
+                    </p>
+                    <table class="light-table">
+                        <thead>
+                            <tr>
+                                <th>Dimensi Audit</th>
+                                <th>Bab 15 (TOC & STOT)</th>
+                                <th>Bab 17 (Tests of Details)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Apa yang Diukur?</strong></td>
+                                <td>Tingkat deviasi prosedur (%)</td>
+                                <td>Salah saji moneter (Rp / $)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Risiko Utama</strong></td>
+                                <td>ARACR (Risiko ketergantungan)</td>
+                                <td><strong>ARIA</strong> (Risiko penerimaan keliru)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Metode Utama</strong></td>
+                                <td>Non-Statistik & Atribut</td>
+                                <td>Non-Statistik, <strong>MUS</strong>, & <strong>Variables</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="sea-note">
+                        🐋 <strong>Analogi Jaring Si Paus Biru:</strong> Di Bab 15 kita menghitung <em>berapa kali</em> nakhoda lupa menandatangani izin berlayar (<bdi>TOC</bdi>). Di Bab 17 Si Paus Biru menimbang <em>berapa ratus juta rupiah</em> nilai kargo yang salah saji di neraca (<bdi>TDB</bdi>)!
+                    </div>
+                    <div class="whale-flap">
+                        <div class="flap-toggle" onclick="openFlap(1)">
+                            <span>🔍 TEBAK & BUKA: Miskonsepsi Pengendalian Efektif vs. Uji Saldo</span>
+                            <span>▼</span>
+                        </div>
+                        <div class="flap-inside" id="flap1">
+                            <strong>Miskonsepsi Mahasiswa:</strong> "Jika tingkat deviasi pengendalian di Bab 15 rendah (<bdi>CUER &le; TER</bdi>), saldo piutang otomatis 100% bebas salah saji moneter!"<br>
+                            <strong>Kebenaran Audit:</strong> Pengendalian yang efektif hanya mengurangi risiko, bukan meniadakan salah saji. Auditor tetap wajib menguji saldo akhir secara substantif (misalnya konfirmasi piutang) untuk mengukur salah saji rupiah.
+                        </div>
+                    </div>
+                `,
+                rightLab: `
+                    <div class="whale-lab-stage">
+                        <div class="lab-header">🐳 Si Paus Biru: Pemindai Unit Fisik vs. Unit Moneter</div>
+                        <div class="bubble" style="left:16%; width:11px; height:11px; animation-duration:4.2s;"></div>
+                        <div class="bubble" style="left:82%; width:15px; height:15px; animation-duration:5.8s;"></div>
+                        <div class="bubble" style="left:48%; width:8px; height:8px; animation-duration:3.6s;"></div>
+
+                        <!-- Cute Blue Whale Mascot SVG -->
+                        <div class="whale-avatar">
+                            <svg viewBox="0 0 260 135" width="230">
+                                <!-- Water Spout Heart -->
+                                <path d="M 88,26 Q 78,6 68,16 Q 88,16 88,34" fill="none" stroke="#00cec9" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M 88,26 Q 98,6 108,16 Q 88,16 88,34" fill="none" stroke="#00cec9" stroke-width="3" stroke-linecap="round"/>
+                                <!-- Whale Body -->
+                                <path d="M 42,78 C 32,36 94,30 156,46 C 202,56 228,72 238,88 C 228,98 206,93 196,82 C 165,108 72,118 42,78 Z" fill="#1b85db" stroke="#081b33" stroke-width="2.5"/>
+                                <!-- Whale Belly -->
+                                <path d="M 52,85 C 78,112 150,106 186,85 C 150,98 88,99 52,85 Z" fill="#e1effa"/>
+                                <!-- Belly Grooves -->
+                                <path d="M 74,94 Q 108,101 142,95" fill="none" stroke="#b6d6f2" stroke-width="1.5"/>
+                                <path d="M 82,99 Q 112,105 138,100" fill="none" stroke="#b6d6f2" stroke-width="1.5"/>
+                                <!-- Cute Eye -->
+                                <circle cx="77" cy="60" r="5.5" fill="#081b33"/>
+                                <circle cx="75" cy="58" r="2" fill="#ffffff"/>
+                                <!-- Rosy Cheek -->
+                                <ellipse cx="91" cy="69" rx="6.5" ry="3.5" fill="#ff7675" opacity="0.75"/>
+                                <!-- Happy Smile -->
+                                <path d="M 74,71 Q 82,78 90,72" fill="none" stroke="#081b33" stroke-width="2.2" stroke-linecap="round"/>
+                                <!-- Flipper -->
+                                <path d="M 108,80 C 118,98 134,103 140,95 C 140,87 124,77 108,80 Z" fill="#1366ad"/>
+                                <!-- Tail Fluke -->
+                                <path d="M 233,85 Q 248,72 250,60 Q 238,77 228,86 Q 243,98 252,110 Q 243,95 233,85 Z" fill="#1b85db"/>
+                            </svg>
+                        </div>
+
+                        <div style="display:flex; gap:8px; width:100%; margin-top:4px;">
+                            <button class="lab-btn selected-pill" id="modeAtributBtn" style="flex:1;" onclick="switchWhaleMode('ATRIBUT')">📋 Mode Bab 15 (Atribut)</button>
+                            <button class="lab-btn" id="modeSaldoBtn" style="flex:1;" onclick="switchWhaleMode('SALDO')">💰 Mode Bab 17 (Moneter)</button>
+                        </div>
+
+                        <div class="ocean-telemetry" id="whaleModeReadout">
+                            <strong>BAB 15 (ATRIBUT):</strong> Populasi = <bdi>5.000 Faktur</bdi> | Output = <bdi>CUER 3,2% &le; TER 5%</bdi><br>
+                            Menguji kepatuhan kontrol otorisasi kredit & dokumen pengiriman.
+                        </div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 612–614",
+                rightPageNum: "Lab 17-1 • Paus Biru"
+            },
+            2: {
+                pill: "BAB 2 // LO 17-2: ARIA & SAMPLING NON-STATISTIK",
+                title: "Model Risiko Audit (ARIA) & Ukuran Sampel AICPA",
+                leftHTML: `
+                    <p class="theory-paragraph">
+                        Dalam pengujian rinci saldo, risiko sampling utama yang dikendalikan auditor adalah <strong>Acceptable Risk of Incorrect Acceptance (ARIA)</strong>—risiko bahwa auditor keliru menerima saldo yang sebenarnya mengandung salah saji material.
+                    </p>
+                    <div class="sea-note">
+                        ⚓ <strong>Hubungan ARIA dengan Model Risiko Audit:</strong><br>
+                        <bdi>ARIA = AAR / (IR &times; CR &times; APR)</bdi><br>
+                        • Jika <bdi>CR</bdi> atau <bdi>IR</bdi> naik (pengendalian lemah), <bdi>ARIA</bdi> harus <strong>diturunkan</strong> (auditor butuh keyakinan lebih tinggi) &rarr; ukuran sampel (<bdi>n</bdi>) <strong>membesar</strong>!<br>
+                        • Kebalikannya adalah <strong>ARIR</strong> (<em>Incorrect Rejection</em>), yang hanya memengaruhi <em>efisiensi</em> (auditor kerja ekstra menguji ulang).
+                    </div>
+                    <p class="theory-paragraph">
+                        <strong>Rumus Ukuran Sampel Non-Statistik AICPA (Hal. 618):</strong><br>
+                        <bdi>n = (Nilai Buku Populasi &times; Faktor Keyakinan) / Tolerable Misstatement</bdi>
+                    </p>
+                    <div class="whale-flap">
+                        <div class="flap-toggle" onclick="openFlap(2)">
+                            <span>🔍 TEBAK & BUKA: Kapan Faktor Keyakinan = 1, 2, atau 3?</span>
+                            <span>▼</span>
+                        </div>
+                        <div class="flap-inside" id="flap2">
+                            Panduan AICPA untuk sampling non-statistik (jika expected misstatement kecil):<br>
+                            • <strong>ARIA Tinggi (~37%–50%):</strong> Faktor Keyakinan = <bdi>1</bdi> (saat kontrol sangat kuat & analitis memuaskan).<br>
+                            • <strong>ARIA Sedang (~14%–20%):</strong> Faktor Keyakinan = <bdi>2</bdi>.<br>
+                            • <strong>ARIA Rendah (~5%):</strong> Faktor Keyakinan = <bdi>3</bdi> (saat risiko salah saji material tinggi).
+                        </div>
+                    </div>
+                `,
+                rightLab: `
+                    <div class="whale-lab-stage">
+                        <div class="lab-header">⚖️ Timbangan ARIA & Kalkulator Ukuran Sampel (AICPA)</div>
+                        <div style="width:100%; font-size:11px; text-align:left;">
+                            <label style="display:flex; justify-content:space-between; color:#bce8ff;">
+                                <span>Tolerable Misstatement (TM):</span>
+                                <span id="vTM">Rp 15.000.000</span>
+                            </label>
+                            <input type="range" id="tmSlider" min="8" max="30" step="1" value="15" oninput="calcNonStat()">
+
+                            <label style="display:flex; justify-content:space-between; color:#bce8ff; margin-top:4px;">
+                                <span>Tingkat ARIA (Faktor Keyakinan):</span>
+                                <span id="vARIA">ARIA 14% (Faktor = 2)</span>
+                            </label>
+                            <input type="range" id="ariaSlider" min="1" max="3" step="1" value="2" oninput="calcNonStat()">
+                        </div>
+
+                        <svg viewBox="0 0 220 92" width="200">
+                            <line x1="30" y1="52" x2="190" y2="52" stroke="#f39c12" stroke-width="4" id="beamLine"/>
+                            <polygon points="110,52 98,80 122,80" fill="#00cec9"/>
+                            <!-- Baby Whale on Left Pan -->
+                            <ellipse cx="62" cy="40" rx="18" ry="11" fill="#1b85db" stroke="#fff" stroke-width="1"/>
+                            <circle cx="54" cy="38" r="2.2" fill="#fff"/>
+                            <text x="62" y="23" text-anchor="middle" fill="#bce8ff" font-size="8.5">SAMPEL (n)</text>
+                            <!-- Treasure Chest (TM) on Right Pan -->
+                            <rect x="145" y="32" width="26" height="18" fill="#f39c12" rx="3"/>
+                            <text x="158" y="23" text-anchor="middle" fill="#ffe29a" font-size="8.5">BATAS TM</text>
+                        </svg>
+
+                        <div class="ocean-telemetry" id="nonstatReadout">
+                            Nilai Buku Populasi (BV): <bdi>Rp 120.000.000</bdi> | Ukuran Sampel: <bdi>n = 16 Akun</bdi><br>
+                            Point Estimate Terproyeksi: <bdi>Rp 6.589.000 &le; TM (POPULASI DITERIMA)</bdi>
+                        </div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 615–621",
+                rightPageNum: "Lab 17-2 • ARIA Engine"
+            },
+            3: {
+                pill: "BAB 3 // LO 17-2: STRATIFIKASI & EVALUASI PENOLAKAN",
+                title: "Memilah Kawanan Ikan Besar & 6 Tindakan Saat Ditolak",
+                leftHTML: `
+                    <p class="theory-paragraph">
+                        <strong>Stratifikasi (Stratified Sampling)</strong> membagi populasi menjadi sub-populasi berdasarkan nilai rupiah sehingga auditor dapat menguji <strong>100% akun bersaldo besar</strong> dan mengambil sampel acak untuk strata saldo menengah serta kecil.
+                    </p>
+                    <table class="light-table">
+                        <thead>
+                            <tr>
+                                <th>Stratum Populasi</th>
+                                <th>N</th>
+                                <th>Nilai Buku (Rp)</th>
+                                <th>Sampel (n)</th>
+                                <th>Proyeksi Salah Saji</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Stratum 1 (&gt; Rp 10 Jt)</td>
+                                <td>6</td>
+                                <td>Rp 80.000.000</td>
+                                <td><strong>6 (100%)</strong></td>
+                                <td>Rp 2.500.000 (Aktual)</td>
+                            </tr>
+                            <tr>
+                                <td>Stratum 2 (Rp 2–10 Jt)</td>
+                                <td>40</td>
+                                <td>Rp 110.000.000</td>
+                                <td>10 (Rp 27,5 Jt)</td>
+                                <td>Rp 2.800.000 (Rasio)</td>
+                            </tr>
+                            <tr>
+                                <td>Stratum 3 (&lt; Rp 2 Jt)</td>
+                                <td>154</td>
+                                <td>Rp 60.000.000</td>
+                                <td>12 (Rp 6,0 Jt)</td>
+                                <td>Rp 1.289.000 (Rasio)</td>
+                            </tr>
+                            <tr style="background:#dff6fb;">
+                                <td><strong>Total Populasi</strong></td>
+                                <td><strong>200</strong></td>
+                                <td><strong>Rp 250.000.000</strong></td>
+                                <td><strong>28 Akun</strong></td>
+                                <td><strong>Rp 6.589.000 (PE)</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="sea-note sand">
+                        ⚠️ <strong>Kapan Populasi Ditolak?</strong> Apabila <bdi>Point Estimate + Allowance for Sampling Risk &gt; Tolerable Misstatement</bdi>, populasi tidak dapat diterima begitu saja! Klik 6 opsi tindakan auditor di halaman kanan.
+                    </div>
+                `,
+                rightLab: `
+                    <div class="whale-lab-stage">
+                        <div class="lab-header">🧭 Kompas 6 Tindakan Saat Populasi Ditolak (Arens Hal. 623)</div>
+                        <p style="font-size:11px; color:#bce8ff; text-align:center; margin-bottom:6px;">
+                            Misalkan <bdi>Point Estimate + Sampling Risk = Rp 18.400.000</bdi> melebihi <bdi>TM = Rp 15.000.000</bdi>. Pilih tindakan auditor untuk melihat implikasinya:
+                        </p>
+                        <div id="rejectionList" style="width:100%; display:flex; flex-direction:column; gap:5px; max-height:195px; overflow-y:auto;"></div>
+                        <div class="ocean-telemetry" id="rejectionReadout">
+                            Pilih salah satu dari 6 tindakan profesional auditor di atas.
+                        </div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 616–624",
+                rightPageNum: "Lab 17-3 • Stratifikasi"
+            },
+            4: {
+                pill: "BAB 4 // LO 17-3: MONETARY UNIT SAMPLING (MUS / PPS)",
+                title: "Menangkap Paus Terbesar dengan Dollar-Unit Sampling",
+                leftHTML: `
+                    <p class="theory-paragraph">
+                        <strong>Monetary Unit Sampling (MUS)</strong>—disebut juga <em>Probability Proportional to Size (PPS)</em>—mendefinisikan unit sampling sebagai <strong>setiap 1 Rupiah/Dolar individual</strong> dalam populasi, sementara akun pelanggan atau faktur yang memuat rupiah tersebut disebut <strong>Logical Unit</strong>.
+                    </p>
+                    <ul class="ocean-list">
+                        <li><strong>Otomatis Terstratifikasi:</strong> Akun bersaldo Rp 120 juta memiliki peluang terpilih 12 kali lebih besar dibanding akun Rp 10 juta.</li>
+                        <li><strong>Sampling Interval (<bdi>SI</bdi>):</strong> Dihitung dengan rumus <bdi>SI = Recorded Population Book Value / Sample Size (n)</bdi>. Setiap logical unit dengan saldo <bdi>&ge; SI</bdi> otomatis terpilih 100%!</li>
+                        <li><strong>Kelemahan Utama MUS:</strong> (1) Batas salah saji sering terlalu konservatif bila ditemukan banyak kesalahan kecil, dan (2) Tidak dapat menyeleksi akun bersaldo nol atau negatif (saldo kredit) tanpa prosedur terpisah.</li>
+                    </ul>
+                    <div class="whale-flap">
+                        <div class="flap-toggle" onclick="openFlap(4)">
+                            <span>🔍 TEBAK & BUKA: Bagaimana Seleksi Sistematis MUS Bekerja?</span>
+                            <span>▼</span>
+                        </div>
+                        <div class="flap-inside" id="flap4">
+                            Auditor memilih angka awal acak (<em>Random Start</em>) antara <bdi>Rp 1</bdi> hingga <bdi>SI</bdi>, lalu menambahkan kelipatan <bdi>SI</bdi> secara berurutan pada saldo kumulatif buku pembantu piutang. Rupiah ke-<bdi>k</bdi> yang jatuh pada rentang saldo suatu pelanggan langsung menarik pelanggan tersebut ke dalam sampel!
+                        </div>
+                    </div>
+                `,
+                rightLab: `
+                    <div class="whale-lab-stage">
+                        <div class="lab-header">🎯 Sonar Radar MUS (PPS Selection Simulator)</div>
+                        <div style="width:100%; font-size:11px; text-align:left;">
+                            <label style="display:flex; justify-content:space-between; color:#bce8ff;">
+                                <span>Ukuran Sampel MUS (n) pada Populasi Rp 250.000.000:</span>
+                                <span id="vMusN">n = 25 (SI = Rp 10.000.000)</span>
+                            </label>
+                            <input type="range" id="musNSlider" min="10" max="50" step="5" value="25" oninput="calcMUSInterval()">
+                        </div>
+
+                        <svg viewBox="0 0 250 102" width="235">
+                            <!-- Sonar Grid -->
+                            <circle cx="125" cy="52" r="44" fill="none" stroke="rgba(0,206,201,0.28)" stroke-width="1.5"/>
+                            <circle cx="125" cy="52" r="28" fill="none" stroke="rgba(0,206,201,0.48)" stroke-width="1.5"/>
+                            <circle cx="125" cy="52" r="12" fill="none" stroke="rgba(0,206,201,0.7)" stroke-width="1.5"/>
+                            <line x1="125" y1="52" x2="162" y2="24" stroke="#00cec9" stroke-width="2.2"/>
+                            <!-- Big Whale Account (RS Sehat Rp 120M) -->
+                            <circle cx="148" cy="34" r="10" fill="#1b85db" stroke="#ffffff" stroke-width="2"/>
+                            <text x="163" y="37" fill="#ffffff" font-size="8.5" font-weight="bold">RS Sehat (Rp 120M)</text>
+                            <!-- Medium Fish Account (PT Medika Rp 18M) -->
+                            <circle cx="96" cy="68" r="6" fill="#00cec9" stroke="#ffffff" stroke-width="1.2"/>
+                            <text x="26" y="71" fill="#bce8ff" font-size="8">PT Medika (18M)</text>
+                        </svg>
+
+                        <div class="ocean-telemetry" id="musReadout">
+                            Sampling Interval (SI): <bdi>Rp 10.000.000</bdi> | Basic Precision (ARIA 5%): <bdi>Rp 30.000.000</bdi><br>
+                            Status: <strong>Semua akun &ge; Rp 10 Jt otomatis terjaring 100%!</strong>
+                        </div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 625–629",
+                rightPageNum: "Lab 17-4 • PPS Radar"
+            },
+            5: {
+                pill: "BAB 5 // LO 17-3: EVALUASI TAINTING & UPPER MISSTATEMENT BOUND",
+                title: "Semburan Air Paus: Menghitung UMB pada MUS",
+                leftHTML: `
+                    <p class="theory-paragraph">
+                        Saat auditor menemukan salah saji pada sampel MUS yang nilai bukunya <strong>lebih kecil dari Interval Sampling (<bdi>SI</bdi>)</strong>, auditor wajib menghitung <strong>Persentase Noda (Tainting Percentage)</strong>:
+                    </p>
+                    <div class="sea-note">
+                        🐳 <strong>Rumus Evaluasi MUS (Tabel 17-4 & 17-5):</strong><br>
+                        1. <bdi>Tainting % = (Recorded Value - Audited Value) / Recorded Value</bdi><br>
+                        2. <bdi>Projected Misstatement = Tainting % &times; Sampling Interval (SI)</bdi><br>
+                        3. <bdi>Basic Precision = SI &times; Confidence Factor (0 errors)</bdi> (ARIA 5% = <bdi>3.00</bdi>)<br>
+                        4. <bdi>Incremental Allowance</bdi>: Peringkatkan proyeksi dari terbesar ke terkecil, kalikan <bdi>(&Delta; Faktor - 1)</bdi>.<br>
+                        5. <bdi>Upper Misstatement Bound (UMB) = Basic Precision + Projected + Incremental</bdi>.
+                    </div>
+                    <p class="theory-paragraph">
+                        <strong>Catatan Penting:</strong> Jika akun bernoda memiliki saldo <bdi>&ge; SI</bdi> (berada di stratum 100%), auditor menggunakan <strong>selisih salah saji aktualnya secara langsung</strong> tanpa <em>tainting</em> maupun <em>incremental allowance</em>!
+                    </p>
+                `,
+                rightLab: `
+                    <div class="whale-lab-stage">
+                        <div class="lab-header">🌊 Water Spout Gauge: Kalkulator Tainting & UMB (ARIA 5%)</div>
+                        <div style="width:100%; font-size:11px; text-align:left;">
+                            <div style="display:flex; justify-content:space-between; color:#bce8ff; margin-bottom:4px;">
+                                <span>Interval Sampling (SI): <bdi>Rp 10.000.000</bdi></span>
+                                <span>Tolerable Misstatement: <bdi>Rp 45.000.000</bdi></span>
+                            </div>
+                            <label style="display:flex; justify-content:space-between; color:#eaf6ff;">
+                                <span>Simulasi Nilai Audit Akun Sampel (Nilai Buku = Rp 5.000.000):</span>
+                                <span id="vAudited">Rp 4.000.000 (Tainting 20%)</span>
+                            </label>
+                            <input type="range" id="taintSlider" min="1" max="5" step="0.5" value="4" oninput="calcUMB()">
+                        </div>
+
+                        <svg viewBox="0 0 240 105" width="220">
+                            <!-- Whale Base -->
+                            <ellipse cx="120" cy="92" rx="54" ry="15" fill="#1b85db"/>
+                            <circle cx="95" cy="89" r="2.2" fill="#fff"/>
+                            <!-- Water Spout Column -->
+                            <rect id="spoutBar" x="115" y="34" width="10" height="48" fill="#00cec9" rx="5"/>
+                            <!-- Water Droplets -->
+                            <circle cx="110" cy="24" r="3" fill="#00cec9"/>
+                            <circle cx="130" cy="26" r="3" fill="#00cec9"/>
+                            <!-- TM Threshold Line (45M) -->
+                            <line x1="25" y1="30" x2="215" y2="30" stroke="#ff7675" stroke-width="2" stroke-dasharray="4"/>
+                            <text x="160" y="25" fill="#ff7675" font-size="8.5" font-weight="bold">BATAS TM (Rp 45M)</text>
+                        </svg>
+
+                        <div class="ocean-telemetry" id="umbReadout">
+                            Basic Precision: <bdi>Rp 30,0M</bdi> | Projected: <bdi>Rp 2,0M</bdi> | Incremental: <bdi>Rp 1,5M</bdi><br>
+                            Total UMB: <bdi>Rp 33.500.000</bdi> &le; TM &rarr; <strong style="color:#00cec9;">POPULASI DITERIMA</strong>
+                        </div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 630–635",
+                rightPageNum: "Lab 17-5 • UMB Gauge"
+            },
+            6: {
+                pill: "BAB 6 // LO 17-4: VARIABLES SAMPLING & UJIAN CPA SAMUDRA",
+                title: "Kurva Normal, Difference Estimation & Kuis OBE",
+                leftHTML: `
+                    <p class="theory-paragraph">
+                        <strong>Variables Sampling</strong> menggunakan teori distribusi normal dan <em>Central Limit Theorem</em> untuk mengestimasi nilai populasi atau total salah saji:
+                    </p>
+                    <ul class="ocean-list">
+                        <li><strong>Difference Estimation:</strong> Mengukur rata-rata selisih antara nilai audit dan nilai buku. Paling efektif jika terdapat banyak salah saji (baik <em>overstatement</em> maupun <em>understatement</em>).</li>
+                        <li><strong>Ratio Estimation:</strong> Menghitung rasio salah saji sampel terhadap nilai buku sampel, lalu mengalikan dengan nilai buku populasi. Efektif jika besar salah saji proporsional dengan nilai item.</li>
+                        <li><strong>Mean-per-Unit (MPU) Estimation:</strong> Mengalikan rata-rata nilai audit per unit sampel dengan jumlah item populasi (<bdi>N</bdi>). Digunakan saat nilai buku individual tidak tersedia.</li>
+                    </ul>
+                    <div class="sea-note">
+                        ⭐ <strong>Tantangan Akhir Si Paus Biru:</strong> Jawab keempat soal CPA & Evaluasi Bab 17 di sebelah kanan untuk memperoleh sertifikasi <strong>Certified Ocean Audit Master</strong>!
+                    </div>
+                `,
+                rightLab: `
+                    <div class="whale-lab-stage">
+                        <div class="lab-header">🏆 Kuis Evaluasi CPA & OBE Mastery (Arens Bab 17)</div>
+                        <div id="ch17QuizBox" style="width:100%; max-height:230px; overflow-y:auto; padding-right:4px;"></div>
+                        <div class="ocean-telemetry" id="ch17ScoreBox">
+                            Jawab keempat soal CPA Bab 17 di atas untuk melihat skor dan predikat Anda!
+                        </div>
+                    </div>
+                `,
+                leftPageNum: "Halaman 636–645",
+                rightPageNum: "Lab 17-6 • Final CPA"
+            }
+        };
+
+        // Render Current Chapter
+        function renderWhaleChapter(idx, direction = null) {
+            if (direction) {
+                playOceanWaveSound();
+                animateLeafFlip(direction);
+            }
+
+            const chap = oceanBookData[idx];
+            document.getElementById('whaleLeftPage').innerHTML = `
+                <div>
+                    <div class="chapter-pill">${chap.pill}</div>
+                    <h2 class="story-title">${chap.title}</h2>
+                    ${chap.leftHTML}
+                </div>
+                <div class="page-footer">
+                    <span>Arens, Elder, Beasley & Hogan (Ed. 18) — Bab 17</span>
+                    <span>${chap.leftPageNum}</span>
+                </div>
+            `;
+
+            document.getElementById('whaleRightPage').innerHTML = `
+                <div>
+                    ${chap.rightLab}
+                </div>
+                <div class="page-footer">
+                    <span>3D Ocean Audit Lab • Edisi Si Paus Biru</span>
+                    <span>${chap.rightPageNum}</span>
+                </div>
+            `;
+
+            // Update Bookmark Tab Highlights
+            document.querySelectorAll('.sea-tab').forEach((tab, i) => {
+                tab.classList.toggle('active', i + 1 === idx);
+            });
+
+            // Update Nav Button States
+            document.getElementById('prevBtn').disabled = (idx === 1);
+            document.getElementById('nextBtn').disabled = (idx === totalWhaleChaps);
+
+            // Initialize Interactive Lab Widgets per Chapter
+            if (idx === 2) calcNonStat();
+            if (idx === 3) renderRejectionActions();
+            if (idx === 4) calcMUSInterval();
+            if (idx === 5) calcUMB();
+            if (idx === 6) renderCh17Quiz();
+        }
+
+        function animateLeafFlip(dir) {
+            const leaf = document.getElementById('flippingLeaf');
+            leaf.classList.remove('animate-next', 'animate-prev');
+            void leaf.offsetWidth;
+            leaf.classList.add(dir === 'next' ? 'animate-next' : 'animate-prev');
+        }
+
+        function nextWhaleChapter() {
+            if (whaleChap < totalWhaleChaps) {
+                whaleChap++;
+                renderWhaleChapter(whaleChap, 'next');
+            }
+        }
+
+        function prevWhaleChapter() {
+            if (whaleChap > 1) {
+                whaleChap--;
+                renderWhaleChapter(whaleChap, 'prev');
+            }
+        }
+
+        function jumpWhale(target) {
+            if (target === whaleChap) return;
+            const dir = target > whaleChap ? 'next' : 'prev';
+            whaleChap = target;
+            renderWhaleChapter(whaleChap, dir);
+        }
+
+        function openFlap(id) {
+            const el = document.getElementById('flap' + id);
+            if (el) {
+                el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+            }
+        }
+
+        function toggleWhaleTeacher() {
+            const stage = document.getElementById('oceanStage');
+            stage.classList.toggle('fullscreen-whale');
+            const active = stage.classList.contains('fullscreen-whale');
+            showOceanToast(active ? "🎓 Mode Proyektor Pengajar Aktif" : "🐳 Kembali ke Tampilan Standar");
+        }
+
+        function toggleWaveAudio() {
+            isAudioEnabled = !isAudioEnabled;
+            document.getElementById('audioBtn').innerText = isAudioEnabled ? "🔊 Suara Ombak: ON" : "🔇 Suara Ombak: OFF";
+            showOceanToast(isAudioEnabled ? "Audio Ombak & Kertas: Aktif 🌊" : "Audio Dimatikan 🔇");
+        }
+
+        function showOceanToast(msg) {
+            const t = document.getElementById('oceanToast');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        // --- LAB 1: Toggle Bab 15 vs Bab 17 Mode ---
+        function switchWhaleMode(mode) {
+            const btn15 = document.getElementById('modeAtributBtn');
+            const btn17 = document.getElementById('modeSaldoBtn');
+            const box = document.getElementById('whaleModeReadout');
+            if (mode === 'ATRIBUT') {
+                btn15.classList.add('selected-pill');
+                btn17.classList.remove('selected-pill');
+                box.innerHTML = `
+                    <strong>BAB 15 (ATRIBUT):</strong> Populasi = <bdi>5.000 Faktur</bdi> | Output = <bdi>CUER 3,2% &le; TER 5%</bdi><br>
+                    Menguji kepatuhan kontrol otorisasi kredit & dokumen pengiriman.
+                `;
+            } else {
+                btn17.classList.add('selected-pill');
+                btn15.classList.remove('selected-pill');
+                box.innerHTML = `
+                    <strong>BAB 17 (MONETER):</strong> Populasi = <bdi>Rp 250.000.000</bdi> | Output = <bdi>UMB Rp 11,4 Jt &le; TM Rp 15 Jt</bdi><br>
+                    Mengukur kewajaran saldo moneter piutang usaha di neraca akhir tahun.
+                `;
+            }
+        }
+
+        // --- LAB 2: AICPA Nonstatistical Sample Size & ARIA Balance ---
+        function calcNonStat() {
+            const tm = parseInt(document.getElementById('tmSlider').value, 10);
+            const factor = parseInt(document.getElementById('ariaSlider').value, 10);
+            const ariaDesc = factor === 3 ? "ARIA 5% (Faktor = 3)" : factor === 2 ? "ARIA 14% (Faktor = 2)" : "ARIA 37% (Faktor = 1)";
+
+            document.getElementById('vTM').innerText = `Rp ${tm}.000.000`;
+            document.getElementById('vARIA').innerText = ariaDesc;
+
+            // Book value = Rp 120,000,000
+            const n = Math.ceil((120 * factor) / tm);
+            const pe = 6.589; // Rp 6,589,000
+            const accepted = pe <= tm;
+
+            document.getElementById('nonstatReadout').innerHTML = `
+                Nilai Buku Populasi: <bdi>Rp 120.000.000</bdi> | Ukuran Sampel: <bdi>n = ${n} Akun</bdi><br>
+                Point Estimate: <bdi>Rp 6.589.000</bdi> vs TM: <bdi>Rp ${tm}.000.000</bdi> &rarr; <strong style="color:${accepted ? '#00cec9' : '#ff7675'};">${accepted ? 'DITERIMA' : 'DITOLAK'}</strong>
+            `;
+
+            const beam = document.getElementById('beamLine');
+            if (beam) {
+                const angle = Math.max(-14, Math.min(14, (15 - tm) * 1.1));
+                beam.setAttribute('transform', `rotate(${angle} 110 52)`);
+            }
+        }
+
+        // --- LAB 3: 6 Courses of Action When Population Is Rejected ---
+        function renderRejectionActions() {
+            const container = document.getElementById('rejectionList');
+            if (!container) return;
+            container.innerHTML = rejectionActions.map(act => `
+                <button class="lab-btn" style="text-align:left; padding:6px 10px;" onclick="selectRejectionAction(${act.id})">
+                    ${act.title}
+                </button>
+            `).join('');
+        }
+
+        function selectRejectionAction(id) {
+            const found = rejectionActions.find(a => a.id === id);
+            if (!found) return;
+            document.getElementById('rejectionReadout').innerHTML = `
+                <strong style="color:#00cec9;">${found.title}</strong><br>
+                <span style="font-size:10.5px;">${found.detail}</span>
+            `;
+        }
+
+        // --- LAB 4: MUS Sampling Interval ---
+        function calcMUSInterval() {
+            const n = parseInt(document.getElementById('musNSlider').value, 10);
+            const si = 250 / n; // in millions (Population = Rp 250M)
+            const basicPrec = si * 3.0; // ARIA 5% factor = 3.00
+            document.getElementById('vMusN').innerText = `n = ${n} (SI = Rp ${si.toFixed(1)} Jt)`;
+            document.getElementById('musReadout').innerHTML = `
+                Sampling Interval (SI): <bdi>Rp ${si.toFixed(1)} Juta</bdi> | Basic Precision (ARIA 5%): <bdi>Rp ${basicPrec.toFixed(1)} Juta</bdi><br>
+                Status: <strong>Semua akun &ge; Rp ${si.toFixed(1)} Jt otomatis terpilih 100%!</strong>
+            `;
+        }
+
+        // --- LAB 5: Tainting & Upper Misstatement Bound (UMB) ---
+        function calcUMB() {
+            const audited = parseFloat(document.getElementById('taintSlider').value); // Book = 5.0M
+            const book = 5.0;
+            const si = 10.0; // Rp 10M
+            const tm = 45.0; // Rp 45M
+            const tainting = (book - audited) / book;
+            const projected = tainting * si;
+            // ARIA 5% confidence factors: 0 errors = 3.00, 1 error = 4.75 -> incremental factor = (4.75 - 3.00 - 1) = 0.75
+            const incremental = projected * 0.75;
+            const basicPrec = 30.0;
+            const umb = basicPrec + projected + incremental;
+            const isPass = umb <= tm;
+
+            document.getElementById('vAudited').innerText = `Rp ${audited.toFixed(1)} Juta (Tainting ${(tainting * 100).toFixed(0)}%)`;
+
+            // Update Spout Bar Height
+            const spout = document.getElementById('spoutBar');
+            if (spout) {
+                const h = Math.min(72, Math.max(25, Math.round((umb / 60) * 72)));
+                spout.setAttribute('height', h);
+                spout.setAttribute('y', 82 - h);
+                spout.setAttribute('fill', isPass ? '#00cec9' : '#ff7675');
+            }
+
+            document.getElementById('umbReadout').innerHTML = `
+                Basic: <bdi>30,0M</bdi> + Projected: <bdi>${projected.toFixed(2)}M</bdi> + Incr: <bdi>${incremental.toFixed(2)}M</bdi><br>
+                Total UMB: <bdi>Rp ${umb.toFixed(2)} Juta</bdi> vs TM <bdi>45,0M</bdi> &rarr; <strong style="color:${isPass ? '#00cec9' : '#ff7675'};">${isPass ? 'DITERIMA' : 'DITOLAK (MELEBIHI TM!)'}</strong>
+            `;
+        }
+
+        // --- LAB 6: Ch 17 CPA & OBE Quiz ---
+        function renderCh17Quiz() {
+            const container = document.getElementById('ch17QuizBox');
+            if (!container) return;
+            container.innerHTML = ch17QuizData.map((item, qIdx) => {
+                const picked = ch17Answers[qIdx];
+                return `
+                    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(0,206,201,0.28); border-radius:8px; padding:9px 11px; margin-bottom:8px; font-size:11px;">
+                        <div style="font-weight:600; color:#eaf6ff; margin-bottom:6px;">${item.q}</div>
+                        <div style="display:flex; flex-direction:column; gap:4px;">
+                            ${item.options.map((opt, oIdx) => `
+                                <button class="lab-btn ${picked === oIdx ? 'selected-pill' : ''}" style="text-align:left; padding:5px 8px;" onclick="pickCh17Quiz(${qIdx}, ${oIdx})">
+                                    ${String.fromCharCode(65 + oIdx)}. ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                        ${picked !== undefined ? `
+                            <div style="margin-top:6px; padding-top:5px; border-top:1px dashed rgba(255,255,255,0.2); color:${picked === item.ans ? '#00cec9' : '#ff9f9e'}; font-size:10.5px;">
+                                <strong>${picked === item.ans ? '✅ BENAR!' : '❌ KURANG TEPAT:'}</strong> ${item.rationale}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+            updateCh17Score();
+        }
+
+        function pickCh17Quiz(qIdx, oIdx) {
+            ch17Answers[qIdx] = oIdx;
+            renderCh17Quiz();
+        }
+
+        function updateCh17Score() {
+            let correct = 0;
+            let answered = 0;
+            ch17QuizData.forEach((q, i) => {
+                if (ch17Answers[i] !== undefined) {
+                    answered++;
+                    if (ch17Answers[i] === q.ans) correct++;
+                }
+            });
+            const box = document.getElementById('ch17ScoreBox');
+            if (!box) return;
+            if (answered === ch17QuizData.length) {
+                const pct = Math.round((correct / ch17QuizData.length) * 100);
+                const rank = pct === 100 ? "🌟🌟🌟 CERTIFIED OCEAN AUDIT MASTER" : pct >= 75 ? "🌟🌟 SENIOR MARINE AUDITOR" : "🌟 JUNIOR AUDITOR";
+                box.innerHTML = `SKOR AKHIR: <bdi>${pct}% (${correct}/${ch17QuizData.length})</bdi> // <strong>${rank}</strong>`;
+                if (pct === 100) showOceanToast("🐳 Luar Biasa! Si Paus Biru menganugerahkan Certified Ocean Audit Master!");
+            } else {
+                box.innerHTML = `Progres Kuis: <bdi>${answered}/${ch17QuizData.length}</bdi> terjawab | Skor sementara: <bdi>${correct * 25}</bdi>`;
+            }
+        }
+
+        // Web Audio API Synthesizer (Ocean Wave Swell + Soft Paper Flip)
+        function playOceanWaveSound() {
+            if (!isAudioEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+
+                // 1. Soft Paper Flip Noise
+                const paperBufSize = Math.floor(ctx.sampleRate * 0.13);
+                const paperBuf = ctx.createBuffer(1, paperBufSize, ctx.sampleRate);
+                const pData = paperBuf.getChannelData(0);
+                for (let i = 0; i < paperBufSize; i++) {
+                    const env = Math.sin((i / paperBufSize) * Math.PI) * Math.exp(-i / (paperBufSize * 0.32));
+                    pData[i] = (Math.random() * 2 - 1) * env;
+                }
+                const paperNoise = ctx.createBufferSource();
+                paperNoise.buffer = paperBuf;
+                const pFilter = ctx.createBiquadFilter();
+                pFilter.type = 'bandpass';
+                pFilter.frequency.value = 1200;
+                const pGain = ctx.createGain();
+                pGain.gain.value = 0.22;
+                paperNoise.connect(pFilter);
+                pFilter.connect(pGain);
+                pGain.connect(ctx.destination);
+                paperNoise.start();
+
+                // 2. Gentle Whale/Ocean Wave Resonance
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(145, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(72, ctx.currentTime + 0.36);
+                gain.gain.setValueAtTime(0.07, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.36);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.36);
+            } catch (e) {}
+        }
+
+        // Keyboard Arrow Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextWhaleChapter();
+            if (e.key === 'ArrowLeft') prevWhaleChapter();
+        });
+
+        // Initialize Chapter 1 on DOM Ready
+        window.addEventListener('DOMContentLoaded', () => {
+            renderWhaleChapter(1);
+        });
+    </script>
+</body>
+</html>

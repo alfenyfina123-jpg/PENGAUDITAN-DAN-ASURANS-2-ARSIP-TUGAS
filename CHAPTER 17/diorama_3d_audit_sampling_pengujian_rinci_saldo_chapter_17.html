@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diorama 3D: Audit Sampling Pengujian Rinci Saldo (Chapter 17)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070e1b;
+      color: #f8fafc;
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* Header Banner */
+    .header-banner {
+      position: absolute;
+      top: 20px;
+      left: 24px;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 15px 22px;
+      border-radius: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65);
+      max-width: 560px;
+      pointer-events: auto;
+    }
+
+    .header-banner h1 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .header-banner h1::before {
+      content: '';
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      background: #38bdf8;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #38bdf8;
+    }
+
+    .header-banner h2 {
+      font-size: 12px;
+      font-weight: 500;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    /* Navigation Bar */
+    .nav-zones {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 8px 14px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+      max-width: 96vw;
+    }
+
+    .nav-btn {
+      background: rgba(30, 41, 59, 0.78);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 15px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.5);
+    }
+
+    /* Detail Modal Card */
+    .detail-card {
+      position: absolute;
+      right: 24px;
+      top: 24px;
+      bottom: 86px;
+      width: 450px;
+      max-width: calc(100vw - 48px);
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -14px 0 40px rgba(0, 0, 0, 0.75);
+      transform: translateX(118%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+
+    .detail-card.open {
+      transform: translateX(0);
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(30, 41, 59, 0.65);
+    }
+
+    .card-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .tag-ch17 { background: #0284c7; color: #f0f9ff; }
+    .tag-mus { background: #2563eb; color: #eff6ff; }
+    .tag-var { background: #b91c1c; color: #fee2e2; }
+    .tag-board { background: #d97706; color: #fffbeb; }
+    .tag-overview { background: #475569; color: #f1f5f9; }
+
+    .close-btn {
+      background: rgba(51, 65, 85, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      width: 28px;
+      height: 28px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .card-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex-grow: 1;
+      line-height: 1.55;
+    }
+
+    .card-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .card-body::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 10px;
+    }
+
+    .card-body h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .info-block {
+      background: rgba(30, 41, 59, 0.68);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border-left: 3px solid #38bdf8;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+
+    .info-block.alert {
+      border-left-color: #ef4444;
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .info-block.formula {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.12);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .info-block.step {
+      border-left-color: #10b981;
+      background: rgba(16, 185, 129, 0.11);
+    }
+
+    .label-title {
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.6px;
+    }
+
+    .instructions {
+      position: absolute;
+      top: 104px;
+      left: 24px;
+      font-size: 11px;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.88);
+      padding: 7px 14px;
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 10;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    @media (max-width: 768px) {
+      .header-banner {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        padding: 12px 16px;
+      }
+      .instructions {
+        top: auto;
+        bottom: 84px;
+        left: 12px;
+        font-size: 10px;
+      }
+      .detail-card {
+        top: 12px;
+        right: 12px;
+        bottom: 80px;
+        width: calc(100vw - 24px);
+      }
+      .nav-zones {
+        bottom: 12px;
+        padding: 6px 10px;
+        gap: 6px;
+      }
+      .nav-btn {
+        padding: 6px 11px;
+        font-size: 11px;
+      }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+</head>
+<body>
+
+  <div class="header-banner">
+    <h1>Audit War Room Chapter 17: Tests of Details of Balances</h1>
+    <h2>Kantor Akuntan Publik: Nonstatistical Stratified, MUS, Variables &amp; Rapat Direksi</h2>
+  </div>
+
+  <div class="instructions">
+    &bull; Orbit: Klik kiri &amp; geser &bull; Zoom: Scroll &bull; Klik meja/pekerja kantor/pin untuk telaah Ch. 17
+  </div>
+
+  <div class="nav-zones">
+    <button class="nav-btn active" data-zone="overview" onclick="focusZone('overview')">Ikhtisar Chapter 17</button>
+    <button class="nav-btn" data-zone="zone1" onclick="focusZone('zone1')">Zona 1: Meja Stratifikasi Saldo</button>
+    <button class="nav-btn" data-zone="zone2" onclick="focusZone('zone2')">Zona 2: Stasiun Komputasi MUS &amp; PPS</button>
+    <button class="nav-btn" data-zone="zone3" onclick="focusZone('zone3')">Zona 3: Kubikel Variables &amp; Kurva Normal</button>
+    <button class="nav-btn" data-zone="zone4" onclick="focusZone('zone4')">Zona 4: Ruang Rapat Eksekutif &amp; AJE</button>
+  </div>
+
+  <!-- Detail Panel Modal -->
+  <div class="detail-card" id="detail-card">
+    <div class="card-header">
+      <span class="card-tag tag-ch17" id="card-tag">CHAPTER 17 METHODOLOGY</span>
+      <button class="close-btn" onclick="closeCard()">&times;</button>
+    </div>
+    <div class="card-body" id="card-content"></div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <script>
+    // --- Data Lengkap Berdasarkan Chapter 17 ---
+    const ZONE_DATA = {
+      overview: {
+        tag: 'AUDIT SAMPLING FOR TESTS OF DETAILS',
+        tagClass: 'tag-overview',
+        title: 'Pengujian Nilai Dolar Saldo Akun di Kantor Audit (Chapter 17)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Kasus Pembuka: Pelajaran dari Audit Images, Inc. (Hlm. 609)</div>
+            <div>Manajer audit Fred Schneider menghitung evaluasi statistik sendiri setelah koordinator statistik Barbara Ennis keluar dari firma, lalu keliru menyimpulkan salah saji piutang tidak material (gugatan diselesaikan $3,5 juta). Bab 17 menekankan bahwa baik <strong>Statistical</strong> maupun <strong>Nonstatistical Sampling</strong> wajib diterapkan secara akurat.</div>
+          </div>
+          <div class="info-block step">
+            <div class="label-title">4 Zona Kerja Kantor Akuntan Publik Bab 17</div>
+            <ul style="margin-left:16px; margin-top:4px;">
+              <li><strong>Zona 1 (Meja Tim Audit):</strong> Nonstatistical Sampling, stratifikasi populasi (Table 17-1), dan rumus ukuran sampel AICPA (Figure 17-2).</li>
+              <li><strong>Zona 2 (Stasiun Komputasi MUS):</strong> Monetary Unit Sampling, pemilihan PPS, Tainting %, dan Upper Misstatement Bound (Table 17-8 &amp; 17-9).</li>
+              <li><strong>Zona 3 (Kubikel Statistik):</strong> Variables Sampling (Difference, Ratio, MPU), kurva distribusi normal (Figure 17-3), ARIA &amp; ARIR.</li>
+              <li><strong>Zona 4 (Ruang Rapat Direksi):</strong> Evaluasi batas keyakinan (kasus Hart Lumber), negosiasi Jurnal Penyesuaian (Proposed AJE), dan keputusan opini.</li>
+            </ul>
+          </div>
+          <div class="info-block formula">
+            <div class="label-title">Dua Risiko Sampling Moneter Kunci (Table 17-13)</div>
+            <div>&bull; <strong>ARIA (Risk of Incorrect Acceptance):</strong> Menerima saldo wajar padahal salah saji material (risiko efektivitas audit).<br>
+            &bull; <strong>ARIR (Risk of Incorrect Rejection):</strong> Menolak saldo padahal wajar (risiko efisiensi biaya audit).</div>
+          </div>
+        `,
+        camPos: { x: 35, y: 34, z: 35 },
+        target: { x: 0, y: 0, z: 0 }
+      },
+      zone1: {
+        tag: 'NONSTATISTICAL STRATIFIED SAMPLING',
+        tagClass: 'tag-ch17',
+        title: 'Zona 1: Meja Tim Audit - Stratifikasi Saldo & Rumus AICPA (Table 17-1)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Populasi Piutang Terstratifikasi (Table 17-1 &amp; Hlm. 612-613)</div>
+            <div>Di meja kerja tim auditor, 40 akun piutang debitur senilai $207.295 dikelompokkan ke dalam 3 strata:
+              <ul style="margin-left:18px; margin-top:4px;">
+                <li><strong>Stratum 1 (&gt; $15.000):</strong> 3 akun ($88.955) diperiksa 100% tanpa sampling.</li>
+                <li><strong>Stratum 2 ($5.000 - $15.000):</strong> 10 akun ($71.235) diambil sampel 9 akun.</li>
+                <li><strong>Stratum 3 (&lt; $5.000):</strong> 27 akun ($47.105) diambil sampel 7 akun.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="info-block formula">
+            <div class="label-title">Rumus Ukuran Sampel AICPA (Figure 17-2)</div>
+            <div>n = (Nilai Buku Terpilih &times; Faktor Keyakinan) &divide; Tolerable Misstatement<br>
+            Untuk ARIA 14% (Faktor Keyakinan 2) &amp; TM $15.000:<br>
+            n = ($118.340 &times; 2) &divide; $15.000 = 15,8 &approx; <strong>16 akun sampel</strong>.</div>
+          </div>
+          <div class="info-block alert">
+            <div class="label-title">Evaluasi Proyeksi Salah Saji Tertimbang (Weighted Point Estimate)</div>
+            <div>Point Estimate terhitung: <strong>$6.589 (Overstatement)</strong>.<br>
+            Calculated Sampling Risk (TM - Point Estimate) = $15.000 - $6.589 = <strong>$8.411</strong>.<br>
+            Auditor senior menyimpulkan populasi dapat diterima karena seluruh akun besar (&gt;$15.000) diperiksa 100%.</div>
+          </div>
+        `,
+        camPos: { x: 0, y: 10, z: 15.5 },
+        target: { x: 0, y: 2, z: 6 }
+      },
+      zone2: {
+        tag: 'MONETARY UNIT SAMPLING (MUS) & PPS',
+        tagClass: 'tag-mus',
+        title: 'Zona 2: Stasiun Komputasi MUS - Pemilihan Dolar PPS & Upper Bound (Table 17-8 & 17-9)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Konsep Monetary Unit Sampling (Objective 17-3)</div>
+            <div>Sampling unit bukan faktur fisik, melainkan <strong>setiap individual satu dolar ($1)</strong> dalam populasi. Akun bernilai besar memiliki probabilitas terpilih lebih tinggi secara otomatis (Probability Proportional to Size / PPS).</div>
+          </div>
+          <div class="info-block formula">
+            <div class="label-title">Interval Sampling &amp; Persentase Tainting</div>
+            <div>Interval Sampling = Populasi ($1.200.000) &divide; Sampel (100) = <strong>$12.000</strong>.<br>
+            Tainting = Salah Saji / Nilai Buku:<br>
+            &bull; Debitur 9816: Buku $8.947, Audit $2.947 &rarr; Tainting 67,1% &rarr; Proyeksi: $8.052.<br>
+            &bull; Debitur 2073: Buku $6.200, Audit $6.100 &rarr; Tainting 1,6% &rarr; Proyeksi: $192.<br>
+            &bull; Debitur 5111: Buku $12.910 (&gt; Interval) &rarr; Proyeksi = Faktual = $910.</div>
+          </div>
+          <div class="info-block alert">
+            <div class="label-title">Perhitungan Batas Atas Salah Saji (Upper Misstatement Bound)</div>
+            <div>&bull; Basic Precision (Tanpa Error, ARIA 5% &times; $12.000): <strong>$36.000</strong><br>
+            &bull; Proyeksi Salah Saji + Cadangan Inkremental: <strong>$15.299</strong><br>
+            &bull; <strong>Total Upper Misstatement Bound:</strong> <strong>$51.299</strong> pada tingkat ARIA 5%.</div>
+          </div>
+        `,
+        camPos: { x: -16, y: 12, z: -3.5 },
+        target: { x: -9, y: 2.5, z: -8 }
+      },
+      zone3: {
+        tag: 'VARIABLES SAMPLING & NORMAL DISTRIBUTION',
+        tagClass: 'tag-var',
+        title: 'Zona 3: Kubikel Analisis Statistik - Kurva Normal & Variables Sampling (Figure 17-3)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Teori Distribusi Sampling Normal (Objective 17-4)</div>
+            <div>Distribusi rata-rata sampel dari populasi berukuran besar membentuk kurva normal simetris dengan simpangan baku yang disebut <strong>Standard Error of the Mean (SE = SD / &radic;n)</strong>.</div>
+          </div>
+          <div class="info-block step">
+            <div class="label-title">Tiga Metode Variables Sampling Klasik</div>
+            <div>&bull; <strong>Difference Estimation:</strong> Mengukur selisih antara nilai audit dan nilai buku pada sampel (menghasilkan ukuran sampel terkecil).<br>
+            &bull; <strong>Ratio Estimation:</strong> Menghitung rasio antara nilai audit dan nilai buku sampel.<br>
+            &bull; <strong>Mean-per-Unit (MPU):</strong> Mengestimasi nilai audit rata-rata per unit dikalikan jumlah unit populasi.</div>
+          </div>
+          <div class="info-block formula">
+            <div class="label-title">Koefisien Keyakinan ARIA vs ARIR (Table 17-12)</div>
+            <div>Pada ARIA 10% &rarr; Z_A = 1,28 (uji satu arah).<br>
+            Pada ARIR 25% &rarr; Z_R = 1,15 (uji dua arah).<br>
+            Interval Presisi: CPI = N &times; Z_A &times; (SD / &radic;n) &times; &radic;((N - n) / N).</div>
+          </div>
+        `,
+        camPos: { x: 16, y: 12, z: -3.5 },
+        target: { x: 9, y: 2.5, z: -8 }
+      },
+      zone4: {
+        tag: 'EXECUTIVE BOARDROOM & AUDIT ADJUSTMENTS',
+        tagClass: 'tag-board',
+        title: 'Zona 4: Ruang Rapat Eksekutif - Evaluasi Hart Lumber & Negosiasi AJE (Hlm. 618-637)',
+        content: `
+          <div class="info-block">
+            <div class="label-title">Kasus Evaluasi Hart Lumber Co (N = 4.000 Akun, Nilai $600.000)</div>
+            <div>Tolerable Misstatement (TM) = $21.000, ARIA = 10%, SD* = $20. Diambil sampel 100 akun debitur.<br>
+            Hasil Evaluasi: Point Estimate (E-hat) = $9.040, CPI = $10.800.<br>
+            Batas Keyakinan: <strong>LCL = -$1.760</strong> s/d <strong>UCL = $19.840</strong>.<br>
+            Karena UCL ($19.840) &lt; TM ($21.000), <strong>populasi piutang diterima wajar</strong>.</div>
+          </div>
+          <div class="info-block alert">
+            <div class="label-title">Tindak Lanjut saat Populasi Ditolak (Action on Rejection - Hlm. 618-620)</div>
+            <div>Jika batas atas melampaui TM, Partner Audit memimpin rapat dengan manajemen klien untuk memilih opsi tindakan:
+              <ol style="margin-left:18px; margin-top:4px;">
+                <li>Menunggu hasil audit area lain (<em>offsetting errors</em>).</li>
+                <li>Memperluas pengujian audit pada segmen yang bermasalah.</li>
+                <li>Menambah ukuran sampel untuk memperkecil risiko sampling.</li>
+                <li><strong>Meminta klien mencatat Jurnal Penyesuaian (Proposed AJE)</strong> atau mengoreksi seluruh populasi.</li>
+                <li>Menolak menerbitkan Opini Wajar Tanpa Pengecualian (Unmodified Opinion).</li>
+              </ol>
+            </div>
+          </div>
+        `,
+        camPos: { x: 16, y: 11.5, z: 13.5 },
+        target: { x: 8.5, y: 1.8, z: 6 }
+      }
+    };
+
+    // --- Inisialisasi Three.js ---
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070e1b);
+    scene.fog = new THREE.FogExp2(0x070e1b, 0.011);
+
+    const aspect = window.innerWidth / window.innerHeight;
+    const camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 1000);
+    camera.position.set(35, 34, 35);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.maxPolarAngle = Math.PI / 2.1;
+    controls.minDistance = 6;
+    controls.maxDistance = 90;
+
+    // --- Pencahayaan Kantor ---
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
+    scene.add(ambientLight);
+
+    const officeSun = new THREE.DirectionalLight(0xfff7ed, 0.95);
+    officeSun.position.set(28, 48, 25);
+    officeSun.castShadow = true;
+    officeSun.shadow.mapSize.width = 2048;
+    officeSun.shadow.mapSize.height = 2048;
+    officeSun.shadow.camera.near = 0.5;
+    officeSun.shadow.camera.far = 120;
+    const d = 26;
+    officeSun.shadow.camera.left = -d;
+    officeSun.shadow.camera.right = d;
+    officeSun.shadow.camera.top = d;
+    officeSun.shadow.camera.bottom = -d;
+    scene.add(officeSun);
+
+    const deskSpot = new THREE.SpotLight(0x38bdf8, 1.3, 22, Math.PI / 4, 0.3);
+    deskSpot.position.set(0, 11, 6);
+    deskSpot.target.position.set(0, 1.5, 6);
+    scene.add(deskSpot);
+    scene.add(deskSpot.target);
+
+    const interactiveObjects = [];
+    const animatedPins = [];
+    const animatedWorkers = [];
+    const walkingWorkers = [];
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+
+    // --- Lantai Kantor Eksekutif (Karpet Modular Korporat) ---
+    const baseGeo = new THREE.BoxGeometry(32, 1.8, 32);
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+    const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+    baseMesh.position.y = -0.9;
+    baseMesh.receiveShadow = true;
+    scene.add(baseMesh);
+
+    const gridHelper = new THREE.GridHelper(30, 30, 0x0284c7, 0x334155);
+    gridHelper.position.y = 0.01;
+    scene.add(gridHelper);
+
+    // Partisi Kaca Kantor Interior (Glass Office Partitions)
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.2,
+      roughness: 0.1,
+      metalness: 0.1,
+      transmission: 0.75,
+      ior: 1.5
+    });
+
+    // Dinding Kaca Pemisah Ruang Rapat (Zona 4)
+    const wall1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 4.5, 12), glassMat);
+    wall1.position.set(3.4, 2.25, 6);
+    scene.add(wall1);
+
+    // Dinding Kaca Pemisah Stasiun MUS (Zona 2)
+    const wall2 = new THREE.Mesh(new THREE.BoxGeometry(12, 4.5, 0.2), glassMat);
+    wall2.position.set(-8, 2.25, -2.5);
+    scene.add(wall2);
+
+    // Marker Pin 3D dengan animasi mengambang
+    function createAuditMarker(color, pos, zoneKey) {
+      const group = new THREE.Group();
+      group.position.copy(pos);
+
+      const pinGeo = new THREE.SphereGeometry(0.42, 16, 16);
+      const pinMat = new THREE.MeshStandardMaterial({
+        color: color,
+        emissive: color,
+        emissiveIntensity: 0.6,
+        roughness: 0.2
+      });
+      const pin = new THREE.Mesh(pinGeo, pinMat);
+      pin.castShadow = true;
+      pin.userData = { zoneKey: zoneKey };
+      group.add(pin);
+
+      const ringGeo = new THREE.RingGeometry(0.52, 0.72, 24);
+      const ringMat = new THREE.MeshBasicMaterial({ color: color, side: THREE.DoubleSide });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = -0.32;
+      ring.userData = { zoneKey: zoneKey };
+      group.add(ring);
+
+      group.userData = { zoneKey: zoneKey, baseY: pos.y };
+      interactiveObjects.push(pin, ring);
+      animatedPins.push(group);
+      scene.add(group);
+      return group;
+    }
+
+    // Figur Kantor Profesional 3D (Jas Formal & Kemeja Kantor, Tanpa Rompi / Helm Proyek!)
+    function createOfficeFigure({
+      suitColor = 0x1e3a8a,
+      shirtColor = 0xffffff,
+      hairColor = 0x1e293b,
+      hasBadge = false,
+      hasGlasses = false,
+      tieColor = null,
+      armPose = 'normal', // 'normal', 'hold', 'point', 'type'
+      zoneKey = 'zone1'
+    }) {
+      const charGroup = new THREE.Group();
+
+      const bodyGeo = new THREE.BoxGeometry(0.65, 1.0, 0.45);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.5 });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.position.y = 1.35;
+      body.castShadow = true;
+      charGroup.add(body);
+
+      const shirtGeo = new THREE.BoxGeometry(0.26, 0.38, 0.05);
+      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor });
+      const shirt = new THREE.Mesh(shirtGeo, shirtMat);
+      shirt.position.set(0, 1.65, 0.21);
+      charGroup.add(shirt);
+
+      if (tieColor) {
+        const tieGeo = new THREE.BoxGeometry(0.08, 0.35, 0.04);
+        const tieMat = new THREE.MeshStandardMaterial({ color: tieColor });
+        const tie = new THREE.Mesh(tieGeo, tieMat);
+        tie.position.set(0, 1.58, 0.24);
+        charGroup.add(tie);
+      }
+
+      const headGeo = new THREE.BoxGeometry(0.48, 0.52, 0.48);
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfbd38d, roughness: 0.7 });
+      const head = new THREE.Mesh(headGeo, skinMat);
+      head.position.y = 2.15;
+      head.castShadow = true;
+      charGroup.add(head);
+
+      if (hasGlasses) {
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6 });
+        const glassL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.04), glassMat);
+        glassL.position.set(-0.11, 2.18, 0.25);
+        const glassR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.04), glassMat);
+        glassR.position.set(0.11, 2.18, 0.25);
+        charGroup.add(glassL, glassR);
+      }
+
+      const hairGeo = new THREE.BoxGeometry(0.52, 0.22, 0.52);
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.9 });
+      const hair = new THREE.Mesh(hairGeo, hairMat);
+      hair.position.y = 2.38;
+      charGroup.add(hair);
+
+      // Lengan Kiri & Kanan agar tampak aktif bekerja
+      const armMat = new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.5 });
+      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.72, 0.22), armMat);
+      const armR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.72, 0.22), armMat);
+
+      if (armPose === 'hold') {
+        armL.position.set(-0.42, 1.45, 0.22);
+        armL.rotation.x = -Math.PI / 3;
+        armR.position.set(0.42, 1.45, 0.22);
+        armR.rotation.x = -Math.PI / 3;
+      } else if (armPose === 'point') {
+        armL.position.set(-0.42, 1.35, 0);
+        armR.position.set(0.42, 1.55, 0.3);
+        armR.rotation.x = -Math.PI / 2.2;
+      } else if (armPose === 'type') {
+        armL.position.set(-0.38, 1.42, 0.25);
+        armL.rotation.x = -Math.PI / 2.6;
+        armR.position.set(0.38, 1.42, 0.25);
+        armR.rotation.x = -Math.PI / 2.6;
+      } else {
+        armL.position.set(-0.43, 1.35, 0);
+        armR.position.set(0.43, 1.35, 0);
+      }
+      armL.castShadow = true;
+      armR.castShadow = true;
+      charGroup.add(armL, armR);
+
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 0.35), legMat);
+      legL.position.set(-0.18, 0.43, 0);
+      legL.castShadow = true;
+      charGroup.add(legL);
+
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.85, 0.35), legMat);
+      legR.position.set(0.18, 0.43, 0);
+      legR.castShadow = true;
+      charGroup.add(legR);
+
+      if (hasBadge) {
+        const badgeGeo = new THREE.BoxGeometry(0.18, 0.24, 0.04);
+        const badgeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 });
+        const badge = new THREE.Mesh(badgeGeo, badgeMat);
+        badge.position.set(0.16, 1.45, 0.24);
+        charGroup.add(badge);
+      }
+
+      charGroup.traverse(c => {
+        if (c.isMesh) {
+          c.userData = { zoneKey: zoneKey };
+          interactiveObjects.push(c);
+        }
+      });
+
+      animatedWorkers.push({
+        group: charGroup,
+        head: head,
+        armL: armL,
+        armR: armR,
+        legL: legL,
+        legR: legR,
+        armPose: armPose,
+        phase: Math.random() * Math.PI * 2
+      });
+
+      return charGroup;
+    }
+
+    const paperMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.8 });
+
+    // =========================================================================
+    // --- ZONA 1: MEJA TIM AUDIT - STRATIFIKASI & RUMUS AICPA (0, 0, 6) -------
+    // =========================================================================
+    const z1Group = new THREE.Group();
+    z1Group.position.set(0, 0, 6);
+
+    const mainDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(9.6, 1.5, 4.8),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.1 })
+    );
+    mainDesk.position.y = 0.75;
+    mainDesk.castShadow = true;
+    mainDesk.receiveShadow = true;
+    mainDesk.userData = { zoneKey: 'zone1' };
+    interactiveObjects.push(mainDesk);
+    z1Group.add(mainDesk);
+
+    // Lembaran Daftar Piutang Terstratifikasi (Table 17-1: 3 Strata, 40 Debitur, $207,295)
+    const popSheet = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.08, 3.2), paperMat);
+    popSheet.position.set(-1.8, 1.56, 0.5);
+    z1Group.add(popSheet);
+
+    // Kertas Kerja Rumus Sampel AICPA (Figure 17-2)
+    const formulaSheet = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.06, 2.6), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
+    formulaSheet.position.set(0.8, 1.55, 0.7);
+    formulaSheet.rotation.y = -0.15;
+    z1Group.add(formulaSheet);
+
+    // Laptop Auditor Kantor Terbuka
+    const laptopBase = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.06, 0.8), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.8 }));
+    laptopBase.position.set(-0.2, 1.56, -0.6);
+    const laptopScreen = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.7, 0.05), new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0284c7, emissiveIntensity: 0.5 }));
+    laptopScreen.position.set(-0.2, 1.95, -1.0);
+    laptopScreen.rotation.x = 0.2;
+    z1Group.add(laptopBase, laptopScreen);
+
+    // Kalkulator Keuangan & Cap Centang Pemeriksaan
+    const calc = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.05, 0.6), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+    calc.position.set(2.4, 1.55, 0.2);
+    const stamp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.25), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+    stamp.position.set(2.4, 1.65, 0.8);
+    z1Group.add(calc, stamp);
+
+    // PEKERJA KANTOR ZONA 1 (4 Orang Aktif Bekerja):
+    // 1. Audit Senior KAP (Menganalisis Stratum 1 > $15.000 & menunjuk lembar kerja)
+    const seniorAuditor = createOfficeFigure({ suitColor: 0x1e3a8a, shirtColor: 0xffffff, tieColor: 0xef4444, hasBadge: true, hasGlasses: true, armPose: 'point', zoneKey: 'zone1' });
+    seniorAuditor.position.set(-1.2, 0, 3.2);
+    seniorAuditor.rotation.y = Math.PI;
+    z1Group.add(seniorAuditor);
+
+    // 2. Junior Auditor 1 (Menghitung Ukuran Sampel n = 16)
+    const juniorAuditor = createOfficeFigure({ suitColor: 0x334155, shirtColor: 0xffffff, hasBadge: true, armPose: 'type', zoneKey: 'zone1' });
+    juniorAuditor.position.set(1.2, 0, 3.2);
+    juniorAuditor.rotation.y = Math.PI;
+    z1Group.add(juniorAuditor);
+
+    // 3. Junior Auditor 2 (Merekonsiliasi 3 akun Stratum 1 yang diperiksa 100%)
+    const juniorAuditor2 = createOfficeFigure({ suitColor: 0x1e40af, shirtColor: 0xe0f2fe, hasBadge: true, armPose: 'hold', zoneKey: 'zone1' });
+    juniorAuditor2.position.set(-3.4, 0, 2.8);
+    juniorAuditor2.rotation.y = Math.PI * 0.85;
+    const folder1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.55), paperMat);
+    folder1.position.set(0, 1.4, 0.42);
+    juniorAuditor2.add(folder1);
+    z1Group.add(juniorAuditor2);
+
+    // 4. Staf Akuntansi Piutang Klien (Menyerahkan Daftar 40 Debitur $207,295)
+    const clientClerk = createOfficeFigure({ suitColor: 0x475569, shirtColor: 0x93c5fd, armPose: 'normal', zoneKey: 'zone1' });
+    clientClerk.position.set(0.2, 0, -3.1);
+    clientClerk.rotation.y = 0;
+    z1Group.add(clientClerk);
+
+    scene.add(z1Group);
+    createAuditMarker(0x0284c7, new THREE.Vector3(0, 3.8, 6), 'zone1');
+
+    // =========================================================================
+    // --- ZONA 2: STASIUN KOMPUTASI & DATA ANALYTICS MUS (-9, 0, -8) ----------
+    // =========================================================================
+    const z2Group = new THREE.Group();
+    z2Group.position.set(-9, 0, -8);
+
+    const musDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(7.8, 1.5, 3.8),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.3, roughness: 0.5 })
+    );
+    musDesk.position.y = 0.75;
+    musDesk.castShadow = true;
+    musDesk.userData = { zoneKey: 'zone2' };
+    interactiveObjects.push(musDesk);
+    z2Group.add(musDesk);
+
+    // Dual Monitor Komputasi Data Analytics (Interval Dolar PPS $12.000)
+    const monL = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 0.08), new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0284c7, emissiveIntensity: 0.5 }));
+    monL.position.set(-1.6, 2.1, -0.6);
+    monL.rotation.y = 0.2;
+    const monR = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 0.08), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 }));
+    monR.position.set(0.4, 2.1, -0.6);
+    monR.rotation.y = -0.2;
+    z2Group.add(monL, monR);
+
+    // Kertas Kerja Tainting Percentage & Upper Bound $51.299
+    const taintingSheet = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 2.4), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
+    taintingSheet.position.set(-2.0, 1.56, 0.6);
+    z2Group.add(taintingSheet);
+
+    // Lemari Arsip Berkas Konfirmasi Moneter
+    const fileCabinet = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3.2, 1.6), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5 }));
+    fileCabinet.position.set(3.1, 1.6, 0.2);
+    z2Group.add(fileCabinet);
+
+    // PEKERJA KANTOR ZONA 2 (3 Orang Aktif Bekerja):
+    // 1. Spesialis IT Audit / Data Analytics (Mengetik pemilihan PPS sistematis)
+    const dataAuditor = createOfficeFigure({ suitColor: 0x1e293b, shirtColor: 0x93c5fd, hasBadge: true, armPose: 'type', zoneKey: 'zone2' });
+    dataAuditor.position.set(-0.6, 0, 2.6);
+    dataAuditor.rotation.y = Math.PI;
+    z2Group.add(dataAuditor);
+
+    // 2. Auditor Penguji Tainting % (Menghitung Debitur 9816: 67.1% & 2073: 1.6%)
+    const musAuditor = createOfficeFigure({ suitColor: 0x1d4ed8, shirtColor: 0xffffff, hasBadge: true, hasGlasses: true, armPose: 'point', zoneKey: 'zone2' });
+    musAuditor.position.set(-2.4, 0, 2.6);
+    musAuditor.rotation.y = Math.PI * 0.9;
+    z2Group.add(musAuditor);
+
+    // 3. Staf Administrasi Arsip Konfirmasi (Mengambil berkas dari lemari arsip)
+    const archiveStaff = createOfficeFigure({ suitColor: 0x334155, shirtColor: 0xe2e8f0, hasBadge: true, armPose: 'hold', zoneKey: 'zone2' });
+    archiveStaff.position.set(1.8, 0, 1.8);
+    archiveStaff.rotation.y = Math.PI * 0.7;
+    const archBox = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.2, 0.35), paperMat);
+    archBox.position.set(0, 1.45, 0.42);
+    archiveStaff.add(archBox);
+    z2Group.add(archiveStaff);
+
+    scene.add(z2Group);
+    createAuditMarker(0x2563eb, new THREE.Vector3(-9, 4.2, -8), 'zone2');
+
+    // =========================================================================
+    // --- ZONA 3: KUBIKEL ANALISIS STATISTIK & KURVA NORMAL (9, 0, -8) --------
+    // =========================================================================
+    const z3Group = new THREE.Group();
+    z3Group.position.set(9, 0, -8);
+
+    const statDesk = new THREE.Mesh(
+      new THREE.BoxGeometry(7.2, 1.5, 3.8),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+    );
+    statDesk.position.y = 0.75;
+    statDesk.castShadow = true;
+    statDesk.userData = { zoneKey: 'zone3' };
+    interactiveObjects.push(statDesk);
+    z3Group.add(statDesk);
+
+    // Papan Display Transparan: Kurva Normal Distribusi Sampling Lonceng (Figure 17-3)
+    const curvePoints = [];
+    for (let x = -2.5; x <= 2.5; x += 0.2) {
+      const y = 1.8 * Math.exp(-0.7 * x * x);
+      curvePoints.push(new THREE.Vector3(x, y + 1.55, -0.6));
+    }
+    const bellCurve = new THREE.CatmullRomCurve3(curvePoints);
+    const bellMesh = new THREE.Mesh(new THREE.TubeGeometry(bellCurve, 32, 0.08, 8, false), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xb91c1c, emissiveIntensity: 0.6 }));
+    z3Group.add(bellMesh);
+
+    // Whiteboard Statistik di Dinding Kantor
+    const whiteboard = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.2, 0.1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }));
+    whiteboard.position.set(0, 3.8, -1.8);
+    z3Group.add(whiteboard);
+
+    // Berkas Buku Pedoman Variables Sampling AICPA
+    const statBook = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.15, 1.5), new THREE.MeshStandardMaterial({ color: 0x0f766e }));
+    statBook.position.set(-1.8, 1.6, 0.6);
+    z3Group.add(statBook);
+
+    // PEKERJA KANTOR ZONA 3 (3 Orang Aktif Bekerja):
+    // 1. Koordinator Statistik Kantor (Barbara Ennis role - Menjelaskan Kurva Normal & Z_A/Z_R)
+    const statCoordinator = createOfficeFigure({ suitColor: 0x0f766e, shirtColor: 0xffffff, hasBadge: true, hasGlasses: true, armPose: 'point', zoneKey: 'zone3' });
+    statCoordinator.position.set(-0.8, 0, 2.6);
+    statCoordinator.rotation.y = Math.PI;
+    z3Group.add(statCoordinator);
+
+    // 2. Auditor Kuantitatif (Menghitung Standard Error & CPI Difference Estimation)
+    const quantAuditor = createOfficeFigure({ suitColor: 0x475569, shirtColor: 0xffffff, hasBadge: true, armPose: 'type', zoneKey: 'zone3' });
+    quantAuditor.position.set(1.2, 0, 2.6);
+    quantAuditor.rotation.y = Math.PI * 0.9;
+    z3Group.add(quantAuditor);
+
+    // 3. Reviewer Kualitas Statistik (Memastikan tidak ada salah hitung seperti kasus Images, Inc.)
+    const qualityReviewer = createOfficeFigure({ suitColor: 0x1e3a8a, shirtColor: 0xbae6fd, hasBadge: true, armPose: 'hold', zoneKey: 'zone3' });
+    qualityReviewer.position.set(-2.5, 0, 2.3);
+    qualityReviewer.rotation.y = Math.PI * 0.75;
+    z3Group.add(qualityReviewer);
+
+    scene.add(z3Group);
+    createAuditMarker(0xef4444, new THREE.Vector3(9, 4.5, -8), 'zone3');
+
+    // =========================================================================
+    // --- ZONA 4: RUANG RAPAT DIREKSI & KASUS HART LUMBER (9, 0, 6) -----------
+    // =========================================================================
+    const z4Group = new THREE.Group();
+    z4Group.position.set(9, 0, 6);
+
+    const boardTable = new THREE.Mesh(
+      new THREE.BoxGeometry(7.0, 1.5, 3.4),
+      new THREE.MeshStandardMaterial({ color: 0x3f1e10, roughness: 0.25, metalness: 0.1 })
+    );
+    boardTable.position.y = 0.75;
+    boardTable.castShadow = true;
+    boardTable.userData = { zoneKey: 'zone4' };
+    interactiveObjects.push(boardTable);
+    z4Group.add(boardTable);
+
+    // Kursi Direksi Kulit Eksekutif
+    for (let x = -2.2; x <= 2.2; x += 2.2) {
+      const chair1 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.8, 0.8), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+      chair1.position.set(x, 0.9, -2.5);
+      z4Group.add(chair1);
+
+      const chair2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.8, 0.8), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+      chair2.position.set(x, 0.9, 2.5);
+      z4Group.add(chair2);
+    }
+
+    // Layar Proyektor Rapat Eksekutif (UCL $19.840 < TM $21.000)
+    const projectorScreen = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.2, 0.1), new THREE.MeshStandardMaterial({ color: 0xd97706, emissive: 0xb45309, emissiveIntensity: 0.45 }));
+    projectorScreen.position.set(0, 3.8, -1.6);
+    z4Group.add(projectorScreen);
+
+    // Berkas Usulan Jurnal Koreksi (Proposed AJE Schedule)
+    const ajeDoc = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 1.4), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
+    ajeDoc.position.set(-1.0, 1.56, 0.2);
+    z4Group.add(ajeDoc);
+
+    // PEKERJA EKSEKUTIF RAPAT ZONA 4 (4 Orang Aktif Berdiskusi):
+    // 1. Audit Partner KAP (Memimpin presentasi hasil evaluasi Hart Lumber)
+    const auditPartner = createOfficeFigure({ suitColor: 0x0f172a, shirtColor: 0xffffff, tieColor: 0x0284c7, hasBadge: true, hasGlasses: true, armPose: 'point', zoneKey: 'zone4' });
+    auditPartner.position.set(-1.6, 0, 2.6);
+    auditPartner.rotation.y = Math.PI;
+    z4Group.add(auditPartner);
+
+    // 2. Audit Manager (Mendampingi Partner memaparkan kertas kerja UCL & LCL)
+    const auditManager = createOfficeFigure({ suitColor: 0x1e3a8a, shirtColor: 0xffffff, tieColor: 0x38bdf8, hasBadge: true, armPose: 'hold', zoneKey: 'zone4' });
+    auditManager.position.set(0.8, 0, 2.6);
+    auditManager.rotation.y = Math.PI;
+    z4Group.add(auditManager);
+
+    // 3. CFO Klien (Membahas dampak Proposed AJE & kelayakan saldo piutang)
+    const clientCFO = createOfficeFigure({ suitColor: 0x1f2937, shirtColor: 0x93c5fd, tieColor: 0xd97706, armPose: 'normal', zoneKey: 'zone4' });
+    clientCFO.position.set(-1.4, 0, -2.6);
+    clientCFO.rotation.y = 0;
+    z4Group.add(clientCFO);
+
+    // 4. Direktur Akuntansi Klien (Mencatat kesepakatan koreksi)
+    const clientDirector = createOfficeFigure({ suitColor: 0x374151, shirtColor: 0xffffff, tieColor: 0xf59e0b, armPose: 'type', zoneKey: 'zone4' });
+    clientDirector.position.set(1.0, 0, -2.6);
+    clientDirector.rotation.y = 0;
+    z4Group.add(clientDirector);
+
+    scene.add(z4Group);
+    createAuditMarker(0xd97706, new THREE.Vector3(9, 3.6, 6), 'zone4');
+
+    // =========================================================================
+    // --- PEKERJA KANTOR BERJALAN MENGANTAR KERTAS KERJA ANTAR ZONA -----------
+    // =========================================================================
+    // Kurir Kertas Kerja 1: Mengantar hasil komputasi MUS ke Meja Tim Audit
+    const runner1 = createOfficeFigure({ suitColor: 0x1e40af, shirtColor: 0xffffff, hasBadge: true, armPose: 'hold', zoneKey: 'zone2' });
+    const wp1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.55), new THREE.MeshStandardMaterial({ color: 0xfef08a }));
+    wp1.position.set(0, 1.42, 0.42);
+    runner1.add(wp1);
+    scene.add(runner1);
+    walkingWorkers.push({
+      mesh: runner1,
+      start: new THREE.Vector3(-6.2, 0, -4.5),
+      end: new THREE.Vector3(-3.5, 0, 2.5),
+      speed: 0.45,
+      offset: 0
+    });
+
+    // Kurir Kertas Kerja 2: Mengantar ringkasan evaluasi statistik ke Ruang Rapat Direksi
+    const runner2 = createOfficeFigure({ suitColor: 0x0f766e, shirtColor: 0xffffff, hasBadge: true, armPose: 'hold', zoneKey: 'zone4' });
+    const wp2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.55), paperMat);
+    wp2.position.set(0, 1.42, 0.42);
+    runner2.add(wp2);
+    scene.add(runner2);
+    walkingWorkers.push({
+      mesh: runner2,
+      start: new THREE.Vector3(6.5, 0, -4.5),
+      end: new THREE.Vector3(6.5, 0, 2.2),
+      speed: 0.5,
+      offset: Math.PI
+    });
+
+    // =========================================================================
+    // --- GARIS ALUR BUKTI AUDIT KANTOR (AUDIT EVIDENCE WORKFLOW) -------------
+    // =========================================================================
+    function createFlowLine(curvePoints, color) {
+      const curve = new THREE.CatmullRomCurve3(curvePoints);
+      const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.08, 8, false);
+      const tubeMat = new THREE.MeshBasicMaterial({ color: color });
+      const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+      scene.add(tubeMesh);
+    }
+
+    // Alur 1: Meja Stratifikasi (Zona 1) <-> Stasiun Komputasi MUS & PPS (Zona 2)
+    createFlowLine([
+      new THREE.Vector3(-1.8, 1.6, 6),
+      new THREE.Vector3(-4.5, 2.8, 2),
+      new THREE.Vector3(-8.5, 2, -5)
+    ], 0x2563eb);
+
+    // Alur 2: Meja Stratifikasi (Zona 1) <-> Kubikel Variables Sampling & Kurva Normal (Zona 3)
+    createFlowLine([
+      new THREE.Vector3(1.8, 1.6, 6),
+      new THREE.Vector3(5.5, 2.8, 1),
+      new THREE.Vector3(8.5, 2.5, -5)
+    ], 0xef4444);
+
+    // Alur 3: Meja Stratifikasi & Komputasi <-> Ruang Rapat Eksekutif Dewan Direksi (Zona 4)
+    createFlowLine([
+      new THREE.Vector3(3.2, 1.6, 6),
+      new THREE.Vector3(5.5, 1.8, 6),
+      new THREE.Vector3(7.5, 1.6, 6)
+    ], 0xd97706);
+
+    // =========================================================================
+    // --- TRANSISI KAMERA & INTERAKSI (TWEEN) ---------------------------------
+    // =========================================================================
+    function focusZone(zoneKey) {
+      const data = ZONE_DATA[zoneKey];
+      if (!data) return;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.zone === zoneKey);
+      });
+
+      new TWEEN.Tween(camera.position)
+        .to(data.camPos, 1100)
+        .easing(TWEEN.Easing.Cubic.Out)
+        .start();
+
+      new TWEEN.Tween(controls.target)
+        .to(data.target, 1100)
+        .easing(TWEEN.Easing.Cubic.Out)
+        .start();
+
+      document.getElementById('card-tag').textContent = data.tag;
+      document.getElementById('card-tag').className = 'card-tag ' + data.tagClass;
+      document.getElementById('card-content').innerHTML = `
+        <h3>${data.title}</h3>
+        ${data.content}
+      `;
+      document.getElementById('detail-card').classList.add('open');
+    }
+
+    function closeCard() {
+      document.getElementById('detail-card').classList.remove('open');
+    }
+
+    let pointerDownPos = { x: 0, y: 0 };
+
+    window.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return;
+
+      if (e.target.closest('.header-banner') || e.target.closest('.nav-zones') || e.target.closest('.detail-card')) {
+        return;
+      }
+
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(interactiveObjects, true);
+
+      if (intersects.length > 0) {
+        let obj = intersects[0].object;
+        while (obj && !obj.userData.zoneKey && obj.parent) {
+          obj = obj.parent;
+        }
+        if (obj && obj.userData.zoneKey) {
+          focusZone(obj.userData.zoneKey);
+        }
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.target.closest('.header-banner') || e.target.closest('.nav-zones') || e.target.closest('.detail-card')) {
+        container.style.cursor = 'default';
+        return;
+      }
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(interactiveObjects, true);
+      container.style.cursor = intersects.length > 0 ? 'pointer' : 'grab';
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate(time) {
+      requestAnimationFrame(animate);
+
+      const t = (time || 0) * 0.0025;
+
+      // Animasi mengambang halus pada pin marker
+      animatedPins.forEach((pinGroup, idx) => {
+        pinGroup.position.y = pinGroup.userData.baseY + Math.sin(t + idx) * 0.18;
+      });
+
+      // Animasi gerakan kerja aktif pada seluruh pekerja kantor
+      animatedWorkers.forEach((w) => {
+        w.head.rotation.y = Math.sin(t * 1.4 + w.phase) * 0.25;
+        w.head.rotation.x = Math.sin(t * 1.1 + w.phase) * 0.08;
+
+        if (w.armPose === 'type') {
+          w.armL.rotation.x = -Math.PI / 2.6 + Math.sin(t * 6.0 + w.phase) * 0.14;
+          w.armR.rotation.x = -Math.PI / 2.6 + Math.cos(t * 6.0 + w.phase) * 0.14;
+        } else if (w.armPose === 'point') {
+          w.armR.rotation.x = -Math.PI / 2.2 + Math.sin(t * 2.2 + w.phase) * 0.18;
+        } else {
+          w.armR.rotation.z = Math.sin(t * 2.0 + w.phase) * 0.1;
+          w.armL.rotation.z = -Math.sin(t * 2.0 + w.phase) * 0.1;
+        }
+      });
+
+      // Animasi pekerja berjalan bolak-balik mengantar kertas kerja antar zona
+      walkingWorkers.forEach((walker) => {
+        const rawWave = Math.sin(t * walker.speed + walker.offset);
+        const alpha = (rawWave + 1) * 0.5;
+        const dir = Math.cos(t * walker.speed + walker.offset);
+
+        walker.mesh.position.lerpVectors(walker.start, walker.end, alpha);
+        walker.mesh.position.y = Math.abs(Math.sin(t * 5.0 + walker.offset)) * 0.08;
+
+        const targetPt = dir >= 0 ? walker.end : walker.start;
+        walker.mesh.lookAt(targetPt.x, walker.mesh.position.y, targetPt.z);
+
+        const workerRef = animatedWorkers.find(item => item.group === walker.mesh);
+        if (workerRef) {
+          workerRef.legL.rotation.x = Math.sin(t * 5.0 + walker.offset) * 0.45;
+          workerRef.legR.rotation.x = -Math.sin(t * 5.0 + walker.offset) * 0.45;
+        }
+      });
+
+      TWEEN.update(time);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate();
+      setTimeout(() => { focusZone('overview'); }, 350);
+    };
+  </script>
+</body>
+</html>
